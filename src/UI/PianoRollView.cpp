@@ -6,11 +6,11 @@ namespace pushdj
     {
         setWantsKeyboardFocus (true);
         addAndMakeVisible (snapBox);
-        snapBox.addItemList ({ "Aucune grille", "1/32", "1/16", "1/8", "1/4", "Mesure", "1/16 triolet" }, 1);
+        snapBox.addItemList ({ L ("Aucune grille", "No snap"), "1/32", "1/16", "1/8", "1/4", L ("Mesure", "Bar"), L ("1/16 triolet", "1/16 triplet") }, 1);
         snapBox.setSelectedId (3, juce::dontSendNotification);
-        snapBox.setTooltip ("Grille d'aimantation");
+        snapBox.setTooltip (L ("Grille d'aimantation", "Snap grid"));
         addAndMakeVisible (channelBox);
-        channelBox.setTooltip ("Canal edite");
+        channelBox.setTooltip (L ("Canal edite", "Edited channel"));
         channelBox.onChange = [this] { if (channelBox.getSelectedId() > 0) studio.selectChannel (channelBox.getSelectedId() - 1); selection.clear(); };
         addAndMakeVisible (quantizeBtn);
         quantizeBtn.onClick = [this] { if (auto* c = channel()) studio.quantizePattern (project.currentPatternId, c->id, std::max (1, snap())); };
@@ -219,7 +219,7 @@ namespace pushdj
         g.setColour (Theme::bgDarker); g.fillRect (va);
         g.setColour (Theme::outline); g.drawHorizontalLine (va.getY(), 0, (float) getWidth());
         g.setColour (Theme::textDim); g.setFont (Theme::font (10.0f));
-        g.drawText ("VELOCITE", 2, va.getY() + 2, keysW - 4, 14, juce::Justification::centredLeft);
+        g.drawText (L ("VELOCITE", "VELOCITY"), 2, va.getY() + 2, keysW - 4, 14, juce::Justification::centredLeft);
         g.saveState(); g.reduceClipRegion (va);
         if (auto* ns = notes())
             for (size_t i = 0; i < ns->size(); ++i)
@@ -236,7 +236,7 @@ namespace pushdj
         // Barre d'outils
         g.setColour (Theme::panel); g.fillRect (0, 0, getWidth(), toolbarH);
         g.setColour (Theme::textDim); g.setFont (Theme::font (12.0f));
-        g.drawText ((p ? p->name : juce::String()) + "   |   clic : dessiner   clic droit : effacer   Maj+glisser : selection   Cmd+molette : zoom",
+        g.drawText ((p ? p->name : juce::String()) + L ("   |   clic : dessiner   clic droit : effacer   Maj+glisser : selection   Cmd+molette : zoom", "   |   click: draw   right-click: delete   Shift+drag: select   Cmd+wheel: zoom"),
                     keysW + 510, 0, getWidth() - keysW - 520, toolbarH, juce::Justification::centredLeft);
     }
 

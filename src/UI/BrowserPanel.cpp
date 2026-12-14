@@ -19,7 +19,7 @@ namespace pushdj
             if (juce::isPositiveAndBelow (i, rootFiles.size())) contents.setDirectory (rootFiles[i], true, true);
             else if (i == rootFiles.size())
             {
-                auto chooser = std::make_shared<juce::FileChooser> ("Ajouter un dossier", juce::File::getSpecialLocation (juce::File::userHomeDirectory));
+                auto chooser = std::make_shared<juce::FileChooser> (L ("Ajouter un dossier", "Add a folder"), juce::File::getSpecialLocation (juce::File::userHomeDirectory));
                 chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories, [this, chooser] (const juce::FileChooser& fc)
                 {
                     auto f = fc.getResult();
@@ -58,7 +58,7 @@ namespace pushdj
 
         for (auto& id : builtinDrumIds())
             kit.rows.push_back ({ false, { LoadableItem::Sample, id.fromFirstOccurrenceOf (":", false, false).toUpperCase(), id, {}, {} } });
-        kit.rows.insert (kit.rows.begin(), { true, { LoadableItem::Sample, "BATTERIE INTEGREE", {}, {}, {} } });
+        kit.rows.insert (kit.rows.begin(), { true, { LoadableItem::Sample, L ("BATTERIE INTEGREE", "BUILT-IN DRUMS"), {}, {}, {} } });
         kit.updateContent();
 
         studio.knownPlugins.addChangeListener (this);
@@ -88,8 +88,8 @@ namespace pushdj
 
         rootBox.clear (juce::dontSendNotification);
         for (int i = 0; i < rootFiles.size(); ++i)
-            rootBox.addItem ((i == 0 ? "Recent : " : juce::String()) + rootFiles[i].getFileName(), i + 1);
-        rootBox.addItem ("+ Ajouter un dossier...", rootFiles.size() + 1);
+            rootBox.addItem ((i == 0 ? L ("Recent : ", "Recent: ") : juce::String()) + rootFiles[i].getFileName(), i + 1);
+        rootBox.addItem (L ("+ Ajouter un dossier...", "+ Add a folder..."), rootFiles.size() + 1);
         if (! rootFiles.isEmpty())
         {
             rootBox.setSelectedItemIndex (0, juce::dontSendNotification);
@@ -102,7 +102,7 @@ namespace pushdj
         plugins.rows.clear();
         plugins.rows.push_back ({ true, { LoadableItem::BuiltinInstrument, "INSTRUMENTS", {}, {}, {} } });
         for (auto& it : studio.instrumentItems()) plugins.rows.push_back ({ false, it });
-        plugins.rows.push_back ({ true, { LoadableItem::BuiltinEffect, "EFFETS", {}, {}, {} } });
+        plugins.rows.push_back ({ true, { LoadableItem::BuiltinEffect, L ("EFFETS", "EFFECTS"), {}, {}, {} } });
         for (auto& it : studio.effectItems()) plugins.rows.push_back ({ false, it });
         plugins.updateContent();
         plugins.repaint();
@@ -142,11 +142,11 @@ namespace pushdj
         if (e.mods.isPopupMenu() && Library::isAudioFile (f))
         {
             juce::PopupMenu m;
-            m.addItem (1, "Nouveau canal sampler");
-            m.addItem (2, "Remplacer le son du canal selectionne");
-            m.addItem (3, "Charger sur le deck A");
-            m.addItem (4, "Charger sur le deck B");
-            m.addItem (5, "Afficher dans le Finder");
+            m.addItem (1, L ("Nouveau canal sampler", "New sampler channel"));
+            m.addItem (2, L ("Remplacer le son du canal selectionne", "Replace sound of selected channel"));
+            m.addItem (3, L ("Charger sur le deck A", "Load to deck A"));
+            m.addItem (4, L ("Charger sur le deck B", "Load to deck B"));
+            m.addItem (5, L ("Afficher dans le Finder", "Show in Finder"));
             m.showMenuAsync ({}, [this, f] (int r)
             {
                 if (r == 1) studio.addSamplerChannel (studio.loadSample (f));
@@ -197,7 +197,7 @@ namespace pushdj
                 }
                 const int slot = studio.firstFreeFxSlot (ins);
                 if (slot >= 0) studio.setInsertFx (ins, slot, it);
-                else studio.status ("Plus de slot libre sur l'insert " + juce::String (ins));
+                else studio.status (L ("Plus de slot libre sur l'insert ", "No free slot left on insert ") + juce::String (ins));
                 break;
             }
             case LoadableItem::Sample: studio.addSamplerChannel (studio.resolveSample (it.id)); break;

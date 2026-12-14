@@ -137,7 +137,20 @@ namespace pushdj
         opts.folderName = "PushDJ";
         opts.filenameSuffix = ".settings";
         opts.osxLibrarySubFolder = "Application Support";
-        settings = std::make_unique<juce::PropertiesFile> (opts);
+        // PUSHDJ_SETTINGS_FILE : autre fichier de réglages (captures d'écran, tests sur des réglages vierges)
+        if (const auto f = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SETTINGS_FILE", {}); f.isNotEmpty())
+            settings = std::make_unique<juce::PropertiesFile> (juce::File (f), opts);
+        else
+            settings = std::make_unique<juce::PropertiesFile> (opts);
+
+        // langue de l'interface : réglage "language" (fr / en), sinon celle de macOS ; les tests restent en français
+        {
+            const auto sys = juce::SystemStats::getUserLanguage().toLowerCase();
+            const auto want = settings->getValue ("language", sys.startsWith ("fr") ? "fr" : "en");
+            setLanguage (isTestInstance() || want == "fr" ? Language::French : Language::English);
+            if (const auto env = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LANG", {}); env.isNotEmpty())   // forcée (captures d'écran en anglais)
+                setLanguage (env.startsWithIgnoreCase ("fr") ? Language::French : Language::English);
+        }
 
         if (auto xml = settings->getXmlValue ("pluginList")) knownPlugins.recreateFromXml (*xml);
         knownPlugins.setCustomScanner (std::make_unique<OutOfProcessPluginScanner>());   // un plugin qui plante au scan ne ferme plus PushDJ
@@ -292,7 +305,7 @@ namespace pushdj
             done (createBuiltin (item.id), {});
             return;
         }
-        status ("Chargement de " + item.desc.name + "...");
+        status (L ("Chargement de ", "Loading ") + item.desc.name + "...");
         pluginFormats.createPluginInstanceAsync (item.desc, engine.getSampleRate(), engine.getBlockSize(),
             [done] (std::unique_ptr<juce::AudioPluginInstance> inst, const juce::String& err)
             {
@@ -305,10 +318,10 @@ namespace pushdj
         LoadableItem item { LoadableItem::PluginInstrument, desc.name, {}, desc, {} };
         createProcessorAsync (item, [this, desc, done] (std::unique_ptr<juce::AudioProcessor> p, juce::String err)
         {
-            if (p == nullptr) { status ("Impossible de charger " + desc.name + " : " + err); return; }
+            if (p == nullptr) { status (L ("Impossible de charger ", "Could not load ") + desc.name + L (" : ", ": ") + err); return; }
             auto& c = addChannel (desc.name, ChannelKind::Plugin, std::move (p), {}, &desc);
             selectChannel ((int) project.channels.size() - 1);
-            status (desc.name + " charge");
+            status (desc.name + L (" charge", " loaded"));
             if (done) done (&c);
             changed();
         });
@@ -322,7 +335,7 @@ namespace pushdj
         {
             auto* c = project.channelById (chId);
             if (c == nullptr) return;
-            if (p == nullptr) { status ("Impossible de charger " + item.name + " : " + err); return; }
+            if (p == nullptr) { status (L ("Impossible de charger ", "Could not load ") + item.name + L (" : ", ": ") + err); return; }
             if (auto* s = dynamic_cast<SamplerProcessor*> (p.get()))
                 s->sampleResolver = [this] (const juce::String& r) { return resolveSample (r); };
             engine.prepareProcessor (*p);
@@ -342,7 +355,7 @@ namespace pushdj
             }
             closeEditorFor (old.get());
             old.reset();
-            status (item.name + " charge sur le canal");
+            status (item.name + L (" charge sur le canal", " loaded on the channel"));
             changed (true);
         });
     }
@@ -460,7 +473,7 @@ namespace pushdj
         if (! juce::isPositiveAndBelow (insert, (int) project.inserts.size()) || ! juce::isPositiveAndBelow (slot, FX_SLOTS)) return;
         createProcessorAsync (item, [this, insert, slot, item] (std::unique_ptr<juce::AudioProcessor> p, juce::String err)
         {
-            if (p == nullptr) { status ("Impossible de charger " + item.name + " : " + err); return; }
+            if (p == nullptr) { status (L ("Impossible de charger ", "Could not load ") + item.name + L (" : ", ": ") + err); return; }
             engine.prepareProcessor (*p);
             auto s = std::make_unique<FxSlot>();
             s->name = item.name;
@@ -474,7 +487,7 @@ namespace pushdj
                 project.inserts[(size_t) insert]->fx[(size_t) slot] = std::move (s);
             }
             if (old) closeEditorFor (old->processor.get());
-            status (item.name + " ajoute sur " + project.inserts[(size_t) insert]->name);
+            status (item.name + L (" ajoute sur ", " added to ") + project.inserts[(size_t) insert]->name);
             changed (true);
         });
     }
@@ -609,7 +622,7 @@ namespace pushdj
         {
             // Recherche à côté du projet (projets déplacés)
             auto alt = project.file.getParentDirectory().getChildFile (f.getFileName());
-            if (alt.existsAsFile()) f = alt; else { status ("Sample introuvable : " + ref); return nullptr; }
+            if (alt.existsAsFile()) f = alt; else { status (L ("Sample introuvable : ", "Sample not found: ") + ref); return nullptr; }
         }
         return loadSample (f);
     }
@@ -626,9 +639,9 @@ namespace pushdj
         engine.previewSample (data);
         previewing = f;
         if (! hasHeadphoneOutput())
-            status ("ECOUTE de " + f.getFileNameWithoutExtension() + info + " sur les ENCEINTES : pas de sortie casque (Reglages > DJ > casque).  ECOUTER a nouveau = stop");
+            status (L ("ECOUTE de ", "PREVIEW of ") + f.getFileNameWithoutExtension() + info + L (" sur les ENCEINTES : pas de sortie casque (Reglages > DJ > casque).  ECOUTER a nouveau = stop", " on the SPEAKERS: no headphone output (Settings > DJ > headphones).  PREVIEW again = stop"));
         else
-            status ("ECOUTE au casque : " + f.getFileNameWithoutExtension() + info);
+            status (L ("ECOUTE au casque : ", "PREVIEW in headphones: ") + f.getFileNameWithoutExtension() + info);
     }
 
     void Studio::stopPreview()
@@ -754,7 +767,7 @@ namespace pushdj
                     for (auto& n : notes)
                         n.start = (int) (std::round ((double) n.start / grid) * grid) % std::max (grid, p->lengthTicks);
         }
-        status ("Quantification appliquee");
+        status (L ("Quantification appliquee", "Quantize applied"));
         changed (true);
     }
 
@@ -773,7 +786,7 @@ namespace pushdj
             }
             p->lengthTicks = len * 2;
         }
-        status ("Pattern double : " + juce::String (p->lengthTicks / TICKS_PER_BAR) + " mesures");
+        status (L ("Pattern double : ", "Pattern doubled: ") + juce::String (p->lengthTicks / TICKS_PER_BAR) + L (" mesures", " bars"));
         changed (true);
     }
 
@@ -781,7 +794,7 @@ namespace pushdj
     {
         juce::FileInputStream in (f);
         juce::MidiFile mf;
-        if (! in.openedOk() || ! mf.readFrom (in)) { status ("MIDI illisible"); return; }
+        if (! in.openedOk() || ! mf.readFrom (in)) { status (L ("MIDI illisible", "Unreadable MIDI file")); return; }
         if (! juce::isPositiveAndBelow (channelIndex, (int) project.channels.size())) return;
         const int tpq = mf.getTimeFormat() > 0 ? mf.getTimeFormat() : 96;
         history.snapshot();
@@ -807,7 +820,7 @@ namespace pushdj
             p.lengthTicks = juce::jlimit (TICKS_PER_BAR, TICKS_PER_BAR * 64, (maxEnd + TICKS_PER_BAR - 1) / TICKS_PER_BAR * TICKS_PER_BAR);
             project.currentPatternId = p.id;
         }
-        status ("MIDI importe : " + f.getFileName());
+        status (L ("MIDI importe : ", "MIDI imported: ") + f.getFileName());
         changed (true);
     }
 
@@ -853,7 +866,7 @@ namespace pushdj
             }
             sessionRec = {};
             engine.recording = false;
-            status ("Clip enregistre");
+            status (L ("Clip enregistre", "Clip recorded"));
             changed (true);
             return;
         }
@@ -892,7 +905,7 @@ namespace pushdj
             sessionRec = { c.id, scene, newId, engine.getSessionTick() };
             engine.launchClip (c.id, scene);
             selectChannel (channelIndex);
-            status ("Enregistrement du clip...");
+            status (L ("Enregistrement du clip...", "Recording clip..."));
             changed (true);
             return;
         }
@@ -921,7 +934,7 @@ namespace pushdj
         if (! juce::isPositiveAndBelow (channelIndex, (int) project.channels.size())) return;
         auto& c = *project.channels[(size_t) channelIndex];
         c.launchMode = c.launchMode.load() == 0 ? 1 : 0;
-        status (c.name + (c.launchMode.load() == 1 ? " : MAINTIEN (joue tant que le pad est tenu)" : " : BASCULE (appui = lance a la mesure, re-appui = stop)"));
+        status (c.name + (c.launchMode.load() == 1 ? L (" : MAINTIEN (joue tant que le pad est tenu)", ": GATE (plays while the pad is held)") : L (" : BASCULE (appui = lance a la mesure, re-appui = stop)", ": TOGGLE (press = launch on the bar, press again = stop)")));
         changed (true);
     }
 
@@ -953,7 +966,7 @@ namespace pushdj
     void Studio::addSoundToSession (const juce::File& f, int channelIndex, int scene)
     {
         auto s = loadSample (f);
-        if (s == nullptr) { status ("Format audio non reconnu : " + f.getFileName()); return; }
+        if (s == nullptr) { status (L ("Format audio non reconnu : ", "Unrecognised audio format: ") + f.getFileName()); return; }
 
         // même son déjà sur cette colonne : on garde le canal, sinon nouveau canal
         Channel* ch = nullptr;
@@ -977,9 +990,9 @@ namespace pushdj
             sp->setOneShot (false);
             length = s->loopBeats * PPQ;
             notes.push_back ({ 60, 0, length, 0.8f });
-            info = "boucle " + juce::String (s->loopBeats / 4.0, s->loopBeats % 4 == 0 ? 0 : 2) + " mesure(s), "
-                 + juce::String (s->loopBpm, 1) + " BPM -> calee sur le set"
-                 + (s->key >= 0 && ! s->percussive ? ", " + Keys::camelot (s->key) + " (suit la tonalite)" : juce::String());
+            info = L ("boucle ", "loop ") + juce::String (s->loopBeats / 4.0, s->loopBeats % 4 == 0 ? 0 : 2) + L (" mesure(s), ", " bar(s), ")
+                 + juce::String (s->loopBpm, 1) + L (" BPM -> calee sur le set", " BPM -> synced to the set")
+                 + (s->key >= 0 && ! s->percussive ? ", " + Keys::camelot (s->key) + L (" (suit la tonalite)", " (follows the key)") : juce::String());
         }
         else
         {
@@ -989,7 +1002,7 @@ namespace pushdj
             else if (nameHas (n, "snare") || nameHas (n, "clap") || nameHas (n, "sd")) at ({ 4, 12 });
             else if (nameHas (n, "hat") || nameHas (n, "hh") || nameHas (n, "shaker")) at ({ 2, 6, 10, 14 });
             else at ({ 0 });
-            info = "one-shot : rythme de depart a editer (piano roll / mode Note)";
+            info = L ("one-shot : rythme de depart a editer (piano roll / mode Note)", "one-shot: starter rhythm to edit (piano roll / Note mode)");
         }
         {
             const juce::ScopedLock sl (project.lock);
@@ -1032,7 +1045,7 @@ namespace pushdj
             p.notes = src->notes; p.lengthTicks = src->lengthTicks; p.colour = src->colour;
             project.setSessionSlot (c.id, target, p.id);
         }
-        status ("Clip duplique en scene " + juce::String (target + 1));
+        status (L ("Clip duplique en scene ", "Clip duplicated to scene ") + juce::String (target + 1));
         changed (true);
     }
 
@@ -1060,7 +1073,7 @@ namespace pushdj
                 }
             }
         }
-        status ("Scene " + juce::String (scene + 1) + " ajoutee a la playlist");
+        status ("Scene " + juce::String (scene + 1) + L (" ajoutee a la playlist", " added to the playlist"));
         changed (true);
     }
 
@@ -1091,7 +1104,7 @@ namespace pushdj
             const juce::SpinLock::ScopedLockType sl (captureLock);
             for (auto& c : captureBuf) if (c.channelId == ch->id) notes.push_back (c);
         }
-        if (notes.empty()) { status ("Rien a capturer : jouez quelques notes d'abord"); return; }
+        if (notes.empty()) { status (L ("Rien a capturer : jouez quelques notes d'abord", "Nothing to capture: play a few notes first")); return; }
         const double lastEnd = notes.back().tick + notes.back().length;
         const double from = lastEnd - 8.0 * TICKS_PER_BAR;
         notes.erase (std::remove_if (notes.begin(), notes.end(), [&] (auto& n) { return n.tick < from; }), notes.end());
@@ -1117,7 +1130,7 @@ namespace pushdj
             project.currentPatternId = p.id;
         }
         engine.launchClip (ch->id, scene);
-        status ("Capture MIDI : " + juce::String (bars) + " mesure(s) -> scene " + juce::String (scene + 1));
+        status (L ("Capture MIDI : ", "MIDI capture: ") + juce::String (bars) + L (" mesure(s) -> scene ", " bar(s) -> scene ") + juce::String (scene + 1));
         changed (true);
     }
 
@@ -1153,8 +1166,8 @@ namespace pushdj
     }
 
     //==============================================================================
-    void Studio::undo() { if (history.undo()) { status ("Annuler"); changed(); } }
-    void Studio::redo() { if (history.redo()) { status ("Retablir"); changed(); } }
+    void Studio::undo() { if (history.undo()) { status (L ("Annuler", "Undo")); changed(); } }
+    void Studio::redo() { if (history.redo()) { status (L ("Retablir", "Redo")); changed(); } }
 
     void Studio::setBpm (double b)
     {
@@ -1173,7 +1186,7 @@ namespace pushdj
         {
             const double avg = (tapTimes.getLast() - tapTimes.getFirst()) / (tapTimes.size() - 1);
             setBpm (60000.0 / avg);
-            status ("Tap tempo : " + juce::String (project.bpm.load(), 1) + " BPM");
+            status (L ("Tap tempo : ", "Tap tempo: ") + juce::String (project.bpm.load(), 1) + " BPM");
         }
     }
 
@@ -1288,7 +1301,7 @@ namespace pushdj
         history.clear();
         project.dirty = false;
         selectChannel (0);
-        status ("Nouveau projet");
+        status (L ("Nouveau projet", "New project"));
     }
 
     std::unique_ptr<juce::XmlElement> Studio::processorToXml (const char* tag, juce::AudioProcessor* p,
@@ -1339,10 +1352,10 @@ namespace pushdj
         auto* d = root.createNewChildElement ("DJ");
         d->setAttribute ("crossfaderSide", dj.dawCrossfaderSide.load());
 
-        if (! root.writeTo (f)) { status ("Erreur d'ecriture : " + f.getFullPathName()); return false; }
+        if (! root.writeTo (f)) { status (L ("Erreur d'ecriture : ", "Write error: ") + f.getFullPathName()); return false; }
         project.file = f;
         project.dirty = false;
-        status ("Projet sauvegarde : " + f.getFileName());
+        status (L ("Projet sauvegarde : ", "Project saved: ") + f.getFileName());
         changed();
         return true;
     }
@@ -1350,7 +1363,7 @@ namespace pushdj
     bool Studio::loadProject (const juce::File& f)
     {
         auto root = juce::XmlDocument::parse (f);
-        if (root == nullptr || ! (root->hasTagName ("PUSHDJ") || root->hasTagName ("TORNADAW"))) { status ("Fichier projet invalide"); return false; }
+        if (root == nullptr || ! (root->hasTagName ("PUSHDJ") || root->hasTagName ("TORNADAW"))) { status (L ("Fichier projet invalide", "Invalid project file")); return false; }
         newProject (false);
         project.file = f;
 
@@ -1381,7 +1394,7 @@ namespace pushdj
                     {
                         auto* ch = project.channelById (chId);
                         if (ch == nullptr) return;
-                        if (p == nullptr) { status ("Plugin manquant : " + desc.name + " (" + err + ")"); return; }
+                        if (p == nullptr) { status (L ("Plugin manquant : ", "Missing plugin: ") + desc.name + " (" + err + ")"); return; }
                         applyState (*p);
                         engine.prepareProcessor (*p);
                         const juce::ScopedLock sl (project.lock);
@@ -1433,7 +1446,7 @@ namespace pushdj
         history.clear();
         project.dirty = false;
         selectChannel (0);
-        status ("Projet ouvert : " + f.getFileName());
+        status (L ("Projet ouvert : ", "Project opened: ") + f.getFileName());
         changed();
         return true;
     }
@@ -1469,9 +1482,9 @@ namespace pushdj
                 writer->writeFromAudioSampleBuffer (buf, 0, n);
             }
             writer.reset();
-            status ("Export termine : " + f.getFileName());
+            status (L ("Export termine : ", "Export finished: ") + f.getFileName());
         }
-        else status ("Impossible d'ecrire " + f.getFullPathName());
+        else status (L ("Impossible d'ecrire ", "Could not write ") + f.getFullPathName());
 
         engine.endOffline();
         engine.playMode = oldMode;
@@ -1484,11 +1497,11 @@ namespace pushdj
         touchDeck (deck);   // deck touche en dernier (touch strip du Push = son tempo)
         if (! Library::isAudioFile (f)) return;
         // comme Rekordbox : on ne remplace pas le morceau qui passe à l'antenne
-        if (deckOnAir (deck)) { status ("Deck " + juce::String (deck == 0 ? "A" : "B") + " a l'antenne : arretez-le avant de charger"); return; }
+        if (deckOnAir (deck)) { status ("Deck " + juce::String (deck == 0 ? "A" : "B") + L (" a l'antenne : arretez-le avant de charger", " is on air: stop it before loading")); return; }
         if (previewing != juce::File()) stopPreview();         // charger sur un deck arrête l'écoute (comme Rekordbox)
         if (deck != DJEngine::prepDeck) dj.deckP.playing = false;
-        deckStatus[deck] = "Analyse...";
-        status ("Chargement deck " + deckName (deck) + " : " + f.getFileName());
+        deckStatus[deck] = L ("Analyse...", "Analysing...");
+        status (L ("Chargement deck ", "Loading deck ") + deckName (deck) + " : " + f.getFileName());
         changed();
         loaderPool.addJob ([this, deck, f, onLoaded]
         {
@@ -1499,7 +1512,7 @@ namespace pushdj
             if (t != nullptr) library->prepareGrid (*t);
             juce::MessageManager::callAsync ([this, deck, t, onLoaded]
             {
-                if (deck == liveDeck && isLiveCapturing() && t != nullptr) stopLiveCapture ("deck remplace");
+                if (deck == liveDeck && isLiveCapturing() && t != nullptr) stopLiveCapture (L ("deck remplace", "deck replaced"));
                 saveDeckCues (deck);
                 auto& d = dj.deck (deck);
                 if (t != nullptr)
@@ -1519,7 +1532,7 @@ namespace pushdj
                         o.setSync (false, 0.0);
                         dj.setMaster (1 - deck);
                         dj.dawFollowsMaster = true;
-                        syncNote << "   |   MASTER -> deck " << deckName (1 - deck) << " (il joue)";
+                        syncNote << "   |   MASTER -> deck " << deckName (1 - deck) << L (" (il joue)", " (it is playing)");
                     }
                     // 2) nouveau morceau : SYNC coupé (on le remet à la main) ; le fader de tempo, qui ne faisait que
                     //    suivre le SYNC, revient à 0 % : le morceau part à son BPM d'origine
@@ -1527,25 +1540,25 @@ namespace pushdj
                     {
                         d.syncOn = false;
                         if (! d.isMaster.load()) d.tempoSlider = 0.0f;
-                        syncNote << "   |   SYNC " << deckName (deck) << " coupe (nouveau morceau)";
+                        syncNote << "   |   SYNC " << deckName (deck) << L (" coupe (nouveau morceau)", " off (new track)");
                     }
                 }
                 d.setTrack (t);
                 if (applyPlayBpm (deck))
-                    syncNote << "   |   BPM DE JEU " << juce::String (d.effectiveBpm (project.bpm.load()), 2) << " (origine " << juce::String (t->bpm, 2) << ")";
+                    syncNote << L ("   |   BPM DE JEU ", "   |   PLAY BPM ") << juce::String (d.effectiveBpm (project.bpm.load()), 2) << L (" (origine ", " (original ") << juce::String (t->bpm, 2) << ")";
                 d.keyShift = 0;
                 d.padFx = 0;
                 d.autoGain = (t != nullptr && dj.autoGainOn.load()) ? t->autoGainDb() : 0.0f;
                 restoreDeckCues (deck);
                 audibleSecs[deck] = 0; countedPlay[deck] = false;
-                deckStatus[deck] = t != nullptr ? juce::String() : juce::String ("Echec du chargement");
+                deckStatus[deck] = t != nullptr ? juce::String() : L ("Echec du chargement", "Loading failed");
                 if (t != nullptr)
                 {
                     juce::String msg = "Deck " + deckName (deck) + " : " + t->title + "  " + juce::String (t->bpm, 2) + " BPM  "
                                        + Keys::camelot (t->key) + "  " + juce::String (t->lufs, 1) + " LUFS";
                     // enchaînements prévus en préparation
                     if (deck != DJEngine::prepDeck)
-                        if (const auto nx = plannedNextText (t->file); nx.isNotEmpty()) msg << "   |   ENSUITE (prevu) : " << nx;
+                        if (const auto nx = plannedNextText (t->file); nx.isNotEmpty()) msg << L ("   |   ENSUITE (prevu) : ", "   |   NEXT (planned): ") << nx;
                     status (msg + syncNote);
                     if (syncNote.isNotEmpty() && push) push->flashMessage (syncNote.fromFirstOccurrenceOf ("|", false, false).trim());
                 }
@@ -1586,7 +1599,7 @@ namespace pushdj
     {
         juce::String name;
         const int st = samplerLoopState (loop, &name);
-        if (st == 0) { status ("Boucle " + juce::String (loop + 1) + " vide : onglet SAMPLER & BOUCLES de la vue DJ"); return; }
+        if (st == 0) { status (L ("Boucle ", "Loop ") + juce::String (loop + 1) + L (" vide : onglet SAMPLER & BOUCLES de la vue DJ", " empty: SAMPLER & LOOPS tab in the DJ view")); return; }
         bool queuedLaunch = false;
         {
             const juce::ScopedLock sl (project.lock);
@@ -1610,9 +1623,9 @@ namespace pushdj
             }
         }
         if (! stop && ! dj.dawFollowsMaster.load())
-            status ("Attention : le DAW ne suit pas le deck MASTER (bouton MASTER d'un deck pour caler les boucles)");
+            status (L ("Attention : le DAW ne suit pas le deck MASTER (bouton MASTER d'un deck pour caler les boucles)", "Warning: the DAW is not following the MASTER deck (press a deck's MASTER button to sync the loops)"));
         else
-            status ((stop ? "Arret de " : "Lancement de ") + name + " a la prochaine mesure");
+            status ((stop ? L ("Arret de ", "Stopping ") : L ("Lancement de ", "Launching ")) + name + L (" a la prochaine mesure", " on the next bar"));
     }
 
     void Studio::playSamplerShot (int pad, bool down)
@@ -1643,10 +1656,10 @@ namespace pushdj
         auto t = me.getTrack();
         auto o = other.getTrack();
         const juce::String md = d == 0 ? "A" : "B", od = d == 0 ? "B" : "A";
-        if (t == nullptr || t->bpm <= 0)                       { g.why = "pas de morceau"; return g; }
-        if (o == nullptr || o->bpm <= 0)                       { g.why = "deck " + od + " vide"; return g; }
+        if (t == nullptr || t->bpm <= 0)                       { g.why = L ("pas de morceau", "no track"); return g; }
+        if (o == nullptr || o->bpm <= 0)                       { g.why = "deck " + od + L (" vide", " empty"); return g; }
         // l'autre deck suit celui-ci en SYNC : il bougerait avec lui, pas de cible
-        if (other.syncOn.load() && ! other.isMaster.load() && me.isMaster.load()) { g.why = od + " suit " + md + " en SYNC"; return g; }
+        if (other.syncOn.load() && ! other.isMaster.load() && me.isMaster.load()) { g.why = od + L (" suit ", " follows ") + md + L (" en SYNC", " in SYNC"); return g; }
         // ce deck est en SYNC : la barre part de son BPM actuel ; la bouger coupe SYNC sans saut (setTempoGlide)
         g.from = t->bpm;
         g.to = other.effectiveBpm (daw);
@@ -1673,7 +1686,7 @@ namespace pushdj
     juce::String Studio::setTrackPlayBpm (const juce::File& f, double bpm)
     {
         const auto e = library->info (f);
-        if (e.bpm <= 0) return "BPM du morceau inconnu : analysez-le d'abord";
+        if (e.bpm <= 0) return L ("BPM du morceau inconnu : analysez-le d'abord", "Track BPM unknown: analyse it first");
         if (bpm > 0) bpm = juce::jlimit (e.bpm * 0.5, e.bpm * 1.5, bpm);
         if (bpm > 0 && std::abs (bpm - e.bpm) < 0.005) bpm = 0.0;     // = BPM d'origine
         library->update (f, [bpm] (LibraryEntry& x) { x.playBpm = bpm; });
@@ -1689,9 +1702,9 @@ namespace pushdj
         }
         changed();
         const auto pct = bpm > 0 ? (bpm / e.bpm - 1.0) * 100.0 : 0.0;
-        return bpm > 0 ? "BPM DE JEU : " + juce::String (bpm, 2) + " (origine " + juce::String (e.bpm, 2) + ", " + (pct >= 0 ? "+" : "") + juce::String (pct, 1)
-                             + " %, hauteur inchangee) - le morceau se chargera a ce tempo"
-                       : "BPM DE JEU : origine (" + juce::String (e.bpm, 2) + ")";
+        return bpm > 0 ? L ("BPM DE JEU : ", "PLAY BPM: ") + juce::String (bpm, 2) + L (" (origine ", " (original ") + juce::String (e.bpm, 2) + ", " + (pct >= 0 ? "+" : "") + juce::String (pct, 1)
+                             + L (" %, hauteur inchangee) - le morceau se chargera a ce tempo", " %, pitch unchanged) - the track will load at this tempo")
+                       : L ("BPM DE JEU : origine (", "PLAY BPM: original (") + juce::String (e.bpm, 2) + ")";
     }
 
     void Studio::setDeckBpm (int d, double target)
@@ -1724,17 +1737,17 @@ namespace pushdj
         if (d != 0 && d != 1) return;
         auto me = dj.deck (d).getTrack(); auto other = dj.deck (1 - d).getTrack();
         const juce::String od = d == 0 ? "B" : "A";
-        if (me == nullptr || other == nullptr) { status ("Chargez un morceau sur chaque deck : APRES " + od + " note que ce morceau peut suivre celui du deck " + od); return; }
+        if (me == nullptr || other == nullptr) { status (L ("Chargez un morceau sur chaque deck : APRES ", "Load a track on each deck: AFTER ") + od + L (" note que ce morceau peut suivre celui du deck ", " marks this track as able to follow the one on deck ") + od); return; }
         if (library->nextOf (other->file).contains (me->file.getFullPathName()))
         {
             library->removeNext (other->file, me->file);
-            status ("Enchainement retire : " + me->title + " ne suit plus " + other->title);
+            status (L ("Enchainement retire : ", "Transition removed: ") + me->title + L (" ne suit plus ", " no longer follows ") + other->title);
         }
         else
         {
             library->addNext (other->file, { me->file });
-            status ("Enchainement prevu : " + other->title + "  ->  " + me->title
-                    + "   (" + juce::String (library->nextOf (other->file).size()) + " apres ce morceau ; re-cliquer pour retirer)");
+            status (L ("Enchainement prevu : ", "Transition planned: ") + other->title + "  ->  " + me->title
+                    + "   (" + juce::String (library->nextOf (other->file).size()) + L (" apres ce morceau ; re-cliquer pour retirer)", " after this track; click again to remove)"));
         }
     }
 
@@ -1787,14 +1800,14 @@ namespace pushdj
         const juce::String dn = d == 0 ? "A" : "B";
         if (dk.playing && dk.hasTrack() && dk.fader.load() > 0.05f && ! dk.cueOnly.load())
         {
-            status ("Deck " + dn + " a l'antenne : baissez son volume (ou arretez-le) avant de preparer le suivant");
+            status ("Deck " + dn + L (" a l'antenne : baissez son volume (ou arretez-le) avant de preparer le suivant", " is on air: turn its volume down (or stop it) before preparing the next one"));
             return;
         }
         juce::File f;
         bool fromQueue = false;
         while (! upNext.isEmpty() && ! f.existsAsFile()) { f = upNext.removeAndReturn (0); fromQueue = true; }
         if (! f.existsAsFile()) f = library->entry (library->cursor.load()).file;
-        if (! f.existsAsFile()) { status ("Rien a preparer : choisissez un morceau (BIBLIO) ou ajoutez-le A SUIVRE"); return; }
+        if (! f.existsAsFile()) { status (L ("Rien a preparer : choisissez un morceau (BIBLIO) ou ajoutez-le A SUIVRE", "Nothing to prepare: pick a track (LIBRARY) or add it to UP NEXT")); return; }
         juce::ignoreUnused (fromQueue);
 
         dk.playing = false;
@@ -1808,7 +1821,7 @@ namespace pushdj
             const juce::String n = d == 0 ? "A" : "B";
             int m = dj.masterDeck.load();
             if (m < 0 && dj.deck (1 - d).hasTrack() && dj.deck (1 - d).playing.load()) { deckToMaster (1 - d); m = 1 - d; }
-            juce::String info = "Deck " + n + " PRET : au casque seulement (CASQUE pour l'envoyer en salle)";
+            juce::String info = "Deck " + n + L (" PRET : au casque seulement (CASQUE pour l'envoyer en salle)", " READY: headphones only (PHONES to send it to the main)");
             if (m >= 0 && m != d && t != nullptr && t->bpm > 0)
             {
                 k.setSync (true, 0);
@@ -1817,11 +1830,11 @@ namespace pushdj
                 if (a >= 0 && b >= 0)
                 {
                     const int c = Keys::compatibility (a, b);
-                    info << "  |  " << Keys::camelot (a) << " sur " << Keys::camelot (b)
+                    info << "  |  " << Keys::camelot (a) << L (" sur ", " on ") << Keys::camelot (b)
                          << (c <= 1 ? " : compatible" : c == 2 ? " : acceptable" : " : dissonant -> KEY SYNC");
                 }
             }
-            info << "  |  CUE = ecouter, PLAY = lancer";
+            info << L ("  |  CUE = ecouter, PLAY = lancer", "  |  CUE = listen, PLAY = start");
             status (info);
             if (onDeckPrepared) onDeckPrepared (d, info);
         });
@@ -1840,19 +1853,19 @@ namespace pushdj
             const bool alone = deckOnAir (d) && ! deckOnAir (1 - d);
             k.pfl = true;
             k.cueOnly = ! alone;
-            m = alone ? "Deck " + dn + " au casque (reste en salle : seul deck qui joue)"
-                      : "Deck " + dn + " : CASQUE SEUL (hors salle)";
+            m = alone ? "Deck " + dn + L (" au casque (reste en salle : seul deck qui joue)", " in headphones (stays on the speakers: only deck playing)")
+                      : "Deck " + dn + L (" : CASQUE SEUL (hors salle)", ": PHONES ONLY (off the main)");
         }
         else
         {
             const bool wasOnly = k.cueOnly.load();
             k.pfl = false;
             k.cueOnly = false;
-            m = "Deck " + dn + " : retour en salle";
+            m = "Deck " + dn + L (" : retour en salle", ": back on the speakers");
             juce::ignoreUnused (wasOnly);      // le volume du deck n'est jamais touché : il reste celui qu'on a réglé
             const float x = dj.crossfader.load();
-            if ((d == 0 && x >= 0.95f) || (d == 1 && x <= -0.95f)) m << " - crossfader de l'autre cote !";
-            else if (k.fader.load() <= 0.05f) m << " - volume a 0";
+            if ((d == 0 && x >= 0.95f) || (d == 1 && x <= -0.95f)) m << L (" - crossfader de l'autre cote !", " - crossfader is on the other side!");
+            else if (k.fader.load() <= 0.05f) m << L (" - volume a 0", " - volume at 0");
         }
         status (m);
         return m;
@@ -1895,19 +1908,19 @@ namespace pushdj
     juce::String Studio::startLiveCapture (int deck, const LiveSource& src, bool restartSpotify)
     {
         const juce::String dn = deck == 0 ? "A" : "B";
-        if (! LiveCapture::isSupported()) return "La capture live demande macOS 14.2 ou plus recent";
-        if (deckOnAir (deck)) return "Deck " + dn + " a l'antenne : choisissez l'autre deck";
-        if (isLiveCapturing()) stopLiveCapture ("nouvelle capture");
+        if (! LiveCapture::isSupported()) return L ("La capture live demande macOS 14.2 ou plus recent", "Live capture requires macOS 14.2 or later");
+        if (deckOnAir (deck)) return "Deck " + dn + L (" a l'antenne : choisissez l'autre deck", " is on air: choose the other deck");
+        if (isLiveCapturing()) stopLiveCapture (L ("nouvelle capture", "new capture"));
         if (live == nullptr) live = std::make_unique<LiveCapture>();
         // Une nouvelle capture rend le son à la source précédente : si elle joue encore, elle partirait sur les enceintes
         if (live->isHolding() && live->sourceName() != src.name && live->heldSourcePlaying())
-            return "Mettez d'abord " + live->sourceName() + " en pause : sinon il repartirait sur les enceintes";
+            return L ("Mettez d'abord ", "Pause ") + live->sourceName() + L (" en pause : sinon il repartirait sur les enceintes", " first: otherwise it would come back on the speakers");
 
         juce::String err;
         auto t = live->start (src, 12.0 * 60.0, err);
         if (t == nullptr) return err;
         t->title = src.name + " (live)";
-        t->artist = "Capture de " + juce::Time::getCurrentTime().formatted ("%H:%M");
+        t->artist = L ("Capture de ", "Captured at ") + juce::Time::getCurrentTime().formatted ("%H:%M");
         liveSpotifyId = {};
         if (src.isSpotify && spotify::isRunning())
         {
@@ -1939,8 +1952,9 @@ namespace pushdj
         liveNextSpotifyCheck = 3.0;
         liveAppliedBpm = -1;
         liveCueSet = false;
-        status ("Deck " + dn + " LIVE : capture de " + src.name + " (casque, volume 0). PLAY quand vous voulez : "
-                "plus vous attendez, plus vous avez d'avance");
+        status ("Deck " + dn + L (" LIVE : capture de ", " LIVE: capturing ") + src.name + L (" (casque, volume 0). PLAY quand vous voulez : "
+                "plus vous attendez, plus vous avez d'avance", " (headphones, volume 0). Hit PLAY whenever you like: "
+                "the longer you wait, the more lead you have"));
         changed();
         return {};
     }
@@ -1953,9 +1967,9 @@ namespace pushdj
         live->stop();
         const auto secs = live->recordedSeconds();
         analyseLive (true);
-        status ("Capture live terminee" + (why.isNotEmpty() ? " (" + why + ")" : juce::String()) + " : "
-                + juce::String ((int) secs / 60) + ":" + juce::String ((int) secs % 60).paddedLeft ('0', 2) + " enregistrees"
-                + (live->isHolding() ? ", " + live->sourceName() + " reste coupe sur les enceintes" : juce::String()));
+        status (L ("Capture live terminee", "Live capture finished") + (why.isNotEmpty() ? " (" + why + ")" : juce::String()) + " : "
+                + juce::String ((int) secs / 60) + ":" + juce::String ((int) secs % 60).paddedLeft ('0', 2) + L (" enregistrees", " recorded")
+                + (live->isHolding() ? ", " + live->sourceName() + L (" reste coupe sur les enceintes", " stays muted on the speakers") : juce::String()));
         changed();
     }
 
@@ -1967,13 +1981,13 @@ namespace pushdj
 
         if (liveSpotifyId.isNotEmpty())
         {
-            if (liveTrack->expectedSeconds > 0 && rec > liveTrack->expectedSeconds + 3.0) { stopLiveCapture ("fin du morceau"); return; }
+            if (liveTrack->expectedSeconds > 0 && rec > liveTrack->expectedSeconds + 3.0) { stopLiveCapture (L ("fin du morceau", "end of track")); return; }
             if (rec >= liveNextSpotifyCheck)
             {
                 liveNextSpotifyCheck = rec + 2.0;
                 const auto info = spotify::current();
-                if (info.ok && info.id != liveSpotifyId) { stopLiveCapture ("Spotify est passe au morceau suivant"); return; }
-                if (info.ok && info.state != "playing" && info.duration > 0 && info.position >= info.duration - 1.5) { stopLiveCapture ("fin du morceau"); return; }
+                if (info.ok && info.id != liveSpotifyId) { stopLiveCapture (L ("Spotify est passe au morceau suivant", "Spotify moved on to the next track")); return; }
+                if (info.ok && info.state != "playing" && info.duration > 0 && info.position >= info.duration - 1.5) { stopLiveCapture (L ("fin du morceau", "end of track")); return; }
             }
         }
 
@@ -2049,7 +2063,7 @@ namespace pushdj
         if (t == nullptr || t->bpm <= 0) return;
         dj.setMaster (di);
         dj.dawFollowsMaster = true;
-        status ("Deck " + juce::String (di == 0 ? "A" : "B") + " MASTER : le DAW, le Push et l'horloge MIDI suivent ("
+        status ("Deck " + juce::String (di == 0 ? "A" : "B") + L (" MASTER : le DAW, le Push et l'horloge MIDI suivent (", " MASTER: the DAW, the Push and the MIDI clock follow (")
                 + juce::String (deck.effectiveBpm (project.bpm.load()), 2) + " BPM)");
         changed();
     }
@@ -2198,13 +2212,13 @@ namespace pushdj
         auto& deck = dj.deck (di);
         auto t = deck.getTrack();
         const juce::String dn = deckName (di);
-        if (t == nullptr) return "Deck " + dn + " : pas de morceau";
+        if (t == nullptr) return "Deck " + dn + L (" : pas de morceau", ": no track");
         gridAnchor[di] = deck.positionSeconds();          // repère pour FIN MESURE ICI / AFFINER ICI
         gridAnchorTrack[di] = t.get();
         if (t->bpm <= 0)
         {
-            const auto msg = "Deck " + dn + " : temps 1 note a " + juce::String (gridAnchor[di], 3)
-                             + " s - placez maintenant le curseur sur le temps 1 de la mesure suivante, puis FIN MESURE ICI";
+            const auto msg = "Deck " + dn + L (" : temps 1 note a ", ": beat 1 marked at ") + juce::String (gridAnchor[di], 3)
+                             + L (" s - placez maintenant le curseur sur le temps 1 de la mesure suivante, puis FIN MESURE ICI", " s - now put the cursor on beat 1 of the next bar, then BAR END HERE");
             status (msg);
             return msg;
         }
@@ -2215,7 +2229,7 @@ namespace pushdj
             const double bpm = t->bpm, first = t->firstBeat;
             library->update (t->file, [=] (LibraryEntry& e) { e.gridEdited = true; e.bpm = bpm; e.firstBeat = first; });
         }
-        const auto msg = "Deck " + dn + " : grille recalee, temps 1 a " + juce::String (deck.positionSeconds(), 3) + " s";
+        const auto msg = "Deck " + dn + L (" : grille recalee, temps 1 a ", ": grid realigned, beat 1 at ") + juce::String (deck.positionSeconds(), 3) + " s";
         status (msg);
         return msg;
     }
@@ -2249,18 +2263,19 @@ namespace pushdj
         auto& deck = dj.deck (di);
         auto t = deck.getTrack();
         const juce::String dn = deckName (di);
-        if (t == nullptr) return "Deck " + dn + " : pas de morceau";
+        if (t == nullptr) return "Deck " + dn + L (" : pas de morceau", ": no track");
         auto fail = [this] (const juce::String& m) { status (m); return m; };
         const double anchor = gridAnchorFor (di);
-        if (anchor < 0) return fail ("Placez d'abord le curseur sur le temps 1 d'une mesure et cliquez TEMPS 1 ICI");
+        if (anchor < 0) return fail (L ("Placez d'abord le curseur sur le temps 1 d'une mesure et cliquez TEMPS 1 ICI", "First put the cursor on beat 1 of a bar and click BEAT 1 HERE"));
         const double dt = deck.positionSeconds() - anchor;
         if (dt < 0.8 || dt > 6.0)
-            return fail ("FIN MESURE ICI : " + juce::String (dt, 2) + " s apres le TEMPS 1 - placez le curseur sur le temps 1 de la mesure SUIVANTE "
-                         "(entre 0,8 et 6 s plus loin)");
+            return fail (L ("FIN MESURE ICI : ", "BAR END HERE: ") + juce::String (dt, 2) + L (" s apres le TEMPS 1 - placez le curseur sur le temps 1 de la mesure SUIVANTE "
+                         "(entre 0,8 et 6 s plus loin)", " s after BEAT 1 - put the cursor on beat 1 of the NEXT bar "
+                         "(between 0.8 and 6 s later)"));
         const double old = t->bpm, bpm = 240.0 / dt;
         applyManualGrid (di, bpm, anchor);
-        return fail ("Deck " + dn + " : BPM " + (old > 0 ? juce::String (old, 2) : juce::String ("-")) + " -> " + juce::String (bpm, 2)
-                     + " (1 mesure). Pour plus de precision : un temps 1 bien plus loin, puis AFFINER ICI");
+        return fail ("Deck " + dn + L (" : BPM ", ": BPM ") + (old > 0 ? juce::String (old, 2) : juce::String ("-")) + " -> " + juce::String (bpm, 2)
+                     + L (" (1 mesure). Pour plus de precision : un temps 1 bien plus loin, puis AFFINER ICI", " (1 bar). For more precision: a beat 1 much further on, then REFINE HERE"));
     }
 
     juce::String Studio::deckRefineBpmHere (int di)
@@ -2269,20 +2284,20 @@ namespace pushdj
         auto t = deck.getTrack();
         const juce::String dn = deckName (di);
         auto fail = [this] (const juce::String& m) { status (m); return m; };
-        if (t == nullptr || t->bpm <= 0) return fail ("Deck " + dn + " : pas encore de BPM (TEMPS 1 ICI puis FIN MESURE ICI)");
+        if (t == nullptr || t->bpm <= 0) return fail ("Deck " + dn + L (" : pas encore de BPM (TEMPS 1 ICI puis FIN MESURE ICI)", ": no BPM yet (BEAT 1 HERE then BAR END HERE)"));
         double anchor = gridAnchorFor (di);
         const bool noAnchor = anchor < 0;
         if (noAnchor) anchor = t->firstBeat;                             // sans repère : le temps 1 de la grille
         const double dt = deck.positionSeconds() - anchor;
         const double bar = 240.0 / t->bpm;
         const double bars = std::round (std::abs (dt) / bar);
-        if (bars < 2) return fail ("AFFINER ICI : allez plus loin (au moins 4 mesures apres le TEMPS 1, sur un temps 1)");
+        if (bars < 2) return fail (L ("AFFINER ICI : allez plus loin (au moins 4 mesures apres le TEMPS 1, sur un temps 1)", "REFINE HERE: go further (at least 4 bars after BEAT 1, on a beat 1)"));
         const double old = t->bpm, bpm = 240.0 * bars / std::abs (dt);
         const double errMs = (std::abs (dt) - bars * bar) * 1000.0;     // décalage de l'ancienne grille à cet endroit
         applyManualGrid (di, bpm, anchor);
-        return fail ("Deck " + dn + " : BPM " + juce::String (old, 3) + " -> " + juce::String (bpm, 3) + " sur " + juce::String ((int) bars)
-                     + " mesures (l'ancienne grille etait a " + juce::String (errMs, 0) + " ms)"
-                     + (noAnchor ? juce::String (" - repere : premier temps de la grille") : juce::String()));
+        return fail ("Deck " + dn + L (" : BPM ", ": BPM ") + juce::String (old, 3) + " -> " + juce::String (bpm, 3) + L (" sur ", " over ") + juce::String ((int) bars)
+                     + L (" mesures (l'ancienne grille etait a ", " bars (the old grid was ") + juce::String (errMs, 0) + L (" ms)", " ms off)")
+                     + (noAnchor ? L (" - repere : premier temps de la grille", " - reference: first beat of the grid") : juce::String()));
     }
 
     juce::String Studio::setTrackBpm (const juce::File& f, double bpm)
@@ -2300,7 +2315,7 @@ namespace pushdj
                 saveDeckCues (d);
             }
         }
-        const auto msg = name + " : " + juce::String (bpm, 2) + " BPM (saisi a la main)";
+        const auto msg = name + " : " + juce::String (bpm, 2) + L (" BPM (saisi a la main)", " BPM (entered manually)");
         status (msg);
         changed();
         return msg;
@@ -2312,7 +2327,7 @@ namespace pushdj
         auto& other = dj.deck (1 - di);
         const juce::String dn = di == 0 ? "A" : "B", on = di == 0 ? "B" : "A";
         auto t = deck.getTrack(), to = other.getTrack();
-        if (t == nullptr || to == nullptr) return "SYNC + TON : chargez les deux decks";
+        if (t == nullptr || to == nullptr) return L ("SYNC + TON : chargez les deux decks", "SYNC + KEY: load both decks");
         // tempo : l'autre deck mène, celui-ci le suit (calé sur les temps)
         if (dj.masterDeck.load() != 1 - di) deckToMaster (1 - di);
         const double cb = engine.getClockBeats();
@@ -2321,17 +2336,17 @@ namespace pushdj
         // tonalité : même tonalité (ou relative) que l'autre deck, au plus près (octaves repliées)
         const double bpm = project.bpm.load();
         const int target = other.effectiveKey (bpm);
-        juce::String msg = "SYNC " + dn + " sur " + on + " : " + juce::String (other.effectiveBpm (bpm), 2) + " BPM";
+        juce::String msg = "SYNC " + dn + L (" sur ", " to ") + on + L (" : ", ": ") + juce::String (other.effectiveBpm (bpm), 2) + " BPM";
         if (t->key >= 0 && target >= 0)
         {
             const int before = deck.effectiveKey (bpm);
             const int gap = Keys::semitoneDiff (before, target);
             deck.keyShift = juce::jlimit (-12, 12, deck.keyShift.load() + gap);
-            msg << ", ton " << Keys::camelot (before) << " -> " << Keys::camelot (deck.effectiveKey (bpm))
-                << " (" << (deck.keyShift.load() > 0 ? "+" : "") << deck.keyShift.load() << " demi-ton" << (std::abs (deck.keyShift.load()) > 1 ? "s" : "") << ")";
-            if (std::abs (gap) >= 4) msg << " : grand ecart, son modifie";
+            msg << L (", ton ", ", key ") << Keys::camelot (before) << " -> " << Keys::camelot (deck.effectiveKey (bpm))
+                << " (" << (deck.keyShift.load() > 0 ? "+" : "") << deck.keyShift.load() << L (" demi-ton", " semitone") << (std::abs (deck.keyShift.load()) > 1 ? "s" : "") << ")";
+            if (std::abs (gap) >= 4) msg << L (" : grand ecart, son modifie", ": big jump, sound altered");
         }
-        else msg << ", tonalite inconnue";
+        else msg << L (", tonalite inconnue", ", key unknown");
         status (msg);
         changed();
         return msg;
@@ -2345,11 +2360,11 @@ namespace pushdj
         const double bpm = project.bpm.load();
         const int target = other.effectiveKey (bpm);
         auto t = deck.getTrack();
-        if (t == nullptr || t->key < 0 || target < 0) { status ("KEY SYNC : tonalite inconnue"); return; }
+        if (t == nullptr || t->key < 0 || target < 0) { status (L ("KEY SYNC : tonalite inconnue", "KEY SYNC: key unknown")); return; }
         deck.keySyncTo (target, bpm);
         status ("KEY SYNC deck " + juce::String (di == 0 ? "A" : "B") + " : " + Keys::camelot (t->key) + " -> "
                 + Keys::camelot (deck.effectiveKey (bpm)) + " (" + (deck.keyShift.load() > 0 ? "+" : "") + juce::String (deck.keyShift.load())
-                + " demi-tons), compatible avec " + Keys::camelot (target));
+                + L (" demi-tons), compatible avec ", " semitones), compatible with ") + Keys::camelot (target));
         changed();
     }
 
@@ -2393,7 +2408,7 @@ namespace pushdj
             }
             mixFile.withFileExtension ("txt").replaceWithText (txt);
             mixFile.withFileExtension ("cue").replaceWithText (cue);
-            status ("Mix enregistre : " + mixFile.getFullPathName() + " (" + juce::String ((int) mixTracklist.size()) + " morceaux)");
+            status (L ("Mix enregistre : ", "Mix saved: ") + mixFile.getFullPathName() + " (" + juce::String ((int) mixTracklist.size()) + L (" morceaux)", " tracks)"));
             mixFile.revealToUser();
         }
         else
@@ -2406,9 +2421,9 @@ namespace pushdj
                 for (int d = 0; d < 2; ++d)
                     if (auto t = dj.deck (d).getTrack(); t != nullptr && dj.deck (d).playing.load())
                         mixTracklist.push_back ({ 0.0, t->title, t->artist });
-                status ("Enregistrement du mix : " + mixFile.getFileName());
+                status (L ("Enregistrement du mix : ", "Recording mix: ") + mixFile.getFileName());
             }
-            else status ("Impossible d'enregistrer dans " + mixFile.getFullPathName());
+            else status (L ("Impossible d'enregistrer dans ", "Could not record to ") + mixFile.getFullPathName());
         }
         changed();
     }
@@ -2538,12 +2553,12 @@ namespace pushdj
         auto find = [&] (const juce::String& uid) -> const macaudio::OutputDevice* { for (auto& d : devs) if (d.uid == uid) return &d; return nullptr; };
         const auto* spk = find (speakersUid);
         const auto* hp = find (headphonesUid);
-        if (spk == nullptr || hp == nullptr) return "Carte son introuvable";
+        if (spk == nullptr || hp == nullptr) return L ("Carte son introuvable", "Audio device not found");
 
         juce::String deviceName; int mainOuts = 2, totalOuts = 2;
         if (spk == hp)
         {
-            if (spk->outputs < 4) return spk->name + " n'a que " + juce::String (spk->outputs) + " sorties : choisissez une 2e carte pour le casque (ex. la prise casque du Mac), ou le mode Split";
+            if (spk->outputs < 4) return spk->name + L (" n'a que ", " only has ") + juce::String (spk->outputs) + L (" sorties : choisissez une 2e carte pour le casque (ex. la prise casque du Mac), ou le mode Split", " outputs: choose a 2nd audio device for the headphones (e.g. the Mac's headphone jack), or Split mode");
             deviceName = spk->name; mainOuts = 2; totalOuts = spk->outputs;
         }
         else
@@ -2566,7 +2581,7 @@ namespace pushdj
         setup.outputChannels.clear();
         setup.outputChannels.setRange (0, totalOuts, true);
         const auto err = deviceManager.setAudioDeviceSetup (setup, true);
-        if (err.isNotEmpty()) return "Carte son : " + err;
+        if (err.isNotEmpty()) return L ("Carte son : ", "Audio device: ") + err;
         engine.mainOutPair = 0;
         engine.cueOutPair = spk == hp ? 1 : mainOuts / 2;
         settings->setValue ("cueOutPair", engine.cueOutPair.load());
@@ -2584,9 +2599,9 @@ namespace pushdj
         engine.cueDelayMs = delay;
         settings->setValue ("cueDelayMs", (double) delay);
         changed();
-        return "Enceintes : " + spk->name + (spk->bluetooth ? " (Bluetooth)" : "") + "   |   Casque : " + hp->name
-             + (spk == hp ? juce::String ("  (sorties 3/4)") : "  (carte agregee \"" + deviceName + "\")")
-             + (delay > 0 ? "   |   casque retarde de " + juce::String (juce::roundToInt (delay)) + " ms pour rester cale sur les enceintes" : juce::String());
+        return L ("Enceintes : ", "Speakers: ") + spk->name + (spk->bluetooth ? " (Bluetooth)" : "") + L ("   |   Casque : ", "   |   Headphones: ") + hp->name
+             + (spk == hp ? L ("  (sorties 3/4)", "  (outputs 3/4)") : L ("  (carte agregee \"", "  (aggregate device \"") + deviceName + "\")")
+             + (delay > 0 ? L ("   |   casque retarde de ", "   |   headphones delayed by ") + juce::String (juce::roundToInt (delay)) + L (" ms pour rester cale sur les enceintes", " ms to stay in time with the speakers") : juce::String());
     }
 
     static bool isTestInstance()
@@ -2620,8 +2635,8 @@ namespace pushdj
         setup.useDefaultInputChannels = false;
         setup.inputChannels.clear();
         if (deviceManager.setAudioDeviceSetup (setup, true).isEmpty())
-            status (bt ? "Micro de " + was + " ignore : sinon le Bluetooth passe en qualite telephone (24 kHz). Son en pleine qualite."
-                       : "Entree " + was + " retiree : elle bloquait la carte " + setup.outputDeviceName + " (carte de sortie seule)");
+            status (bt ? L ("Micro de ", "Ignored the microphone of ") + was + L (" ignore : sinon le Bluetooth passe en qualite telephone (24 kHz). Son en pleine qualite.", ": otherwise Bluetooth drops to phone quality (24 kHz). Full-quality sound.")
+                       : L ("Entree ", "Input ") + was + L (" retiree : elle bloquait la carte ", " removed: it was blocking the device ") + setup.outputDeviceName + L (" (carte de sortie seule)", " (output device only)"));
     }
 
     void Studio::checkAudioAlive()
@@ -2650,7 +2665,7 @@ namespace pushdj
             deviceManager.closeAudioDevice();
             deviceManager.restartLastAudioDevice();
         }
-        status ("Carte son " + name + " bloquee (aucun son calcule) : relancee");
+        status (L ("Carte son ", "Audio device ") + name + L (" bloquee (aucun son calcule) : relancee", " stalled (no audio processed): restarted"));
     }
 
     void Studio::checkDJRouting()
@@ -2688,8 +2703,8 @@ namespace pushdj
             routedPair = want;
             settings->setValue ("djRoutedPair", routedPair);
             const auto msg = setupHeadphones (ext->uid, hp->uid);
-            status ("Enceintes + casque detectes, comme une DDJ-400 : " + msg);
-            if (push) push->flashMessage ("ENCEINTES = " + ext->name + (ext->bluetooth ? " (BT)" : "") + "   CASQUE = " + hp->name);
+            status (L ("Enceintes + casque detectes, comme une DDJ-400 : ", "Speakers + headphones detected, like a DDJ-400: ") + msg);
+            if (push) push->flashMessage (L ("ENCEINTES = ", "SPEAKERS = ") + ext->name + (ext->bluetooth ? " (BT)" : "") + L ("   CASQUE = ", "   HEADPHONES = ") + hp->name);
             return;
         }
         if (curName == "PushDJ Sortie" && (ext == nullptr || hp == nullptr))
@@ -2707,9 +2722,9 @@ namespace pushdj
             engine.mainOutPair = 0;
             engine.cueOutPair = -1;
             engine.cueDelayMs = 0.0f;
-            status (ext != nullptr ? "Casque debranche : enceintes seules sur " + ext->name + " (pas de pre-ecoute)"
-                                   : "Enceintes debranchees : tout passe dans le casque du Mac");
-            if (push) push->flashMessage (ext != nullptr ? "CASQUE DEBRANCHE : enceintes seules" : "ENCEINTES DEBRANCHEES");
+            status (ext != nullptr ? L ("Casque debranche : enceintes seules sur ", "Headphones unplugged: speakers only on ") + ext->name + L (" (pas de pre-ecoute)", " (no cueing)")
+                                   : L ("Enceintes debranchees : tout passe dans le casque du Mac", "Speakers unplugged: everything goes to the Mac's headphones"));
+            if (push) push->flashMessage (ext != nullptr ? L ("CASQUE DEBRANCHE : enceintes seules", "HEADPHONES UNPLUGGED: speakers only") : L ("ENCEINTES DEBRANCHEES", "SPEAKERS UNPLUGGED"));
             changed();
         }
     }
@@ -2726,8 +2741,8 @@ namespace pushdj
             if (isHeadphone) hp = &d;
             else if (d.uid.containsIgnoreCase ("BuiltInSpeaker") || d.name.containsIgnoreCase ("Haut-parleurs") || d.name.containsIgnoreCase ("Speakers")) spk = &d;
         }
-        if (hp == nullptr) return "Branchez d'abord le casque sur la prise du Mac";
-        if (spk == nullptr) return "Haut-parleurs du Mac introuvables";
+        if (hp == nullptr) return L ("Branchez d'abord le casque sur la prise du Mac", "Plug the headphones into the Mac's jack first");
+        if (spk == nullptr) return L ("Haut-parleurs du Mac introuvables", "Mac speakers not found");
         routedPair = spk->uid + "|" + hp->uid;   // devient les enceintes choisies (le mode automatique les garde)
         settings->setValue ("djRoutedPair", routedPair);
         return setupHeadphones (spk->uid, hp->uid);
@@ -2753,9 +2768,9 @@ namespace pushdj
                 if (ext == nullptr || d.name.containsIgnoreCase ("Scarlett") || d.name.containsIgnoreCase ("Focusrite")) ext = &d;
             }
         }
-        if (ext == nullptr) return "Aucune carte son externe (Scarlett...) branchee : utilisez le mode Split (gauche = master, droite = casque)";
+        if (ext == nullptr) return L ("Aucune carte son externe (Scarlett...) branchee : utilisez le mode Split (gauche = master, droite = casque)", "No external audio interface (Scarlett...) connected: use Split mode (left = master, right = headphones)");
         if (ext->outputs >= 4) return setupHeadphones (ext->uid, ext->uid);
-        if (builtIn == nullptr) return "Prise casque du Mac introuvable";
+        if (builtIn == nullptr) return L ("Prise casque du Mac introuvable", "Mac headphone jack not found");
         return setupHeadphones (ext->uid, builtIn->uid);
     }
 
@@ -2780,9 +2795,9 @@ namespace pushdj
                 {
                     engine.mainOutPair = 0;
                     engine.cueOutPair = 1;
-                    status ("Carte son DDJ-400 : master sur sorties 1/2, casque (CUE) sur sorties 3/4");
+                    status (L ("Carte son DDJ-400 : master sur sorties 1/2, casque (CUE) sur sorties 3/4", "DDJ-400 audio: master on outputs 1/2, headphones (CUE) on outputs 3/4"));
                 }
-                else status ("Carte son DDJ-400 : " + err);
+                else status (L ("Carte son DDJ-400 : ", "DDJ-400 audio: ") + err);
                 return;
             }
         }
@@ -2811,8 +2826,8 @@ namespace pushdj
         dj.setMaster (cand);
         dj.dawFollowsMaster = true;
         touchDeck (cand);
-        const auto msg = "MASTER -> deck " + deckName (cand) + " (a l'antenne, " + juce::String (nd.effectiveBpm (project.bpm.load()), 2) + " BPM)"
-                         + (hadSync ? juce::String (" - SYNC coupe : SYNC pour caler le deck suivant") : juce::String());
+        const auto msg = "MASTER -> deck " + deckName (cand) + L (" (a l'antenne, ", " (on air, ") + juce::String (nd.effectiveBpm (project.bpm.load()), 2) + " BPM)"
+                         + (hadSync ? L (" - SYNC coupe : SYNC pour caler le deck suivant", " - SYNC off: press SYNC to match the next deck") : juce::String());
         status (msg);
         if (push) push->flashMessage (msg);
         changed();
@@ -2887,7 +2902,7 @@ namespace pushdj
                 in->start();
                 openMidiInputs.add (d.identifier);
                 midiInputs.push_back (std::move (in));
-                status ("Clavier MIDI connecte : " + d.name);
+                status (L ("Clavier MIDI connecte : ", "MIDI keyboard connected: ") + d.name);
             }
         }
     }
@@ -2924,7 +2939,7 @@ namespace pushdj
             if (err.isNotEmpty()) { status ("OP-1 : " + err); return false; }
             dj.aux.inputPair = 0;
             dj.aux.enabled = true;
-            status ("OP-1 branche : entree audio dans la voie AUX du mix DJ, horloge MIDI envoyee (PLAY de l'OP-1 = START a la mesure)");
+            status (L ("OP-1 branche : entree audio dans la voie AUX du mix DJ, horloge MIDI envoyee (PLAY de l'OP-1 = START a la mesure)", "OP-1 connected: audio input on the AUX channel of the DJ mix, MIDI clock sent (OP-1 PLAY = START on the bar)"));
             changed();
             return true;
         }
@@ -2970,7 +2985,7 @@ namespace pushdj
         buf.copyFrom (1, 0, t->audio, 1, a, b - a);
         const double beats = t->bpm > 0 ? (s1 - s0) / t->beatSeconds() : 4.0;
         const auto f = saveCapture (buf, t->sampleRate, t->title + " - loop " + juce::String (beats, 2) + " temps");
-        if (f == juce::File()) { status ("Capture impossible"); return; }
+        if (f == juce::File()) { status (L ("Capture impossible", "Capture failed")); return; }
         if (auto s = loadSample (f))
             if (auto* ch = addSamplerChannel (s, "Slices " + t->title.substring (0, 14)))
                 if (auto* sp = dynamic_cast<SamplerProcessor*> (ch->processor.get()))
@@ -2978,7 +2993,7 @@ namespace pushdj
                     int grid = 16;
                     for (int g : { 4, 8, 16, 32, 64 }) if (std::abs (g - beats * 4) < std::abs (grid - beats * 4)) grid = g;
                     sp->setSliceMode (SamplerProcessor::SliceGrid, grid);
-                    status ("Boucle capturee : " + juce::String (grid) + " slices sur les pads (Push : LAYOUT en mode DJ)");
+                    status (L ("Boucle capturee : ", "Loop captured: ") + juce::String (grid) + L (" slices sur les pads (Push : LAYOUT en mode DJ)", " slices on the pads (Push: LAYOUT in DJ mode)"));
                 }
         changed (true);
     }
@@ -2987,10 +3002,10 @@ namespace pushdj
     {
         juce::AudioBuffer<float> buf;
         double sr = 0;
-        if (! engine.captureInput (bars * 4.0, buf, sr)) { status ("Capture : pas assez d'audio enregistre"); return; }
+        if (! engine.captureInput (bars * 4.0, buf, sr)) { status (L ("Capture : pas assez d'audio enregistre", "Capture: not enough audio recorded")); return; }
         if (buf.getMagnitude (0, buf.getNumSamples()) < 0.003f)
         {
-            status ("Capture : aucun signal sur l'entree " + juce::String (dj.aux.inputPair.load() * 2 + 1) + "/" + juce::String (dj.aux.inputPair.load() * 2 + 2));
+            status (L ("Capture : aucun signal sur l'entree ", "Capture: no signal on input ") + juce::String (dj.aux.inputPair.load() * 2 + 1) + "/" + juce::String (dj.aux.inputPair.load() * 2 + 2));
             return;
         }
         const auto f = saveCapture (buf, sr, "OP-1 " + juce::String (bars) + " mesures " + juce::Time::getCurrentTime().formatted ("%H%M%S"));
@@ -3004,7 +3019,7 @@ namespace pushdj
             const juce::ScopedLock sl (project.lock);
             if (auto* p = project.patternById (pid))
             {
-                p->name = "OP-1 " + juce::String (bars) + " mes.";
+                p->name = "OP-1 " + juce::String (bars) + L (" mes.", " bars");
                 p->lengthTicks = bars * TICKS_PER_BAR;
                 p->notesFor (ch->id).push_back ({ 60, 0, bars * TICKS_PER_BAR - TICKS_PER_STEP, 0.85f });
             }
@@ -3013,7 +3028,7 @@ namespace pushdj
         }
         engine.launchClip (ch->id, 0);
         if (! engine.isPlaying()) engine.play();
-        status ("OP-1 capture : " + juce::String (bars) + " mesures en boucle (canal " + ch->name + ")");
+        status (L ("OP-1 capture : ", "OP-1 capture: ") + juce::String (bars) + L (" mesures en boucle (canal ", " bars looping (channel ") + ch->name + ")");
         changed (true);
     }
 
@@ -3023,7 +3038,7 @@ namespace pushdj
         auto& b = dj.deck (1 - from);
         auto t = a.getTrack();
         if (t == nullptr) return;
-        if (b.playing.load() && b.fader.load() > 0.05f) { status ("INSTANT DOUBLE : l'autre deck est a l'antenne"); return; }
+        if (b.playing.load() && b.fader.load() > 0.05f) { status (L ("INSTANT DOUBLE : l'autre deck est a l'antenne", "INSTANT DOUBLE: the other deck is on air")); return; }
         saveDeckCues (1 - from);
         b.setTrack (t);
         b.cuePoint = a.cuePoint.load();
@@ -3037,7 +3052,7 @@ namespace pushdj
         b.setSync (true, 0);
         b.playing = a.playing.load();
         cueSig[1 - from] = b.cueSignature();
-        status ("INSTANT DOUBLE : " + t->title + " sur le deck " + juce::String (from == 0 ? "B" : "A"));
+        status (L ("INSTANT DOUBLE : ", "INSTANT DOUBLE: ") + t->title + L (" sur le deck ", " on deck ") + juce::String (from == 0 ? "B" : "A"));
         changed();
     }
 
@@ -3067,7 +3082,7 @@ namespace pushdj
             switch (cc)
             {
                 case 38: captureInputLoop (4); break;                        // REC : capture 4 mesures
-                case 39: midiClockStart(); status ("OP-1 : START a la prochaine mesure"); break;   // PLAY
+                case 39: midiClockStart(); status (L ("OP-1 : START a la prochaine mesure", "OP-1: START on the next bar")); break;   // PLAY
                 case 40: midiClockStop(); status ("OP-1 : STOP"); break;     // STOP
                 case 41: dj.fxOn = ! dj.fxOn.load(); break;                  // < : Beat FX on/off
                 case 42: dj.fxTarget = (dj.fxTarget.load() + 1) % 4; break;  // > : cible du Beat FX

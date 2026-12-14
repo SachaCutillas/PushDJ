@@ -13,7 +13,8 @@ namespace pushdj
     juce::String tagColourName (int i)
     {
         static const char* n[] = { "Aucune", "Rose", "Rouge", "Orange", "Jaune", "Vert", "Aqua", "Bleu", "Violet" };
-        return n[juce::jlimit (0, 8, i)];
+        static const char* e[] = { "None", "Pink", "Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple" };
+        return (english() ? e : n)[juce::jlimit (0, 8, i)];
     }
 
     bool LibraryEntry::needsAnalysis() const
@@ -295,7 +296,7 @@ namespace pushdj
         for (int i = 0; i < (int) playlists.size(); ++i)
             s.push_back ({ SourceKind::Playlist, playlists[(size_t) i].name + " (" + juce::String (playlists[(size_t) i].paths.size()) + ")", {}, i });
         for (int i = (int) history.size() - 1, k = 0; i >= 0 && k < 12; --i, ++k)
-            s.push_back ({ SourceKind::History, "Historique " + juce::Time (history[(size_t) i].start).formatted ("%d/%m %H:%M"), {}, i });
+            s.push_back ({ SourceKind::History, L ("Historique ", "History ") + juce::Time (history[(size_t) i].start).formatted ("%d/%m %H:%M"), {}, i });
         juce::Array<juce::File> roots;
         roots.add (juce::File::getSpecialLocation (juce::File::userMusicDirectory));
         roots.add (juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads"));
@@ -312,16 +313,17 @@ namespace pushdj
             if (c > 0) s.push_back ({ SourceKind::Smart, name + " (" + juce::String (c) + ")", {}, index });
         };
         static const char* tempoNames[] = { "< 100 BPM", "100-115 BPM", "115-122 BPM", "122-126 BPM", "126-130 BPM", "130-140 BPM", "> 140 BPM" };
-        for (int i = 0; i < 7; ++i) addSmart (SmartTempo + i, juce::String ("Tempo : ") + tempoNames[i]);
+        for (int i = 0; i < 7; ++i) addSmart (SmartTempo + i, L ("Tempo : ", "Tempo: ") + tempoNames[i]);
         for (int n = 1; n <= 12; ++n)
             for (bool minor : { true, false })
             {
                 const int k = Keys::fromCamelot (juce::String (n) + (minor ? "A" : "B"));
-                addSmart (SmartKey + k, "Tonalite : " + Keys::camelot (k) + "  " + Keys::name (k));
+                addSmart (SmartKey + k, L ("Tonalite : ", "Key: ") + Keys::camelot (k) + "  " + Keys::name (k));
             }
         static const char* energyNames[] = { "Energie : calme (1-3)", "Energie : moyenne (4-6)", "Energie : forte (7-10)" };
-        for (int i = 0; i < 3; ++i) addSmart (SmartEnergy + i, energyNames[i]);
-        for (int i = 0; i < genres.size(); ++i) addSmart (SmartGenre + i, "Genre : " + genres[i]);
+        static const char* energyNamesEn[] = { "Energy: low (1-3)", "Energy: medium (4-6)", "Energy: high (7-10)" };
+        for (int i = 0; i < 3; ++i) addSmart (SmartEnergy + i, (english() ? energyNamesEn : energyNames)[i]);
+        for (int i = 0; i < genres.size(); ++i) addSmart (SmartGenre + i, L ("Genre : ", "Genre: ") + genres[i]);
         return s;
     }
 

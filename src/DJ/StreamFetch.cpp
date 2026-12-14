@@ -66,15 +66,15 @@ namespace pushdj
         // Dernière ligne d'erreur lisible de yt-dlp
         juce::String lastError (const juce::String& output)
         {
-            if (output.contains ("DRM")) return "morceau protege (DRM) : la plateforme ne le laisse pas telecharger, essayez une autre version";
-            if (output.containsIgnoreCase ("Private video") || output.containsIgnoreCase ("unavailable")) return "morceau indisponible (prive ou supprime)";
+            if (output.contains ("DRM")) return L ("morceau protege (DRM) : la plateforme ne le laisse pas telecharger, essayez une autre version", "protected track (DRM): the platform won't allow the download, try another version");
+            if (output.containsIgnoreCase ("Private video") || output.containsIgnoreCase ("unavailable")) return L ("morceau indisponible (prive ou supprime)", "track unavailable (private or removed)");
             juce::StringArray lines;
             lines.addLines (output);
             for (int i = lines.size(); --i >= 0;)
                 if (lines[i].startsWith ("ERROR")) return lines[i].fromFirstOccurrenceOf (":", false, false).trim().substring (0, 160);
             for (int i = lines.size(); --i >= 0;)
                 if (lines[i].trim().isNotEmpty()) return lines[i].trim().substring (0, 160);
-            return "erreur inconnue";
+            return L ("erreur inconnue", "unknown error");
         }
 
         bool readableAudio (const juce::File& f) { return f.hasFileExtension ("m4a;mp3;wav;aif;aiff;flac;aac;caf"); }
@@ -155,7 +155,7 @@ namespace pushdj
     void StreamFetcher::search (Site site, const juce::String& query, std::function<void (std::vector<StreamHit>, juce::String)> done)
     {
         const auto tool = findTool ("yt-dlp");
-        if (! tool.existsAsFile()) { done ({}, "yt-dlp introuvable : dans le Terminal, tapez  brew install yt-dlp ffmpeg"); return; }
+        if (! tool.existsAsFile()) { done ({}, L ("yt-dlp introuvable : dans le Terminal, tapez  brew install yt-dlp ffmpeg", "yt-dlp not found: in Terminal, type  brew install yt-dlp ffmpeg")); return; }
         cancelFlag = false;
         ++busy;
         const juce::String target = (site == Site::YouTube ? "ytsearch12:" : "scsearch12:") + query.trim();
@@ -179,9 +179,9 @@ namespace pushdj
                 hits.push_back (h);
             }, out);
             juce::String err;
-            if (code == -2) err = "Recherche annulee";
-            else if (code == -1) err = "Impossible de lancer yt-dlp";
-            else if (hits.empty()) err = code != 0 ? lastError (out) : "Aucun resultat";
+            if (code == -2) err = L ("Recherche annulee", "Search cancelled");
+            else if (code == -1) err = L ("Impossible de lancer yt-dlp", "Cannot launch yt-dlp");
+            else if (hits.empty()) err = code != 0 ? lastError (out) : L ("Aucun resultat", "No results");
             post ([this, hits, err, done] { --busy; done (hits, err); });
         });
     }
@@ -190,7 +190,7 @@ namespace pushdj
     {
         if (auto f = existingFile (hit); f.existsAsFile()) { done (f, {}); return; }   // déjà téléchargé
         const auto tool = findTool ("yt-dlp");
-        if (! tool.existsAsFile()) { done ({}, "yt-dlp introuvable : dans le Terminal, tapez  brew install yt-dlp ffmpeg"); return; }
+        if (! tool.existsAsFile()) { done ({}, L ("yt-dlp introuvable : dans le Terminal, tapez  brew install yt-dlp ffmpeg", "yt-dlp not found: in Terminal, type  brew install yt-dlp ffmpeg")); return; }
         cancelFlag = false;
         ++busy;
         pool.addJob ([this, tool, hit, progress, done]
@@ -223,8 +223,8 @@ namespace pushdj
 
             juce::String err;
             juce::File result;
-            if (code == -2) err = "Telechargement annule";
-            else if (code == -1) err = "Impossible de lancer yt-dlp";
+            if (code == -2) err = L ("Telechargement annule", "Download cancelled");
+            else if (code == -1) err = L ("Impossible de lancer yt-dlp", "Cannot launch yt-dlp");
             else if (! got.existsAsFile()) err = lastError (out);
             else
             {
@@ -232,7 +232,7 @@ namespace pushdj
                 if (! readableAudio (got))
                 {
                     const auto ffmpeg = findTool ("ffmpeg");
-                    if (! ffmpeg.existsAsFile()) err = "Format " + got.getFileExtension() + " : installez ffmpeg (brew install ffmpeg)";
+                    if (! ffmpeg.existsAsFile()) err = "Format " + got.getFileExtension() + L (" : installez ffmpeg (brew install ffmpeg)", ": install ffmpeg (brew install ffmpeg)");
                     else
                     {
                         const auto wav = got.withFileExtension ("wav");
@@ -240,7 +240,7 @@ namespace pushdj
                         const int c2 = runTool (ffmpeg, { "-y", "-loglevel", "error", "-i", got.getFullPathName(), "-c:a", "pcm_s16le", wav.getFullPathName() },
                                                 cancelFlag, {}, o2);
                         got.deleteFile();
-                        if (c2 != 0 || ! wav.existsAsFile()) err = "Conversion ffmpeg impossible";
+                        if (c2 != 0 || ! wav.existsAsFile()) err = L ("Conversion ffmpeg impossible", "ffmpeg conversion failed");
                         else got = wav;
                     }
                 }

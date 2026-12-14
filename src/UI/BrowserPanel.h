@@ -17,12 +17,12 @@ namespace pushdj
     private:
         Studio& studio;
         juce::TimeSliceThread dirThread { "Browser" };
-        juce::WildcardFileFilter filter { "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.pushdj;*.tdaw;*.mid;*.midi", "*", "Audio, MIDI, projets" };
+        juce::WildcardFileFilter filter { "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.pushdj;*.tdaw;*.mid;*.midi", "*", L ("Audio, MIDI, projets", "Audio, MIDI, projects") };
         juce::DirectoryContentsList contents { &filter, dirThread };
         juce::FileTreeComponent tree { contents };
         juce::ComboBox rootBox;
         juce::Array<juce::File> rootFiles;
-        juce::TextButton filesTab { "Fichiers" }, pluginsTab { "Plugins" }, kitTab { "Kit" }, scanBtn { "Scanner les plugins..." };
+        juce::TextButton filesTab { L ("Fichiers", "Files") }, pluginsTab { "Plugins" }, kitTab { "Kit" }, scanBtn { L ("Scanner les plugins...", "Scan plugins...") };
         int tab = 0;
 
         // Liste générique (plugins + kit)

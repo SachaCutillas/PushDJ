@@ -7,10 +7,10 @@ namespace pushdj
 {
     juce::String Library::RekordboxReport::summary() const
     {
-        if (sources.isEmpty()) return "aucune donnee Rekordbox trouvee (export XML ou cle USB PIONEER)";
+        if (sources.isEmpty()) return L ("aucune donnee Rekordbox trouvee (export XML ou cle USB PIONEER)", "no Rekordbox data found (XML export or PIONEER USB stick)");
         juce::String s;
-        s << matched << "/" << tracks << " morceaux retrouves : " << hotCues << " hot cues, " << memoryCues << " memory cues, "
-          << grids << " grilles, " << keys << " tonalites";
+        s << matched << "/" << tracks << L (" morceaux retrouves : ", " tracks matched: ") << hotCues << " hot cues, " << memoryCues << " memory cues, "
+          << grids << L (" grilles, ", " beat grids, ") << keys << L (" tonalites", " keys");
         if (playlists > 0) s << ", " << playlists << " playlists";
         s << "  (" << sources.joinIntoString (", ") << ")";
         return s;

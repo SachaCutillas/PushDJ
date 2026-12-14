@@ -10,7 +10,20 @@ namespace pushdj
         juce::String stemName (int s)
         {
             static const char* n[] = { "DRUMS", "BASSE", "VOIX", "SYNTHES" };
-            return juce::isPositiveAndBelow (s, numStems) ? n[s] : "";
+            static const char* e[] = { "DRUMS", "BASS", "VOCALS", "SYNTHS" };
+            return juce::isPositiveAndBelow (s, numStems) ? (english() ? e[s] : n[s]) : "";
+        }
+
+        juce::String sectionDisplayName (const juce::String& name)
+        {
+            if (! english()) return name;
+            // noms enregistrés en français (kit.xml) -> anglais à l'affichage, numéro gardé ("Couplet 2" -> "Verse 2")
+            static const char* fr[] = { "Couplet", "Montee", "Refrain", "Pont" };
+            static const char* en[] = { "Verse", "Build", "Chorus", "Bridge" };
+            const auto first = name.upToFirstOccurrenceOf (" ", false, false);
+            for (int i = 0; i < 4; ++i)
+                if (first == fr[i]) return juce::String (en[i]) + name.substring (first.length());
+            return name;
         }
 
         juce::String stemFileName (int s)
@@ -451,9 +464,9 @@ namespace pushdj
         kit->sampleRate = sr;
         kit->gainDb = info.autoGainDb();
         kit->synth = "pushdj.synth";
-        if (kit->bpm <= 0) { error = "BPM inconnu (analysez d'abord le morceau)"; return nullptr; }
+        if (kit->bpm <= 0) { error = L ("BPM inconnu (analysez d'abord le morceau)", "Unknown BPM (analyse the track first)"); return nullptr; }
         const int n = stems[0].getNumSamples();
-        for (auto& b : stems) if (b.getNumSamples() != n || b.getNumChannels() < 2) { error = "stems incomplets"; return nullptr; }
+        for (auto& b : stems) if (b.getNumSamples() != n || b.getNumChannels() < 2) { error = L ("stems incomplets", "incomplete stems"); return nullptr; }
         kit->duration = n / sr;
         const double beatSec = 60.0 / kit->bpm, barSec = 4.0 * beatSec;
         double fb = std::fmod (info.firstBeat, barSec);
@@ -461,7 +474,7 @@ namespace pushdj
         kit->firstBeat = fb;
         const int numBars = (int) std::floor ((kit->duration - fb) / barSec);
         kit->numBars = numBars;
-        if (numBars < 4) { error = "morceau trop court"; return nullptr; }
+        if (numBars < 4) { error = L ("morceau trop court", "track too short"); return nullptr; }
 
         // ---- mono par stem ----
         std::array<std::vector<float>, numStems> mono;
@@ -785,7 +798,7 @@ namespace pushdj
 
     juce::String LiveKitBuilder::installHint()
     {
-        return "Separateur de stems introuvable. Dans le Terminal : brew install uv && "
+        return L ("Separateur de stems introuvable. Dans le Terminal : ", "Stem separator not found. In Terminal: ") + "brew install uv && "
                "uv tool install --python 3.12 \"audio-separator[cpu]\" --with audioread --with imageio-ffmpeg";
     }
 
@@ -881,7 +894,7 @@ namespace pushdj
                 }
             }
             if (f == juce::File()) { wait (-1); continue; }
-            setStage ("preparation", 0.0f);
+            setStage (L ("preparation", "preparing"), 0.0f);
             const auto err = build (f, analyseOnly);
             {
                 const juce::ScopedLock sl (lock);
@@ -899,11 +912,11 @@ namespace pushdj
 
     juce::String LiveKitBuilder::build (const juce::File& f, bool analyseOnly)
     {
-        if (! f.existsAsFile()) return "fichier introuvable";
+        if (! f.existsAsFile()) return L ("fichier introuvable", "file not found");
         auto info = library.info (f);
         if (info.bpm <= 0 || ! info.analysed)
         {
-            setStage ("analyse du tempo", 0.02f);
+            setStage (L ("analyse du tempo", "tempo analysis"), 0.02f);
             if (auto t = loadTrack (f, formats))
             {
                 info.bpm = t->bpm; info.firstBeat = t->firstBeat;
@@ -912,7 +925,7 @@ namespace pushdj
                 if (info.title.isEmpty()) { info.title = t->title; info.artist = t->artist; }
             }
         }
-        if (info.bpm <= 0) return "tempo introuvable";
+        if (info.bpm <= 0) return L ("tempo introuvable", "tempo not found");
         return makeKit (formats, f, info, analyseOnly, [this] (const juce::String& st, float p) { setStage (st, p); },
                         [this] (float p) { prog = p; }, [this] { return threadShouldExit(); });
     }
@@ -933,10 +946,10 @@ namespace pushdj
 
         if (haveStems)
         {
-            setStage ("lecture des stems", 0.1f);
+            setStage (L ("lecture des stems", "reading stems"), 0.1f);
             if (auto old = LiveKit::load (f)) { stemGain = old->stemGain; usedEngine = old->engine; }
             for (int s = 0; s < numStems; ++s)
-                if (! readAudio (formats, dir.getChildFile (stemFileName (s) + ".flac"), stems[(size_t) s], rate)) return "stem illisible";
+                if (! readAudio (formats, dir.getChildFile (stemFileName (s) + ".flac"), stems[(size_t) s], rate)) return L ("stem illisible", "unreadable stem");
         }
         else
         {
@@ -945,10 +958,10 @@ namespace pushdj
             if (! separator.existsAsFile() && ! demucs.existsAsFile()) return installHint();
 
             // 1. décodage par PushDJ (comme les decks) -> WAV flottant (pas de normalisation : l'équilibre des stems est gardé)
-            setStage ("decodage", 0.03f);
+            setStage (L ("decodage", "decoding"), 0.03f);
             juce::AudioBuffer<float> src;
             double srcRate = 44100.0;
-            if (! readAudio (formats, f, src, srcRate)) return "format audio non reconnu";
+            if (! readAudio (formats, f, src, srcRate)) return L ("format audio non reconnu", "unrecognised audio format");
             const auto tmp = dir.getChildFile ("_tmp");
             tmp.deleteRecursively();
             tmp.createDirectory();
@@ -957,7 +970,7 @@ namespace pushdj
             src.applyGain (inputGain);
             {
                 juce::WavAudioFormat wf;
-                if (! writeAudio (wf, wav, src, srcRate, 32)) return "ecriture impossible : " + wav.getFullPathName();
+                if (! writeAudio (wf, wav, src, srcRate, 32)) return L ("ecriture impossible : ", "cannot write: ") + wav.getFullPathName();
             }
             src.setSize (0, 0);
 
@@ -966,7 +979,7 @@ namespace pushdj
             auto runTool = [&] (const juce::StringArray& args, float p0, float p1, const juce::String& name) -> int
             {
                 juce::ChildProcess p;
-                if (! p.start (args, juce::ChildProcess::wantStdOut | juce::ChildProcess::wantStdErr)) { out = name + " ne demarre pas"; return -1; }
+                if (! p.start (args, juce::ChildProcess::wantStdOut | juce::ChildProcess::wantStdErr)) { out = name + L (" ne demarre pas", " won't start"); return -1; }
                 out.clear();
                 char buf[512];
                 const auto t0 = juce::Time::getMillisecondCounter();
@@ -989,7 +1002,7 @@ namespace pushdj
                     else if (! p.isRunning()) break;
                     else juce::Thread::sleep (40);
                     if (cancelled()) { p.kill(); return -2; }
-                    if (juce::Time::getMillisecondCounter() - t0 > 40u * 60u * 1000u) { p.kill(); out = name + " : trop long"; return -1; }
+                    if (juce::Time::getMillisecondCounter() - t0 > 40u * 60u * 1000u) { p.kill(); out = name + L (" : trop long", ": took too long"); return -1; }
                 }
                 return (int) p.getExitCode();
             };
@@ -1002,7 +1015,8 @@ namespace pushdj
             if (separator.existsAsFile())
             {
                 const bool firstTime = ! modelsDir().getChildFile ("BS-Roformer-SW.ckpt").existsAsFile();
-                setStage (firstTime ? "telechargement du modele RoFormer (700 Mo, une seule fois) puis separation" : "separation des stems (RoFormer)", 0.06f);
+                setStage (firstTime ? L ("telechargement du modele RoFormer (700 Mo, une seule fois) puis separation", "downloading the RoFormer model (700 MB, once only) then separating")
+                                    : L ("separation des stems (RoFormer)", "stem separation (RoFormer)"), 0.06f);
                 modelsDir().createDirectory();
                 const auto outDir = tmp.getChildFile ("sep");
                 juce::StringArray args { "/usr/bin/env", "PATH=" + separatorPath (separator), separator.getFullPathName(), wav.getFullPathName(),
@@ -1010,7 +1024,7 @@ namespace pushdj
                                          "--output_dir", outDir.getFullPathName(), "--output_format", "WAV",
                                          "--use_soundfile", "--normalization", "1.0" };
                 const int rc = runTool (args, 0.06f, 0.80f, "audio-separator");
-                if (rc == -2) { tmp.deleteRecursively(); return "annule"; }
+                if (rc == -2) { tmp.deleteRecursively(); return L ("annule", "cancelled"); }
                 auto find = [&] (const juce::String& n)
                 {
                     for (const auto& c : outDir.findChildFiles (juce::File::findFiles, false, "*.wav"))
@@ -1033,11 +1047,11 @@ namespace pushdj
             {
                 for (const char* device : { "mps", "cpu" })
                 {
-                    setStage (juce::String ("separation des stems (demucs)") + (juce::String (device) == "cpu" ? " (processeur)" : ""), 0.08f);
+                    setStage (L ("separation des stems (demucs)", "stem separation (demucs)") + (juce::String (device) == "cpu" ? L (" (processeur)", " (CPU)") : juce::String()), 0.08f);
                     juce::StringArray args { demucs.getFullPathName(), "-n", "htdemucs", "-d", device, "--float32", "--clip-mode", "none",
                                              "-o", tmp.getFullPathName(), "--filename", "{stem}.{ext}", wav.getFullPathName() };
                     const int rc = runTool (args, 0.08f, 0.80f, "demucs");
-                    if (rc == -2) { tmp.deleteRecursively(); return "annule"; }
+                    if (rc == -2) { tmp.deleteRecursively(); return L ("annule", "cancelled"); }
                     if (rc == 0 && tmp.getChildFile ("htdemucs/vocals.wav").existsAsFile())
                     {
                         for (int s = 0; s < numStems; ++s) stemFiles[(size_t) s] = tmp.getChildFile ("htdemucs/" + stemFileName (s) + ".wav");
@@ -1050,16 +1064,16 @@ namespace pushdj
             if (engine.isEmpty())
             {
                 tmp.deleteRecursively();
-                return "separation impossible" + (failure.isNotEmpty() ? " - " + failure : juce::String());
+                return L ("separation impossible", "separation failed") + (failure.isNotEmpty() ? " - " + failure : juce::String());
             }
             usedEngine = engine;
 
             // 3. stems en FLAC 24 bits (normalisés si besoin : le gain est gardé dans le kit)
-            setStage ("enregistrement des stems", 0.82f);
+            setStage (L ("enregistrement des stems", "saving stems"), 0.82f);
             float peak = 0.0f;
             for (int s = 0; s < numStems; ++s)
             {
-                if (! readAudio (formats, stemFiles[(size_t) s], stems[(size_t) s], rate)) { tmp.deleteRecursively(); return "stem manquant"; }
+                if (! readAudio (formats, stemFiles[(size_t) s], stems[(size_t) s], rate)) { tmp.deleteRecursively(); return L ("stem manquant", "missing stem"); }
                 stems[(size_t) s].applyGain (1.0f / inputGain);        // niveau d'origine
                 if (s == 3)
                     for (const auto& x : extraOther)
@@ -1078,14 +1092,14 @@ namespace pushdj
             {
                 juce::AudioBuffer<float> w (stems[(size_t) s]);
                 if (scale != 1.0f) w.applyGain (scale);
-                if (! writeAudio (flac, dir.getChildFile (stemFileName (s) + ".flac"), w, rate, 24)) { tmp.deleteRecursively(); return "ecriture des stems impossible"; }
+                if (! writeAudio (flac, dir.getChildFile (stemFileName (s) + ".flac"), w, rate, 24)) { tmp.deleteRecursively(); return L ("ecriture des stems impossible", "cannot write stems"); }
             }
             tmp.deleteRecursively();
             if (scale != 1.0f) for (auto& b : stems) b.applyGain (scale);   // même niveau que les fichiers
         }
 
         // 4. analyse
-        setStage ("analyse (sections, tonalite, accords)", 0.88f);
+        setStage (L ("analyse (sections, tonalite, accords)", "analysis (sections, key, chords)"), 0.88f);
         juce::String err;
         juce::AudioBuffer<float> chops;
         auto kit = analyse (f, info, stems, rate, &chops, err);
@@ -1098,8 +1112,8 @@ namespace pushdj
             juce::FlacAudioFormat flac;
             writeAudio (flac, kit->chopsFile(), chops, rate, 24);
         }
-        setStage ("enregistrement", 0.98f);
-        if (! kit->save()) return "kit.xml : ecriture impossible";
+        setStage (L ("enregistrement", "saving"), 0.98f);
+        if (! kit->save()) return L ("kit.xml : ecriture impossible", "kit.xml: cannot write");
         return {};
     }
 

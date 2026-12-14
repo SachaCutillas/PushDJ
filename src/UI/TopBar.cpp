@@ -10,13 +10,13 @@ namespace pushdj
         stop.setButtonText (juce::CharPointer_UTF8 ("\xe2\x96\xa0"));
         rec.setButtonText (juce::CharPointer_UTF8 ("\xe2\x97\x8f"));
         for (auto* b : { &patSong, &play, &stop, &rec, &metro, &tap, &addPattern }) addAndMakeVisible (b);
-        patSong.setTooltip ("Mode PATTERN / SONG (L)");
-        play.setTooltip ("Lecture / pause (Espace)");
-        stop.setTooltip ("Stop (2e appui = retour au debut)");
-        rec.setTooltip ("Enregistrement (R)");
+        patSong.setTooltip (L ("Mode PATTERN / SONG (L)", "PATTERN / SONG mode (L)"));
+        play.setTooltip (L ("Lecture / pause (Espace)", "Play / pause (Space)"));
+        stop.setTooltip (L ("Stop (2e appui = retour au debut)", "Stop (2nd press = back to start)"));
+        rec.setTooltip (L ("Enregistrement (R)", "Record (R)"));
         metro.setTooltip ("Metronome");
         tap.setTooltip ("Tap tempo");
-        addPattern.setTooltip ("Nouveau pattern");
+        addPattern.setTooltip (L ("Nouveau pattern", "New pattern"));
         play.setColour (juce::TextButton::buttonOnColourId, Theme::green.darker (0.2f));
         rec.setColour (juce::TextButton::buttonOnColourId, Theme::red);
         rec.setColour (juce::TextButton::textColourOffId, Theme::red);
@@ -37,14 +37,14 @@ namespace pushdj
         addPattern.onClick = [this] { studio.selectPattern (studio.newPattern()); };
 
         addAndMakeVisible (patternBox);
-        patternBox.setTooltip ("Pattern courant");
+        patternBox.setTooltip (L ("Pattern courant", "Current pattern"));
         patternBox.onChange = [this]
         {
             const int id = patternBox.getSelectedId();
             if (id > 0 && id != project.currentPatternId) studio.selectPattern (id);
         };
 
-        const char* names[] = { "Playlist", "Session", "DJ", "Rack", "Piano", "Mixer", "Nav.", "Reglages", "Prepa" };
+        const char* names[] = { "Playlist", "Session", "DJ", "Rack", "Piano", "Mixer", Lc ("Nav.", "Browse"), Lc ("Reglages", "Settings"), Lc ("Prepa", "Prep") };
         const char* keys[] = { "F5", "F11", "F12", "F6", "F7", "F9", "F8", "F10", "F4" };
         const int order[] = { 8, 0, 1, 2, 3, 4, 5, 6, 7 };
         for (int k = 0; k < 9; ++k)
@@ -200,7 +200,7 @@ namespace pushdj
         auto* aw = new juce::AlertWindow ("Tempo", "BPM", juce::MessageBoxIconType::NoIcon);
         aw->addTextEditor ("bpm", juce::String (project.bpm.load(), 2));
         aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-        aw->addButton ("Annuler", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+        aw->addButton (L ("Annuler", "Cancel"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
         aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, aw] (int r)
         {
             if (r == 1) studio.setBpm (juce::jlimit (40.0, 300.0, aw->getTextEditorContents ("bpm").getDoubleValue()));
@@ -218,20 +218,20 @@ namespace pushdj
 
         juce::String right;
         if (auto* d = studio.deviceManager.getCurrentAudioDevice())
-            right << d->getName() << "  " << juce::String (d->getCurrentSampleRate() / 1000.0, 1) << " kHz  " << d->getCurrentBufferSizeSamples() << " ech.";
-        else right << "Aucune sortie audio (Reglages > Audio)";
+            right << d->getName() << "  " << juce::String (d->getCurrentSampleRate() / 1000.0, 1) << " kHz  " << d->getCurrentBufferSizeSamples() << L (" ech.", " samples");
+        else right << L ("Aucune sortie audio (Reglages > Audio)", "No audio output (Settings > Audio)");
         g.setFont (Theme::font (11.5f));
         g.setColour (Theme::textDim);
         const int rw = juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), right) + 10;
         g.drawText (right, r.removeFromRight (rw), juce::Justification::centredRight);
 
         auto& p = project;
-        const juce::String name = (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : juce::String ("Nouveau projet")) + (p.dirty ? " *" : "");
+        const juce::String name = (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : L ("Nouveau projet", "New project")) + (p.dirty ? " *" : "");
         const bool fresh = juce::Time::getMillisecondCounter() - hintTime < 8000 && hint.isNotEmpty();
         g.setColour (Theme::accent);
         g.drawText (name, r.removeFromLeft (200), juce::Justification::centredLeft, true);
         g.setColour (fresh ? Theme::text : Theme::textDim);
-        g.drawText (fresh ? hint : juce::String ("Glissez des sons, plugins et morceaux depuis le navigateur.  Espace = lecture, F5-F12 = vues."),
+        g.drawText (fresh ? hint : L ("Glissez des sons, plugins et morceaux depuis le navigateur.  Espace = lecture, F5-F12 = vues.", "Drag sounds, plugins and tracks from the browser.  Space = play, F5-F12 = views."),
                     r, juce::Justification::centredLeft, true);
     }
 }

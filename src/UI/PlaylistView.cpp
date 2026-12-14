@@ -142,7 +142,7 @@ namespace pushdj
         auto ruler = juce::Rectangle<int> (pickerW + headerW, 0, getWidth() - pickerW - headerW, rulerH);
         g.setColour (Theme::panel); g.fillRect (pickerW, 0, getWidth() - pickerW, rulerH);
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-        g.drawText (studio.engine.playMode.load() == PlayMode::Song ? "SONG" : "PAT (L pour SONG)", pickerW + 4, 0, headerW - 8, rulerH, juce::Justification::centredLeft);
+        g.drawText (studio.engine.playMode.load() == PlayMode::Song ? "SONG" : pushdj::L ("PAT (L pour SONG)", "PAT (L for SONG)"), pickerW + 4, 0, headerW - 8, rulerH, juce::Justification::centredLeft);
         g.saveState(); g.reduceClipRegion (ruler);
         const int barStep = pxPerTick * TICKS_PER_BAR < 30 ? 4 : 1;
         for (int b = std::max (0, xToTick (ruler.getX()) / TICKS_PER_BAR); b <= xToTick (getWidth()) / TICKS_PER_BAR + 1; ++b)
@@ -197,7 +197,7 @@ namespace pushdj
                 if (e.mods.isPopupMenu() && brushPattern >= 0)
                 {
                     juce::PopupMenu m;
-                    m.addItem (1, "Cloner"); m.addItem (2, "Supprimer"); m.addItem (3, "Ouvrir dans le piano roll");
+                    m.addItem (1, L ("Cloner", "Clone")); m.addItem (2, L ("Supprimer", "Delete")); m.addItem (3, L ("Ouvrir dans le piano roll", "Open in Piano Roll"));
                     const int pid = brushPattern;
                     m.showMenuAsync ({}, [this, pid] (int r)
                     {

@@ -5,12 +5,12 @@ namespace pushdj
     ChannelRackView::ChannelRackView (Studio& s) : StudioView (s)
     {
         addAndMakeVisible (addButton);
-        addButton.setTooltip ("Ajouter un canal (instrument, sampler, plugin)");
+        addButton.setTooltip (L ("Ajouter un canal (instrument, sampler, plugin)", "Add a channel (instrument, sampler, plugin)"));
         addButton.onClick = [this] { showAddMenu(); };
 
         addAndMakeVisible (lengthBox);
-        for (int b : { 1, 2, 3, 4, 8, 16 }) lengthBox.addItem (juce::String (b) + (b == 1 ? " mesure" : " mesures"), b);
-        lengthBox.setTooltip ("Longueur du pattern");
+        for (int b : { 1, 2, 3, 4, 8, 16 }) lengthBox.addItem (juce::String (b) + (b == 1 ? L (" mesure", " bar") : L (" mesures", " bars")), b);
+        lengthBox.setTooltip (L ("Longueur du pattern", "Pattern length"));
         lengthBox.onChange = [this]
         {
             if (auto* p = project.currentPattern())
@@ -166,7 +166,7 @@ namespace pushdj
         {
             g.setColour (Theme::textDim);
             g.setFont (Theme::font (15.0f));
-            g.drawText ("Glissez des samples ou un plugin ici, ou cliquez sur +", getLocalBounds(), juce::Justification::centred);
+            g.drawText (L ("Glissez des samples ou un plugin ici, ou cliquez sur +", "Drop samples or a plugin here, or click +"), getLocalBounds(), juce::Justification::centred);
         }
     }
 
@@ -289,11 +289,11 @@ namespace pushdj
     {
         juce::PopupMenu m, plugins;
         m.addItem (1, "PushDJ Synth");
-        m.addItem (2, "Sampler (charger un fichier...)");
+        m.addItem (2, L ("Sampler (charger un fichier...)", "Sampler (load a file...)"));
         juce::PopupMenu drums;
         int k = 100;
         for (auto& id : builtinDrumIds()) drums.addItem (k++, id.fromFirstOccurrenceOf (":", false, false));
-        m.addSubMenu ("Kit de batterie integre", drums);
+        m.addSubMenu (L ("Kit de batterie integre", "Built-in drum kit"), drums);
         auto items = studio.instrumentItems();
         for (size_t i = 0; i < items.size(); ++i)
             if (items[i].kind == LoadableItem::PluginInstrument) plugins.addItem (1000 + (int) i, items[i].name);
@@ -303,7 +303,7 @@ namespace pushdj
             if (r == 1) studio.addSynthChannel();
             else if (r == 2)
             {
-                auto fc = std::make_shared<juce::FileChooser> ("Charger un sample", studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.mp3;*.flac;*.ogg;*.m4a");
+                auto fc = std::make_shared<juce::FileChooser> (L ("Charger un sample", "Load a sample"), studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.mp3;*.flac;*.ogg;*.m4a");
                 fc->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectMultipleItems, [this, fc] (const juce::FileChooser& c)
                 {
                     for (auto& f : c.getResults()) if (auto s = studio.loadSample (f)) studio.addSamplerChannel (s);
@@ -321,23 +321,23 @@ namespace pushdj
         auto& c = *project.channels[(size_t) row];
         juce::PopupMenu m, replace, colours;
         m.addSectionHeader (c.name);
-        m.addItem (1, "Ouvrir l'editeur", c.processor != nullptr);
+        m.addItem (1, L ("Ouvrir l'editeur", "Open editor"), c.processor != nullptr);
         m.addItem (2, "Piano roll");
-        m.addItem (3, "Renommer...");
-        m.addItem (4, "Charger un sample...");
+        m.addItem (3, L ("Renommer...", "Rename..."));
+        m.addItem (4, L ("Charger un sample...", "Load a sample..."));
         auto items = studio.instrumentItems();
         for (size_t i = 0; i < items.size(); ++i) replace.addItem (1000 + (int) i, items[i].name);
-        m.addSubMenu ("Remplacer par", replace);
-        for (int i = 0; i < 12; ++i) colours.addColouredItem (200 + i, "Couleur " + juce::String (i + 1), channelPalette (i));
-        m.addSubMenu ("Couleur", colours);
+        m.addSubMenu (L ("Remplacer par", "Replace with"), replace);
+        for (int i = 0; i < 12; ++i) colours.addColouredItem (200 + i, L ("Couleur ", "Colour ") + juce::String (i + 1), channelPalette (i));
+        m.addSubMenu (L ("Couleur", "Colour"), colours);
         m.addSeparator();
-        m.addItem (5, "Cloner le canal");
-        m.addItem (6, "Monter");
-        m.addItem (7, "Descendre");
-        m.addItem (8, "Effacer les notes du pattern");
-        m.addItem (9, "Router vers un nouvel insert libre");
+        m.addItem (5, L ("Cloner le canal", "Clone channel"));
+        m.addItem (6, L ("Monter", "Move up"));
+        m.addItem (7, L ("Descendre", "Move down"));
+        m.addItem (8, L ("Effacer les notes du pattern", "Clear notes in pattern"));
+        m.addItem (9, L ("Router vers un nouvel insert libre", "Route to a new free insert"));
         m.addSeparator();
-        m.addItem (10, "Supprimer le canal");
+        m.addItem (10, L ("Supprimer le canal", "Delete channel"));
         m.showMenuAsync ({}, [this, row, items] (int r)
         {
             if (! juce::isPositiveAndBelow (row, (int) project.channels.size())) return;
@@ -348,10 +348,10 @@ namespace pushdj
                 case 2: studio.selectChannel (row); if (onOpenPianoRoll) onOpenPianoRoll(); break;
                 case 3:
                 {
-                    auto* aw = new juce::AlertWindow ("Renommer", "Nom du canal :", juce::MessageBoxIconType::NoIcon);
+                    auto* aw = new juce::AlertWindow (L ("Renommer", "Rename"), L ("Nom du canal :", "Channel name:"), juce::MessageBoxIconType::NoIcon);
                     aw->addTextEditor ("name", ch.name);
                     aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-                    aw->addButton ("Annuler", 0);
+                    aw->addButton (L ("Annuler", "Cancel"), 0);
                     const int id = ch.id;
                     aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, aw, id] (int res)
                     {
@@ -361,7 +361,7 @@ namespace pushdj
                 }
                 case 4:
                 {
-                    auto fc = std::make_shared<juce::FileChooser> ("Charger un sample", studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.mp3;*.flac;*.ogg;*.m4a");
+                    auto fc = std::make_shared<juce::FileChooser> (L ("Charger un sample", "Load a sample"), studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.mp3;*.flac;*.ogg;*.m4a");
                     fc->launchAsync (juce::FileBrowserComponent::openMode, [this, fc, row] (const juce::FileChooser& c)
                     {
                         if (c.getResult().existsAsFile()) studio.setChannelSample (row, studio.loadSample (c.getResult()));

@@ -23,7 +23,7 @@ namespace pushdj
         int noteH = 13;
         int scrollX = 0, scrollY = 0;           // pixels
         juce::ComboBox snapBox, channelBox;
-        juce::TextButton quantizeBtn { "Quantifier" }, clearBtn { "Effacer" };
+        juce::TextButton quantizeBtn { L ("Quantifier", "Quantize") }, clearBtn { L ("Effacer", "Clear") };
 
         enum class Drag { None, Move, Resize, Create, Select, Erase, Velocity, PatternEnd, Preview };
         Drag drag = Drag::None;

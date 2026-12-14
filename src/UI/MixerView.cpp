@@ -108,7 +108,7 @@ namespace pushdj
         if (! juce::isPositiveAndBelow (selectedInsert, (int) project.inserts.size())) return;
         auto& ins = *project.inserts[(size_t) selectedInsert];
         g.setColour (Theme::text); g.setFont (Theme::font (13.0f, true));
-        g.drawText ((selectedInsert == 0 ? juce::String ("Master") : (ins.name.isNotEmpty() ? ins.name : "Insert " + juce::String (selectedInsert))) + " - effets",
+        g.drawText ((selectedInsert == 0 ? juce::String ("Master") : (ins.name.isNotEmpty() ? ins.name : "Insert " + juce::String (selectedInsert))) + L (" - effets", " - effects"),
                     fa.getX() + 8, fa.getY() + 4, fa.getWidth() - 16, 22, juce::Justification::centredLeft);
         for (int k = 0; k < FX_SLOTS; ++k)
         {
@@ -119,17 +119,17 @@ namespace pushdj
             drawLed (g, r.removeFromLeft (20).toFloat().withSizeKeepingCentre (10, 10), f && ! f->bypass);
             g.setColour (f ? Theme::text : Theme::textDim);
             g.setFont (Theme::font (12.0f));
-            g.drawText (f ? f->name : "Slot " + juce::String (k + 1) + "  (clic = ajouter)", r.reduced (4, 0), juce::Justification::centredLeft);
+            g.drawText (f ? f->name : "Slot " + juce::String (k + 1) + L ("  (clic = ajouter)", "  (click = add)"), r.reduced (4, 0), juce::Justification::centredLeft);
         }
         // routage : quels canaux arrivent ici
         juce::StringArray from;
         for (auto& c : project.channels) if (c->insert == selectedInsert) from.add (c->name);
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f));
         const int ty = fa.getY() + 34 + FX_SLOTS * fxRowH;
-        g.drawFittedText ("Canaux routes : " + (from.isEmpty() ? juce::String ("aucun") : from.joinIntoString (", ")),
+        g.drawFittedText (L ("Canaux routes : ", "Routed channels: ") + (from.isEmpty() ? L ("aucun", "none") : from.joinIntoString (", ")),
                           fa.getX() + 8, ty, fa.getWidth() - 16, 32, juce::Justification::topLeft, 2);
         if (fa.getBottom() - (ty + 34) >= 30)
-            g.drawFittedText ("Glissez un effet du navigateur ici. Clic = editeur, clic sur la LED = bypass, clic droit = menu.",
+            g.drawFittedText (L ("Glissez un effet du navigateur ici. Clic = editeur, clic sur la LED = bypass, clic droit = menu.", "Drag an effect here from the browser. Click = editor, click the LED = bypass, right-click = menu."),
                               fa.getX() + 8, ty + 34, fa.getWidth() - 16, fa.getBottom() - ty - 38, juce::Justification::topLeft, 3);
     }
 
@@ -226,16 +226,16 @@ namespace pushdj
         juce::PopupMenu m, builtin, plugins;
         for (int k = 0; k < (int) items.size(); ++k)
             (items[(size_t) k].kind == LoadableItem::BuiltinEffect ? builtin : plugins).addItem (100 + k, items[(size_t) k].name);
-        m.addSubMenu ("Effets PushDJ", builtin);
+        m.addSubMenu (L ("Effets PushDJ", "PushDJ effects"), builtin);
         m.addSubMenu ("Plugins (VST3 / AU)", plugins, plugins.getNumItems() > 0);
         if (has)
         {
             m.addSeparator();
-            m.addItem (1, "Ouvrir l'editeur");
+            m.addItem (1, L ("Ouvrir l'editeur", "Open editor"));
             m.addItem (2, "Bypass", true, ins.fx[(size_t) slot]->bypass);
-            m.addItem (3, "Monter", slot > 0);
-            m.addItem (4, "Descendre", slot < FX_SLOTS - 1);
-            m.addItem (5, "Retirer");
+            m.addItem (3, L ("Monter", "Move up"), slot > 0);
+            m.addItem (4, L ("Descendre", "Move down"), slot < FX_SLOTS - 1);
+            m.addItem (5, L ("Retirer", "Remove"));
         }
         const int insIdx = selectedInsert;
         m.showMenuAsync ({}, [this, items, slot, insIdx] (int r)
@@ -260,21 +260,21 @@ namespace pushdj
     void MixerView::insertMenu (int i)
     {
         juce::PopupMenu m;
-        m.addItem (1, "Renommer...", i > 0);
-        m.addItem (2, "Router le canal selectionne ici");
-        m.addItem (3, "Reinitialiser (volume / pan)");
+        m.addItem (1, L ("Renommer...", "Rename..."), i > 0);
+        m.addItem (2, L ("Router le canal selectionne ici", "Route selected channel here"));
+        m.addItem (3, L ("Reinitialiser (volume / pan)", "Reset (volume / pan)"));
         juce::PopupMenu cols;
-        for (int k = 0; k < 12; ++k) cols.addColouredItem (10 + k, "Couleur " + juce::String (k + 1), channelPalette (k));
-        m.addSubMenu ("Couleur", cols);
+        for (int k = 0; k < 12; ++k) cols.addColouredItem (10 + k, L ("Couleur ", "Colour ") + juce::String (k + 1), channelPalette (k));
+        m.addSubMenu (L ("Couleur", "Colour"), cols);
         m.showMenuAsync ({}, [this, i] (int r)
         {
             auto& ins = *project.inserts[(size_t) i];
             if (r == 1)
             {
-                auto* aw = new juce::AlertWindow ("Insert", "Nom de l'insert", juce::MessageBoxIconType::NoIcon);
+                auto* aw = new juce::AlertWindow ("Insert", L ("Nom de l'insert", "Insert name"), juce::MessageBoxIconType::NoIcon);
                 aw->addTextEditor ("n", ins.name);
                 aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-                aw->addButton ("Annuler", 0);
+                aw->addButton (L ("Annuler", "Cancel"), 0);
                 aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, aw, i] (int res)
                 {
                     if (res == 1) { project.inserts[(size_t) i]->name = aw->getTextEditorContents ("n"); studio.changed (true); }
@@ -295,7 +295,7 @@ namespace pushdj
         if (fxArea().contains (d.localPosition)) slot = fxSlotAt (d.localPosition);
         else if (const int i = stripAt (d.localPosition.x); i >= 0) target = selectedInsert = i;
         if (slot < 0) slot = studio.firstFreeFxSlot (target);
-        if (slot < 0) { studio.status ("Plus de slot libre sur cet insert"); return; }
+        if (slot < 0) { studio.status (L ("Plus de slot libre sur cet insert", "No free slot left on this insert")); return; }
         studio.setInsertFx (target, slot, p.item);
     }
 }

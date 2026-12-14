@@ -79,11 +79,11 @@ namespace pushdj
         pan     = addFloat ("pan", "Pan", -1.0f, 1.0f, 0.0f);
         oneShot = addBool ("oneshot", "One shot", true);
         reverse = addBool ("reverse", "Reverse", false);
-        sliceMode = addChoice ("slicemode", "Slices", { "Off", "Grille", "Transitoires" }, 0);
-        sliceGrid = addChoice ("slicegrid", "Grille", { "4", "8", "16", "32", "64" }, 2);
+        sliceMode = addChoice ("slicemode", "Slices", { "Off", L ("Grille", "Grid"), L ("Transitoires", "Transients") }, 0);
+        sliceGrid = addChoice ("slicegrid", L ("Grille", "Grid"), { "4", "8", "16", "32", "64" }, 2);
         choke = addBool ("choke", "Choke slices", true);
-        warp = addBool ("warp", "Boucle synchro", false);
-        keyFollow = addBool ("keyfollow", "Suivre tonalite", false);
+        warp = addBool ("warp", L ("Boucle synchro", "Loop sync"), false);
+        keyFollow = addBool ("keyfollow", L ("Suivre tonalite", "Follow key"), false);
     }
 
     SamplerProcessor::~SamplerProcessor() = default;

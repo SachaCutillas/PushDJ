@@ -21,7 +21,7 @@ namespace pushdj
             for (auto& d : juce::MidiInput::getAvailableDevices()) still |= d.identifier == in->getIdentifier();
             if (still) return;
             in->stop(); in.reset(); out.reset();
-            studio.status ("DDJ-400 deconnecte");
+            studio.status (L ("DDJ-400 deconnecte", "DDJ-400 disconnected"));
         }
         juce::String inId, outId;
         for (auto& d : juce::MidiInput::getAvailableDevices()) if (d.name.containsIgnoreCase ("DDJ-400")) inId = d.identifier;
@@ -38,7 +38,7 @@ namespace pushdj
             const juce::uint8 q[] = { 0x00, 0x40, 0x05, 0x00, 0x00, 0x02, 0x06, 0x00, 0x03, 0x01 };
             out->sendMessageNow (juce::MidiMessage::createSysExMessage (q, (int) sizeof (q)));
         }
-        studio.status ("Pioneer DDJ-400 connecte");
+        studio.status (L ("Pioneer DDJ-400 connecte", "Pioneer DDJ-400 connected"));
     }
 
     float DDJ400Controller::knob14 (int key, int lsbValue)
@@ -154,8 +154,8 @@ namespace pushdj
                 case 0x4E: deck.scaleLoop (2.0); break;
                 case 0x51: deck.callCue (false); break;
                 case 0x53: deck.callCue (true); break;
-                case 0x3D: deck.addMemoryCue(); studio.status ("Memory cue ajoute"); break;      // SHIFT + ▶ = MEMORY
-                case 0x3E: deck.deleteMemoryCue(); studio.status ("Memory cue supprime"); break;  // SHIFT + ◀ = DELETE
+                case 0x3D: deck.addMemoryCue(); studio.status (L ("Memory cue ajoute", "Memory cue added")); break;      // SHIFT + ▶ = MEMORY
+                case 0x3E: deck.deleteMemoryCue(); studio.status (L ("Memory cue supprime", "Memory cue deleted")); break;  // SHIFT + ◀ = DELETE
                 case 0x54: studio.toggleDeckCue (di); break;
                 case 0x58: deck.setSync (! deck.syncOn, 0); break;
                 case 0x5C: studio.deckToMaster (di); break;   // appui long BEAT SYNC : le DAW suit ce deck
@@ -165,7 +165,7 @@ namespace pushdj
                     int cur = 0;
                     for (int k = 0; k < 4; ++k) if (std::abs (ranges[k] - deck.tempoRange.load()) < 0.001f) cur = k;
                     deck.tempoRange = ranges[(cur + 1) % 4];
-                    studio.status ("Plage de tempo deck " + juce::String (di == 0 ? "A" : "B") + " : +/-" + juce::String (juce::roundToInt (deck.tempoRange.load() * 100)) + "%");
+                    studio.status (L ("Plage de tempo deck ", "Tempo range deck ") + juce::String (di == 0 ? "A" : "B") + L (" : +/-", ": +/-") + juce::String (juce::roundToInt (deck.tempoRange.load() * 100)) + "%");
                     break;
                 }
                 case 0x68: deck.quantize = ! deck.quantize; break;
@@ -218,7 +218,7 @@ namespace pushdj
                     {
                         rootIndex = (rootIndex + 1) % roots.size();
                         studio.library->setFolder (roots[rootIndex]);
-                        studio.status ("Bibliotheque : " + roots[rootIndex].getFullPathName());
+                        studio.status (L ("Bibliotheque : ", "Library: ") + roots[rootIndex].getFullPathName());
                     }
                     break;
                 }
@@ -252,8 +252,8 @@ namespace pushdj
                 case 0x64: dj.fxType = (dj.fxType.load() + (int) BeatFxType::NumTypes - 1) % (int) BeatFxType::NumTypes; break;
                 default: break;
             }
-            studio.status ("Beat FX : " + beatFxName ((BeatFxType) dj.fxType.load()) + "  "
-                           + juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3) + " temps" + (dj.fxOn ? "  ON" : ""));
+            studio.status (L ("Beat FX : ", "Beat FX: ") + beatFxName ((BeatFxType) dj.fxType.load()) + "  "
+                           + juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3) + L (" temps", " beats") + (dj.fxOn ? "  ON" : ""));
         }
     }
 

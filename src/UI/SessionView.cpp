@@ -12,22 +12,22 @@ namespace pushdj
         captureBtn.onClick = [this] { studio.captureMidi(); };
         addSceneBtn.onClick = [this] { const juce::ScopedLock sl (project.lock); project.ensureScenes (project.numScenes + 1); studio.changed (true); };
 
-        quantBox.addItemList ({ "Aucune", "1/16", "1/4", "1 mesure", "2 mesures", "4 mesures" }, 1);
-        quantBox.setTooltip ("Quantification du lancement");
+        quantBox.addItemList ({ L ("Aucune", "None"), "1/16", "1/4", L ("1 mesure", "1 bar"), L ("2 mesures", "2 bars"), L ("4 mesures", "4 bars") }, 1);
+        quantBox.setTooltip (L ("Quantification du lancement", "Launch quantization"));
         quantBox.setSelectedId (4, juce::dontSendNotification);
         quantBox.onChange = [this]
         {
             static const int q[] = { 1, TICKS_PER_STEP, PPQ, TICKS_PER_BAR, 2 * TICKS_PER_BAR, 4 * TICKS_PER_BAR };
             studio.engine.launchQuantizeTicks = q[juce::jlimit (0, 5, quantBox.getSelectedItemIndex())];
         };
-        fixedBox.addItemList ({ "Longueur libre", "1 mesure", "2 mesures", "4 mesures", "8 mesures", "16 mesures" }, 1);
+        fixedBox.addItemList ({ L ("Longueur libre", "Free length"), L ("1 mesure", "1 bar"), L ("2 mesures", "2 bars"), L ("4 mesures", "4 bars"), L ("8 mesures", "8 bars"), L ("16 mesures", "16 bars") }, 1);
         fixedBox.setSelectedId (1, juce::dontSendNotification);
         fixedBox.onChange = [this]
         {
             static const int b[] = { 0, 1, 2, 4, 8, 16 };
             studio.fixedLengthBars = b[juce::jlimit (0, 5, fixedBox.getSelectedItemIndex())];
         };
-        recArm.setTooltip ("Clic sur un slot vide = enregistrer un nouveau clip");
+        recArm.setTooltip (L ("Clic sur un slot vide = enregistrer un nouveau clip", "Click an empty slot = record a new clip"));
         recArm.onClick = [this] { studio.engine.recording = recArm.getToggleState(); };
     }
 
@@ -80,8 +80,8 @@ namespace pushdj
             const int k = studio.setKey(), d = studio.setKeyDeck();
             juce::String s;
             s << juce::String (project.bpm.load(), 2) << " BPM";
-            if (k >= 0) s << "   |   tonalite du set : " << Keys::camelot (k) << " " << Keys::name (k) << " (deck " << (d == 0 ? "A" : "B") << ")";
-            s << "   |   B = bascule (lance a la mesure, re-clic = stop)   M = maintien (Maj+clic sur un clip pour changer)";
+            if (k >= 0) s << L ("   |   tonalite du set : ", "   |   set key: ") << Keys::camelot (k) << " " << Keys::name (k) << " (deck " << (d == 0 ? "A" : "B") << ")";
+            s << L ("   |   B = bascule (lance a la mesure, re-clic = stop)   M = maintien (Maj+clic sur un clip pour changer)", "   |   T = toggle (launches on the bar, click again = stop)   G = gate (Shift+click a clip to change)");
             g.setColour (Theme::textDim); g.setFont (Theme::font (12.0f));
             g.drawFittedText (s, info, juce::Justification::centredLeft, 1, 0.8f);
         }
@@ -113,7 +113,7 @@ namespace pushdj
                 g.fillRoundedRectangle (b.toFloat(), 3);
                 g.setColour (c.launchMode.load() == 1 ? juce::Colours::black : Theme::text);
                 g.setFont (Theme::font (10.0f, true));
-                g.drawText (c.launchMode.load() == 1 ? "M" : "B", b, juce::Justification::centred);
+                g.drawText (c.launchMode.load() == 1 ? L ("M", "G") : L ("B", "T"), b, juce::Justification::centred);
                 if (c.preCue.load())      // pré-écoute au casque
                 {
                     auto q = b.translated (-18, 0);
@@ -196,7 +196,7 @@ namespace pushdj
             if (sc == project.numScenes)
             {
                 g.setColour (Theme::text); g.setFont (Theme::font (11.0f, true));
-                g.drawText ("STOP TOUT", r, juce::Justification::centred);
+                g.drawText (L ("STOP TOUT", "STOP ALL"), r, juce::Justification::centred);
                 continue;
             }
             auto ic = r.removeFromLeft (18).toFloat().withSizeKeepingCentre (9, 10);
@@ -216,8 +216,8 @@ namespace pushdj
             auto inner = pa.reduced (8);
             const bool connected = studio.push && studio.push->isConnected();
             g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-            g.drawText (connected ? (studio.push->isDisplayConnected() ? "PUSH 2 - connecte (ecran USB actif)" : "PUSH 2 - connecte (ecran USB indisponible)")
-                                  : "PUSH 2 - non detecte (branchez-le en USB)",
+            g.drawText (connected ? (studio.push->isDisplayConnected() ? L ("PUSH 2 - connecte (ecran USB actif)", "PUSH 2 - connected (USB display active)") : L ("PUSH 2 - connecte (ecran USB indisponible)", "PUSH 2 - connected (USB display unavailable)"))
+                                  : L ("PUSH 2 - non detecte (branchez-le en USB)", "PUSH 2 - not detected (plug it in over USB)"),
                         inner.removeFromTop (14), juce::Justification::centredLeft);
             if (frame.isValid())
             {
@@ -248,19 +248,19 @@ namespace pushdj
             if (e.mods.isPopupMenu())
             {
                 juce::PopupMenu m;
-                m.addItem (1, "Lancer la scene");
-                m.addItem (2, "Copier la scene dans la playlist");
-                m.addItem (3, "Renommer...");
+                m.addItem (1, L ("Lancer la scene", "Launch scene"));
+                m.addItem (2, L ("Copier la scene dans la playlist", "Copy scene to playlist"));
+                m.addItem (3, L ("Renommer...", "Rename..."));
                 m.showMenuAsync ({}, [this, sc] (int r)
                 {
                     if (r == 1) studio.engine.launchScene (sc);
                     if (r == 2) studio.sceneToPlaylist (sc);
                     if (r == 3)
                     {
-                        auto* aw = new juce::AlertWindow ("Scene", "Nom de la scene", juce::MessageBoxIconType::NoIcon);
+                        auto* aw = new juce::AlertWindow ("Scene", L ("Nom de la scene", "Scene name"), juce::MessageBoxIconType::NoIcon);
                         aw->addTextEditor ("n", sc < project.sceneNames.size() ? project.sceneNames[sc] : juce::String());
                         aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-                        aw->addButton ("Annuler", 0);
+                        aw->addButton (L ("Annuler", "Cancel"), 0);
                         aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, aw, sc] (int res)
                         {
                             if (res == 1)
@@ -327,26 +327,26 @@ namespace pushdj
         auto& c = *project.channels[(size_t) col];
         const int pid = project.sessionSlot (c.id, sc);
         juce::PopupMenu m;
-        m.addItem (1, "Lancer", pid >= 0);
-        m.addItem (2, "Editer dans le piano roll", pid >= 0);
-        m.addItem (3, "Dupliquer", pid >= 0);
-        m.addItem (4, "Supprimer", pid >= 0);
+        m.addItem (1, L ("Lancer", "Launch"), pid >= 0);
+        m.addItem (2, L ("Editer dans le piano roll", "Edit in Piano Roll"), pid >= 0);
+        m.addItem (3, L ("Dupliquer", "Duplicate"), pid >= 0);
+        m.addItem (4, L ("Supprimer", "Delete"), pid >= 0);
         m.addSeparator();
         juce::PopupMenu pats;
         for (auto& p : project.patterns) pats.addItem (1000 + p->id, p->name, true, p->id == pid);
-        m.addSubMenu ("Assigner un pattern", pats);
-        m.addItem (5, "Arreter ce canal");
+        m.addSubMenu (L ("Assigner un pattern", "Assign a pattern"), pats);
+        m.addItem (5, L ("Arreter ce canal", "Stop this channel"));
         m.addSeparator();
-        m.addItem (6, "Lancement : BASCULE (lance a la mesure, re-clic = stop)", true, c.launchMode.load() == 0);
-        m.addItem (7, "Lancement : MAINTIEN (joue tant que le pad est tenu)", true, c.launchMode.load() == 1);
-        m.addItem (11, "CASQUE : pre-ecouter ce canal au casque seulement", true, c.preCue.load());
+        m.addItem (6, L ("Lancement : BASCULE (lance a la mesure, re-clic = stop)", "Launch: TOGGLE (launches on the bar, click again = stop)"), true, c.launchMode.load() == 0);
+        m.addItem (7, L ("Lancement : MAINTIEN (joue tant que le pad est tenu)", "Launch: GATE (plays while the pad is held)"), true, c.launchMode.load() == 1);
+        m.addItem (11, L ("CASQUE : pre-ecouter ce canal au casque seulement", "CUE: preview this channel in headphones only"), true, c.preCue.load());
         auto* sp = dynamic_cast<SamplerProcessor*> (c.processor.get());
         if (sp != nullptr)
         {
-            juce::String loopInfo = sp->getLoopBpm() > 0 ? " (" + juce::String (sp->getLoopBpm(), 1) + " BPM, " + juce::String (sp->getLoopBeats()) + " temps)" : juce::String (" (tempo inconnu)");
-            m.addItem (8, "Boucle calee sur le tempo du set" + loopInfo, true, sp->isWarp());
-            m.addItem (9, "Suivre la tonalite du set" + (sp->getLoopKey() >= 0 ? " (boucle en " + Keys::camelot (sp->getLoopKey()) + ")" : juce::String()), true, sp->isKeyFollow());
-            m.addItem (10, "Pads : one shot (le son va jusqu'au bout)", true, sp->isOneShot());
+            juce::String loopInfo = sp->getLoopBpm() > 0 ? " (" + juce::String (sp->getLoopBpm(), 1) + " BPM, " + juce::String (sp->getLoopBeats()) + L (" temps)", " beats)") : L (" (tempo inconnu)", " (unknown tempo)");
+            m.addItem (8, L ("Boucle calee sur le tempo du set", "Loop synced to the set tempo") + loopInfo, true, sp->isWarp());
+            m.addItem (9, L ("Suivre la tonalite du set", "Follow the set key") + (sp->getLoopKey() >= 0 ? L (" (boucle en ", " (loop in ") + Keys::camelot (sp->getLoopKey()) + ")" : juce::String()), true, sp->isKeyFollow());
+            m.addItem (10, L ("Pads : one shot (le son va jusqu'au bout)", "Pads: one shot (sound plays to the end)"), true, sp->isOneShot());
         }
         m.showMenuAsync ({}, [this, col, sc, cid = c.id, sp] (int r)
         {

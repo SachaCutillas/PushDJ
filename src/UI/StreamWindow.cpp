@@ -25,7 +25,7 @@ namespace pushdj
                 site.setSelectedId (1, juce::dontSendNotification);
                 addAndMakeVisible (site);
 
-                query.setTextToShowWhenEmpty ("Artiste, titre...  (Entree = chercher)", Theme::textDim);
+                query.setTextToShowWhenEmpty (L ("Artiste, titre...  (Entree = chercher)", "Artist, title...  (Enter = search)"), Theme::textDim);
                 query.onReturnKey = [this] { runSearch(); };
                 addAndMakeVisible (query);
 
@@ -42,7 +42,7 @@ namespace pushdj
                 toA.onClick = [this] { fetch (0); };
                 toB.onClick = [this] { fetch (1); };
                 toFree.onClick = [this] { fetch (-1); };
-                toFree.setTooltip ("Le deck qui n'est pas a l'antenne (double-clic sur un resultat)");
+                toFree.setTooltip (L ("Le deck qui n'est pas a l'antenne (double-clic sur un resultat)", "The deck that isn't on air (double-click a result)"));
                 cancelBtn.onClick = [this] { studio.fetcher.cancel(); };
                 for (auto* b : { &toA, &toB, &toFree, &cancelBtn }) addAndMakeVisible (b);
 
@@ -77,7 +77,7 @@ namespace pushdj
             Studio& studio;
             juce::ComboBox site;
             juce::TextEditor query;
-            juce::TextButton searchBtn { "Chercher" }, toA { "-> Deck A" }, toB { "-> Deck B" }, toFree { "-> Deck libre" }, cancelBtn { "Annuler" };
+            juce::TextButton searchBtn { L ("Chercher", "Search") }, toA { "-> Deck A" }, toB { "-> Deck B" }, toFree { L ("-> Deck libre", "-> Free deck") }, cancelBtn { L ("Annuler", "Cancel") };
             juce::ListBox list;
             double progressValue = 0.0;
             juce::ProgressBar progress { progressValue };
@@ -88,11 +88,13 @@ namespace pushdj
             {
                 if (msg.isNotEmpty()) { info.setText (msg, juce::dontSendNotification); return; }
                 if (! studio.fetcher.hasYtDlp())
-                    info.setText ("yt-dlp n'est pas installe. Dans le Terminal :  brew install yt-dlp ffmpeg  puis relancez la recherche.",
+                    info.setText (L ("yt-dlp n'est pas installe. Dans le Terminal :  brew install yt-dlp ffmpeg  puis relancez la recherche.", "yt-dlp is not installed. In the Terminal:  brew install yt-dlp ffmpeg  then search again."),
                                   juce::dontSendNotification);
                 else
-                    info.setText ("Les morceaux sont enregistres dans Musique/PushDJ Streams puis analyses comme les autres (BPM, grille, tonalite). "
-                                  "Verifiez que vous avez le droit de les jouer en public.", juce::dontSendNotification);
+                    info.setText (L ("Les morceaux sont enregistres dans Musique/PushDJ Streams puis analyses comme les autres (BPM, grille, tonalite). "
+                                     "Verifiez que vous avez le droit de les jouer en public.",
+                                     "Tracks are saved to Music/PushDJ Streams then analysed like the others (BPM, beat grid, key). "
+                                     "Make sure you have the right to play them in public."), juce::dontSendNotification);
             }
 
             void runSearch()
@@ -102,7 +104,7 @@ namespace pushdj
                 hits.clear();
                 list.updateContent();
                 progressValue = -1.0;     // barre animée
-                updateInfo ("Recherche sur " + site.getText() + "...");
+                updateInfo (L ("Recherche sur ", "Searching ") + site.getText() + "...");
                 juce::Component::SafePointer<SearchTab> safe (this);
                 studio.fetcher.search ((StreamFetcher::Site) (site.getSelectedId() - 1), q, [safe] (std::vector<StreamHit> h, juce::String err)
                 {
@@ -112,19 +114,19 @@ namespace pushdj
                     safe->list.updateContent();
                     safe->list.repaint();
                     if (! safe->hits.empty()) safe->list.selectRow (0);
-                    safe->updateInfo (err.isNotEmpty() ? err : juce::String (safe->hits.size()) + " resultats : double-clic = deck libre");
+                    safe->updateInfo (err.isNotEmpty() ? err : juce::String (safe->hits.size()) + L (" resultats : double-clic = deck libre", " results: double-click = free deck"));
                 });
             }
 
             void fetch (int deck)
             {
                 const int row = list.getSelectedRow();
-                if (! juce::isPositiveAndBelow (row, (int) hits.size())) { updateInfo ("Choisissez d'abord un resultat"); return; }
-                if (studio.fetcher.isBusy()) { updateInfo ("Un telechargement est deja en cours"); return; }
-                if (deck >= 0 && studio.deckOnAir (deck)) { updateInfo ("Deck " + deckName (deck) + " a l'antenne : choisissez l'autre deck"); return; }
+                if (! juce::isPositiveAndBelow (row, (int) hits.size())) { updateInfo (L ("Choisissez d'abord un resultat", "Choose a result first")); return; }
+                if (studio.fetcher.isBusy()) { updateInfo (L ("Un telechargement est deja en cours", "A download is already in progress")); return; }
+                if (deck >= 0 && studio.deckOnAir (deck)) { updateInfo ("Deck " + deckName (deck) + L (" a l'antenne : choisissez l'autre deck", " is on air: choose the other deck")); return; }
                 const auto hit = hits[(size_t) row];
                 progressValue = 0.0;
-                updateInfo ("Telechargement : " + hit.displayName());
+                updateInfo (L ("Telechargement : ", "Downloading: ") + hit.displayName());
                 juce::Component::SafePointer<SearchTab> safe (this);
                 Studio* st = &studio;
                 studio.fetcher.download (hit,
@@ -139,14 +141,14 @@ namespace pushdj
                             if (safe != nullptr)
                             {
                                 safe->progressValue = 1.0;
-                                safe->updateInfo ("Deck " + deckName (d) + " : " + f.getFileNameWithoutExtension() + " (analyse en cours)");
+                                safe->updateInfo ("Deck " + deckName (d) + L (" : ", ": ") + f.getFileNameWithoutExtension() + L (" (analyse en cours)", " (analysing)"));
                                 safe->list.repaint();
                             }
                         }
                         else if (safe != nullptr)
                         {
                             safe->progressValue = 0.0;
-                            safe->updateInfo ("Echec : " + err);
+                            safe->updateInfo (L ("Echec : ", "Failed: ") + err);
                         }
                     });
             }
@@ -162,7 +164,7 @@ namespace pushdj
                 g.setColour (Theme::text); g.setFont (Theme::font (13.0f, true));
                 g.drawText (hit.title, 10, 2, w - 90, 17, juce::Justification::centredLeft, true);
                 g.setColour (Theme::textDim); g.setFont (Theme::font (11.5f));
-                g.drawText (hit.uploader + (have ? "   (deja telecharge)" : ""), 10, 18, w - 90, 14, juce::Justification::centredLeft, true);
+                g.drawText (hit.uploader + (have ? L ("   (deja telecharge)", "   (already downloaded)") : juce::String()), 10, 18, w - 90, 14, juce::Justification::centredLeft, true);
                 if (hit.duration > 0)
                     g.drawText (juce::String ((int) hit.duration / 60) + ":" + juce::String ((int) hit.duration % 60).paddedLeft ('0', 2),
                                 w - 70, 0, 60, h, juce::Justification::centredRight);
@@ -186,15 +188,16 @@ namespace pushdj
                 refreshBtn.onClick = [this] { refreshSources(); };
                 addAndMakeVisible (refreshBtn);
 
-                deckBox.addItem ("Deck libre", 1);
+                deckBox.addItem (L ("Deck libre", "Free deck"), 1);
                 deckBox.addItem ("Deck A", 2);
                 deckBox.addItem ("Deck B", 3);
                 deckBox.setSelectedId (1, juce::dontSendNotification);
                 addAndMakeVisible (deckBox);
 
-                restart.setButtonText ("Spotify : reprendre le morceau au debut");
+                restart.setButtonText (L ("Spotify : reprendre le morceau au debut", "Spotify: restart the track from the beginning"));
                 restart.setToggleState (true, juce::dontSendNotification);
-                restart.setTooltip ("Spotify : choisissez le morceau (lecture ou pause), PushDJ le remet au debut, le lance et reprend titre, artiste et duree");
+                restart.setTooltip (L ("Spotify : choisissez le morceau (lecture ou pause), PushDJ le remet au debut, le lance et reprend titre, artiste et duree",
+                                         "Spotify: pick the track (playing or paused), PushDJ rewinds it, starts it and picks up title, artist and duration"));
                 addAndMakeVisible (restart);
 
                 captureBtn.onClick = [this] { toggleCapture(); };
@@ -202,19 +205,23 @@ namespace pushdj
                 releaseBtn.onClick = [this]
                 {
                     if (studio.live != nullptr) studio.live->release();
-                    studio.status ("Son rendu a l'application : elle sort de nouveau sur la sortie par defaut du Mac");
+                    studio.status (L ("Son rendu a l'application : elle sort de nouveau sur la sortie par defaut du Mac", "Sound given back to the app: it plays on the Mac's default output again"));
                 };
-                releaseBtn.setTooltip ("Supprime la capture : l'application ressort sur la sortie par defaut du Mac (attention si c'est la sono)");
+                releaseBtn.setTooltip (L ("Supprime la capture : l'application ressort sur la sortie par defaut du Mac (attention si c'est la sono)",
+                                            "Removes the capture: the app plays on the Mac's default output again (careful if that's the PA)"));
                 addAndMakeVisible (releaseBtn);
 
                 styleInfo (info);
                 addAndMakeVisible (info);
                 styleInfo (help, 11.5f);
                 help.setText (LiveCapture::isSupported()
-                                  ? "Pendant la capture, l'application est coupee sur les enceintes : on ne l'entend qu'a travers le deck (casque, volume 0 au depart). "
-                                    "Le deck reste derriere l'enregistrement : PLAY quand vous voulez, plus vous attendez, plus vous avez d'avance. "
-                                    "BPM et grille arrivent apres quelques secondes. Usage personnel : pour un set en public, preferez un fichier achete."
-                                  : "La capture live demande macOS 14.2 ou plus recent.",
+                                  ? L ("Pendant la capture, l'application est coupee sur les enceintes : on ne l'entend qu'a travers le deck (casque, volume 0 au depart). "
+                                       "Le deck reste derriere l'enregistrement : PLAY quand vous voulez, plus vous attendez, plus vous avez d'avance. "
+                                       "BPM et grille arrivent apres quelques secondes. Usage personnel : pour un set en public, preferez un fichier achete.",
+                                       "While capturing, the app is muted on the speakers: you only hear it through the deck (headphones, volume 0 at first). "
+                                       "The deck stays behind the recording: PLAY whenever you want, the longer you wait, the more lead you have. "
+                                       "BPM and beat grid arrive after a few seconds. Personal use: for a public set, prefer a purchased file.")
+                                  : L ("La capture live demande macOS 14.2 ou plus recent.", "Live capture requires macOS 14.2 or later."),
                               juce::dontSendNotification);
                 addAndMakeVisible (help);
 
@@ -255,7 +262,7 @@ namespace pushdj
         private:
             Studio& studio;
             juce::ListBox list;
-            juce::TextButton refreshBtn { "Actualiser" }, captureBtn { "CAPTURER" }, releaseBtn { "Rendre le son" };
+            juce::TextButton refreshBtn { L ("Actualiser", "Refresh") }, captureBtn { L ("CAPTURER", "CAPTURE") }, releaseBtn { L ("Rendre le son", "Release sound") };
             juce::ComboBox deckBox;
             juce::ToggleButton restart;
             juce::Label info, help;
@@ -281,22 +288,22 @@ namespace pushdj
             {
                 if (studio.isLiveCapturing()) { studio.stopLiveCapture(); return; }
                 const int row = list.getSelectedRow();
-                if (! juce::isPositiveAndBelow (row, (int) sources.size())) { info.setText ("Choisissez une source (lancez d'abord la lecture dans l'application)", juce::dontSendNotification); return; }
+                if (! juce::isPositiveAndBelow (row, (int) sources.size())) { info.setText (L ("Choisissez une source (lancez d'abord la lecture dans l'application)", "Choose a source (start playback in the app first)"), juce::dontSendNotification); return; }
                 const int sel = deckBox.getSelectedId();
                 const int deck = sel == 2 ? 0 : sel == 3 ? 1 : studio.freeDeck();
                 const auto err = studio.startLiveCapture (deck, sources[(size_t) row], restart.getToggleState());
-                info.setText (err.isNotEmpty() ? err : "Deck " + deckName (deck) + " LIVE : capture de " + sources[(size_t) row].name, juce::dontSendNotification);
+                info.setText (err.isNotEmpty() ? err : "Deck " + deckName (deck) + L (" LIVE : capture de ", " LIVE: capturing ") + sources[(size_t) row].name, juce::dontSendNotification);
             }
 
             void timerCallback() override
             {
                 const bool rec = studio.isLiveCapturing();
                 const bool holding = studio.live != nullptr && studio.live->isHolding();
-                captureBtn.setButtonText (rec ? "ARRETER" : "CAPTURER");
+                captureBtn.setButtonText (rec ? L ("ARRETER", "STOP") : L ("CAPTURER", "CAPTURE"));
                 captureBtn.setColour (juce::TextButton::buttonColourId, rec ? Theme::red.darker (0.2f) : Theme::panelLight);
                 captureBtn.setEnabled (LiveCapture::isSupported());
                 releaseBtn.setEnabled (holding && ! rec);
-                releaseBtn.setButtonText (holding && ! rec ? "Rendre le son a " + studio.live->sourceName() : juce::String ("Rendre le son"));
+                releaseBtn.setButtonText (holding && ! rec ? L ("Rendre le son a ", "Release sound to ") + studio.live->sourceName() : L ("Rendre le son", "Release sound"));
                 if (rec)
                 {
                     const int d = studio.liveCaptureDeck();
@@ -304,10 +311,10 @@ namespace pushdj
                     juce::String s = "Deck " + deckName (d) + " LIVE  |  REC " + formatTime (studio.liveRecordedSeconds());
                     if (auto t = deck.getTrack())
                     {
-                        s << "  |  avance " << juce::String (deck.liveMarginSeconds(), 1) << " s";
+                        s << L ("  |  avance ", "  |  lead ") << juce::String (deck.liveMarginSeconds(), 1) << " s";
                         if (t->bpm > 0) s << "  |  " << juce::String (t->bpm, 2) << " BPM  " << Keys::camelot (t->key);
-                        else s << "  |  BPM : analyse...";
-                        if (deck.starved.load()) s << "  |  ATTENTE (lecture trop rapide)";
+                        else s << L ("  |  BPM : analyse...", "  |  BPM: analysing...");
+                        if (deck.starved.load()) s << L ("  |  ATTENTE (lecture trop rapide)", "  |  WAITING (playing too fast)");
                     }
                     info.setText (s, juce::dontSendNotification);
                 }
@@ -327,7 +334,7 @@ namespace pushdj
                 g.setColour (Theme::text); g.setFont (Theme::font (13.5f, true));
                 g.drawText (s.name, 26, 0, w - 200, h, juce::Justification::centredLeft, true);
                 g.setColour (Theme::textDim); g.setFont (Theme::font (11.5f));
-                g.drawText (juce::String (s.playing ? "joue du son" : "silencieux") + (s.isSpotify ? "  -  pilotage Spotify" : ""),
+                g.drawText ((s.playing ? L ("joue du son", "playing sound") : L ("silencieux", "silent")) + (s.isSpotify ? L ("  -  pilotage Spotify", "  -  Spotify control") : juce::String()),
                             w - 180, 0, 170, h, juce::Justification::centredRight);
             }
             void listBoxItemDoubleClicked (int, const juce::MouseEvent&) override { if (! studio.isLiveCapturing()) toggleCapture(); }
@@ -336,13 +343,13 @@ namespace pushdj
 
     //==============================================================================
     StreamWindow::StreamWindow (Studio& s)
-        : DocumentWindow ("Stream - morceau a la demande / capture live", Theme::bg, juce::DocumentWindow::closeButton)
+        : DocumentWindow (L ("Stream - morceau a la demande / capture live", "Stream - track on demand / live capture"), Theme::bg, juce::DocumentWindow::closeButton)
     {
         setUsingNativeTitleBar (true);
         auto tabs = std::make_unique<juce::TabbedComponent> (juce::TabbedButtonBar::TabsAtTop);
         tabs->setColour (juce::TabbedComponent::backgroundColourId, Theme::bg);
-        tabs->addTab ("A la demande", Theme::panel, new SearchTab (s), true);
-        tabs->addTab ("Capture live", Theme::panel, new LiveTab (s), true);
+        tabs->addTab (L ("A la demande", "On demand"), Theme::panel, new SearchTab (s), true);
+        tabs->addTab (L ("Capture live", "Live capture"), Theme::panel, new LiveTab (s), true);
         tabs->setSize (720, 520);
         setContentOwned (tabs.release(), true);
         setResizable (true, false);

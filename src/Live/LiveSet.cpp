@@ -21,7 +21,7 @@ namespace pushdj
             }
             else
             {
-                studio.status ("Kit LIVE pret : " + f.getFileNameWithoutExtension());
+                studio.status (L ("Kit LIVE pret : ", "LIVE kit ready: ") + f.getFileNameWithoutExtension());
                 if (f == pending) load (f);
                 else if (current != nullptr && current->source == f) load (f);   // réanalyse du kit chargé
                 // morceau sur un deck : ses (nouveaux) stems y sont rattachés
@@ -57,8 +57,8 @@ namespace pushdj
         if (w != juce::File())
             return "LIVE : " + w.getFileNameWithoutExtension().substring (0, 28) + " - " + builder.stage()
                    + " " + juce::String (juce::roundToInt (builder.progress() * 100)) + " %"
-                   + (builder.queueSize() > 1 ? "  (+" + juce::String (builder.queueSize() - 1) + " en file)" : juce::String());
-        if (loading) return "LIVE : chargement du kit...";
+                   + (builder.queueSize() > 1 ? "  (+" + juce::String (builder.queueSize() - 1) + L (" en file)", " queued)") : juce::String());
+        if (loading) return L ("LIVE : chargement du kit...", "LIVE: loading kit...");
         return {};
     }
 
@@ -68,7 +68,7 @@ namespace pushdj
         if (! f.existsAsFile()) return;
         if (! LiveKitBuilder::hasDemucs()) { flash (LiveKitBuilder::installHint()); return; }
         builder.enqueue (f);
-        flash ("LIVE : preparation de " + f.getFileNameWithoutExtension() + " (stems + analyse, ~20 s)");
+        flash (L ("LIVE : preparation de ", "LIVE: preparing ") + f.getFileNameWithoutExtension() + L (" (stems + analyse, ~20 s)", " (stems + analysis, ~20 s)"));
         sendChangeMessage();
     }
 
@@ -97,7 +97,7 @@ namespace pushdj
             {
                 if (! flag->load()) return;
                 loading = false;
-                if (! ok) { flash ("LIVE : kit illisible, a preparer de nouveau"); sendChangeMessage(); return; }
+                if (! ok) { flash (L ("LIVE : kit illisible, a preparer de nouveau", "LIVE: unreadable kit, prepare it again")); sendChangeMessage(); return; }
                 current = std::make_unique<LiveKit> (*kit);
                 engine().setTracks (tracks, studio.dj.autoGainOn.load() ? current->gainDb : 0.0f);
                 kitKey = current->key;
@@ -109,7 +109,7 @@ namespace pushdj
                 installChannels (current->numChops > 0 ? current->chopsFile() : juce::File());
                 lastShift = 99;
                 flash ("LIVE : " + current->title + "  -  " + Keys::name (current->key) + " (" + Keys::camelot (current->key) + ")  "
-                       + juce::String (current->bpm, 1) + " BPM  -  pads = sections, bas = clavier");
+                       + juce::String (current->bpm, 1) + L (" BPM  -  pads = sections, bas = clavier", " BPM  -  pads = sections, bottom = keyboard"));
                 sendChangeMessage();
                 studio.changed();
             });
@@ -375,8 +375,8 @@ namespace pushdj
                     if (auto* tp = dynamic_cast<juce::RangedAudioParameter*> (sp->getParameters()[0]))     // "Pitch" (demi-tons)
                         tp->setValueNotifyingHost (tp->convertTo0to1 ((float) sh));
             if (! first && current != nullptr)
-                flash ("LIVE suit la tonalite du set : " + Keys::name (current->key) + " -> " + Keys::name (Keys::transpose (current->key, sh))
-                       + " (" + (sh > 0 ? "+" : "") + juce::String (sh) + " demi-tons)" + (std::abs (sh) > 3 ? "  - son nettement modifie" : ""));
+                flash (L ("LIVE suit la tonalite du set : ", "LIVE follows the set's key: ") + Keys::name (current->key) + " -> " + Keys::name (Keys::transpose (current->key, sh))
+                       + " (" + (sh > 0 ? "+" : "") + juce::String (sh) + L (" demi-tons)", " semitones)") + (std::abs (sh) > 3 ? L ("  - son nettement modifie", "  - sound clearly altered") : juce::String()));
             sendChangeMessage();
         }
         if (builder.queueSize() > 0) sendChangeMessage();      // progression de la préparation
@@ -433,13 +433,13 @@ namespace pushdj
             std::vector<std::array<float, live::numStems>> barDb;
             std::vector<LiveBlock> blocks;
             juce::String err;
-            if (kit == nullptr) err = "kit illisible";
+            if (kit == nullptr) err = L ("kit illisible", "unreadable kit");
             const int len = track->audio.getNumSamples();
             for (int s = 0; s < live::numStems && err.isEmpty(); ++s)
             {
                 if (! flag->load()) return;
                 auto stem = loadStemTrack (*kit, s, fm);
-                if (stem == nullptr) { err = "stem illisible"; break; }
+                if (stem == nullptr) { err = L ("stem illisible", "unreadable stem"); break; }
                 auto& dst = st->audio[(size_t) s];
                 const int ch = std::max (1, std::min (2, stem->audio.getNumChannels()));
                 dst.setSize (2, len);
@@ -510,8 +510,8 @@ namespace pushdj
                     ds.blocks = blocks;
                     ds.ready = studio.dj.deck (d).setStems (track, st);
                     if (ds.ready)
-                        studio.status (juce::String ("STEMS prets sur le deck ") + (d == 0 ? "A" : "B") + " : " + track->title
-                                       + (kit->engine == "demucs" ? "  (stems demucs : Refaire... dans Preparation = meilleure qualite)" : juce::String()));
+                        studio.status (L ("STEMS prets sur le deck ", "STEMS ready on deck ") + (d == 0 ? "A" : "B") + " : " + track->title
+                                       + (kit->engine == "demucs" ? L ("  (stems demucs : Refaire... dans Preparation = meilleure qualite)", "  (demucs stems: Redo... in the Prep tab = better quality)") : juce::String()));
                 }
                 else flash (juce::String ("STEMS deck ") + (d == 0 ? "A" : "B") + " : " + err);
                 sendChangeMessage();
@@ -561,11 +561,11 @@ namespace pushdj
     juce::String LiveSet::deckStemsState (int d) const
     {
         const auto& ds = deckSt[(size_t) juce::jlimit (0, 1, d)];
-        if (ds.track == nullptr) return "deck vide";
-        if (ds.loading) return "chargement des stems...";
-        if (ds.error.isNotEmpty()) return "stems : " + ds.error;
+        if (ds.track == nullptr) return L ("deck vide", "empty deck");
+        if (ds.loading) return L ("chargement des stems...", "loading stems...");
+        if (ds.error.isNotEmpty()) return L ("stems : ", "stems: ") + ds.error;
         if (ds.ready) return juce::String ("stems ") + (ds.kit != nullptr && ds.kit->engine == "demucs" ? "demucs" : "RoFormer");
-        if (builder.isQueued (ds.track->file) || builder.current() == ds.track->file) return "preparation des stems en cours...";
-        return "pas de stems (NEW sur cette page = preparer)";
+        if (builder.isQueued (ds.track->file) || builder.current() == ds.track->file) return L ("preparation des stems en cours...", "preparing stems...");
+        return L ("pas de stems (NEW sur cette page = preparer)", "no stems (NEW on this page = prepare)");
     }
 }

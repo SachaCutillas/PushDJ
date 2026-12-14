@@ -23,18 +23,18 @@ namespace pushdj
         list.setRowHeight (20);
         list.setColour (juce::ListBox::backgroundColourId, Theme::bgDarker);
         addAndMakeVisible (search);
-        search.setTextToShowWhenEmpty ("Rechercher (kick, 125, Am, house...)", Theme::textDim);
+        search.setTextToShowWhenEmpty (L ("Rechercher (kick, 125, Am, house...)", "Search (kick, 125, Am, house...)"), Theme::textDim);
         search.onTextChange = [this] { applyFilter(); };
         for (auto* b : { &fAll, &fLoops, &fShots, &rescan, &addFolder }) addAndMakeVisible (b);
         fAll.onClick = [this] { filter = 0; applyFilter(); };
         fLoops.onClick = [this] { filter = 1; applyFilter(); };
         fShots.onClick = [this] { filter = 2; applyFilter(); };
         rescan.onClick = [this] { startScan(); };
-        rescan.setTooltip ("Relit la bibliotheque Splice (sons telecharges dans l'application Splice) et vos dossiers d'echantillons");
-        addFolder.setTooltip ("Ajoute un dossier d'echantillons du Mac (boucles et one-shots)");
+        rescan.setTooltip (L ("Relit la bibliotheque Splice (sons telecharges dans l'application Splice) et vos dossiers d'echantillons", "Rescans the Splice library (sounds downloaded in the Splice app) and your sample folders"));
+        addFolder.setTooltip (L ("Ajoute un dossier d'echantillons du Mac (boucles et one-shots)", "Adds a sample folder from the Mac (loops and one-shots)"));
         addFolder.onClick = [this]
         {
-            chooser = std::make_unique<juce::FileChooser> ("Dossier d'echantillons", juce::File::getSpecialLocation (juce::File::userMusicDirectory));
+            chooser = std::make_unique<juce::FileChooser> (L ("Dossier d'echantillons", "Sample folder"), juce::File::getSpecialLocation (juce::File::userMusicDirectory));
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories, [this] (const juce::FileChooser& fc)
             {
                 const auto d = fc.getResult();
@@ -60,7 +60,7 @@ namespace pushdj
     {
         if (scanning) return;
         scanning = true;
-        sourceInfo = "Lecture de la bibliotheque Splice...";
+        sourceInfo = L ("Lecture de la bibliotheque Splice...", "Reading the Splice library...");
         repaint();
         juce::Array<juce::File> extra;
         for (auto& p : juce::StringArray::fromLines (studio.settings->getValue ("samplerFolders")))
@@ -80,9 +80,9 @@ namespace pushdj
                 safe->scanning = false;
                 int splice = 0, loops = 0;
                 for (auto& x : safe->all) { splice += x.fromSplice ? 1 : 0; loops += x.isLoop ? 1 : 0; }
-                safe->sourceInfo = juce::String (safe->all.size()) + " sons (" + juce::String (loops) + " boucles)"
-                                   + (SpliceLibrary::isInstalled() ? "  -  Splice : " + juce::String (splice) + " avec infos (BPM, tonalite)"
-                                                                   : juce::String ("  -  Splice non trouve"));
+                safe->sourceInfo = juce::String (safe->all.size()) + L (" sons (", " sounds (") + juce::String (loops) + L (" boucles)", " loops)")
+                                   + (SpliceLibrary::isInstalled() ? L ("  -  Splice : ", "  -  Splice: ") + juce::String (splice) + L (" avec infos (BPM, tonalite)", " with info (BPM, key)")
+                                                                   : L ("  -  Splice non trouve", "  -  Splice not found"));
                 safe->applyFilter();
             });
         });
@@ -187,7 +187,7 @@ namespace pushdj
         if (! juce::isPositiveAndBelow (row, (int) rows.size())) return {};
         const auto& r = rows[(size_t) row];
         if (r.kind == 0) return "..";
-        if (r.kind == 1) return "[" + r.dir.getFileName() + "] " + juce::String (r.count) + " sons, " + juce::String (r.loops) + " boucles";
+        if (r.kind == 1) return "[" + r.dir.getFileName() + "] " + juce::String (r.count) + L (" sons, ", " sounds, ") + juce::String (r.loops) + L (" boucles", " loops");
         if (auto* x = soundAt (row))
             return x->name + "  " + (x->isLoop ? "LOOP " + juce::String ((int) x->bpm) + " BPM" : juce::String ("SHOT"))
                    + (x->key >= 0 ? " " + Keys::camelot (x->key) : juce::String()) + " " + x->category;
@@ -213,9 +213,9 @@ namespace pushdj
         }
         // boucle : écoutée au BPM du set (deck MASTER), sans changer la hauteur, comme quand elle sera lancée
         const double rate = bpm / s->loopBpm;
-        const auto info = "  (" + juce::String (s->loopBpm, 0) + " -> " + juce::String (bpm, 1) + " BPM, au tempo du MASTER)";
+        const auto info = "  (" + juce::String (s->loopBpm, 0) + " -> " + juce::String (bpm, 1) + L (" BPM, au tempo du MASTER)", " BPM, at the MASTER tempo)");
         const auto file = x.file;
-        studio.status ("Calage de " + x.name + " au tempo du set...");
+        studio.status (L ("Calage de ", "Syncing ") + x.name + L (" au tempo du set...", " to the set tempo..."));
         juce::Component::SafePointer<DJSamplerPanel> safe (this);
         juce::Thread::launch ([safe, s, rate, info, file, token]
         {
@@ -250,19 +250,19 @@ namespace pushdj
             auto badge = r.removeFromLeft (52).toFloat();
             g.setColour (rw.kind == 0 ? Theme::panelLight : juce::Colour (0xff4f8cff)); g.fillRoundedRectangle (badge, 3);
             g.setColour (rw.kind == 0 ? Theme::text : juce::Colours::black); g.setFont (Theme::font (9.5f, true));
-            g.drawText (rw.kind == 0 ? "<  RETOUR" : "DOSSIER", badge, juce::Justification::centred);
+            g.drawText (rw.kind == 0 ? L ("<  RETOUR", "<  BACK") : L ("DOSSIER", "FOLDER"), badge, juce::Justification::centred);
             r.removeFromLeft (8);
             if (rw.kind == 0)
             {
                 g.setColour (Theme::textDim); g.setFont (Theme::font (11.5f, true));
-                g.drawText (".. dossier parent", r, juce::Justification::centredLeft, true);
+                g.drawText (L (".. dossier parent", ".. parent folder"), r, juce::Justification::centredLeft, true);
                 return;
             }
             g.setColour (Theme::text); g.setFont (Theme::font (12.0f, true));
             const int nameW = std::max (80, (int) (r.getWidth() * 0.62f));
             g.drawText (rw.dir == SpliceLibrary::soundsFolder() ? juce::String ("Splice") : rw.dir.getFileName(), r.removeFromLeft (nameW), juce::Justification::centredLeft, true);
             g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f));
-            g.drawText (juce::String (rw.count) + " sons" + (rw.loops > 0 ? " (" + juce::String (rw.loops) + " boucles)" : juce::String()),
+            g.drawText (juce::String (rw.count) + L (" sons", " sounds") + (rw.loops > 0 ? " (" + juce::String (rw.loops) + L (" boucles)", " loops)") : juce::String()),
                         r.withTrimmedLeft (4), juce::Justification::centredLeft, true);
             return;
         }
@@ -306,13 +306,13 @@ namespace pushdj
         if (e.mods.isPopupMenu())
         {
             juce::PopupMenu m;
-            m.addItem (1, "Ecouter au casque" + juce::String (x.isLoop ? " (au tempo du MASTER)" : ""));
+            m.addItem (1, L ("Ecouter au casque", "Preview in headphones") + (x.isLoop ? L (" (au tempo du MASTER)", " (at the MASTER tempo)") : juce::String()));
             m.addSeparator();
-            for (int i = 0; i < numLoops; ++i) m.addItem (100 + i, "Mettre sur la boucle " + juce::String (i + 1), x.isLoop);
+            for (int i = 0; i < numLoops; ++i) m.addItem (100 + i, L ("Mettre sur la boucle ", "Put on loop ") + juce::String (i + 1), x.isLoop);
             m.addSeparator();
-            m.addItem (200 + selectedPad, "Mettre sur le pad " + juce::String (selectedPad + 1) + " (selectionne)");
-            m.addItem (3, "Afficher dans le Finder");
-            m.addItem (4, "Ouvrir son dossier ici");
+            m.addItem (200 + selectedPad, L ("Mettre sur le pad ", "Put on pad ") + juce::String (selectedPad + 1) + L (" (selectionne)", " (selected)"));
+            m.addItem (3, L ("Afficher dans le Finder", "Show in Finder"));
+            m.addItem (4, L ("Ouvrir son dossier ici", "Open its folder here"));
             m.showMenuAsync (juce::PopupMenu::Options(), [this, x] (int r)
             {
                 if (r == 1) previewSound (x);
@@ -340,7 +340,7 @@ namespace pushdj
             int st = 0; loopLabel (i, st);
             if (st == 0) { setLoopSound (i, x.file); return; }
         }
-        studio.status ("Les 8 boucles sont occupees : clic droit sur une boucle > Vider, ou glissez le son dessus");
+        studio.status (L ("Les 8 boucles sont occupees : clic droit sur une boucle > Vider, ou glissez le son dessus", "All 8 loops are taken: right-click a loop > Clear, or drag the sound onto it"));
     }
 
     juce::var DJSamplerPanel::getDragSourceDescription (const juce::SparseSet<int>& sel)
@@ -410,7 +410,7 @@ namespace pushdj
     void DJSamplerPanel::setPadSound (int pad, const juce::File& f)
     {
         auto s = loadWithInfo (f);
-        if (s == nullptr) { studio.status ("Format audio non reconnu : " + f.getFileName()); return; }
+        if (s == nullptr) { studio.status (L ("Format audio non reconnu : ", "Unrecognised audio format: ") + f.getFileName()); return; }
         int index = pad;
         if (juce::isPositiveAndBelow (pad, (int) studio.project.channels.size())) studio.setChannelSample (pad, s);
         else if (studio.addSamplerChannel (s) != nullptr) index = (int) studio.project.channels.size() - 1;
@@ -422,7 +422,7 @@ namespace pushdj
                 sp->setOneShot (! s->isLoop);
             }
         selectedPad = index;
-        studio.status ("Pad " + juce::String (index + 1) + " : " + s->name + "  (Push : rangees du bas en mode DJ)");
+        studio.status ("Pad " + juce::String (index + 1) + L (" : ", ": ") + s->name + L ("  (Push : rangees du bas en mode DJ)", "  (Push: bottom rows in DJ mode)"));
         repaint();
     }
 
@@ -438,10 +438,10 @@ namespace pushdj
     void DJSamplerPanel::setLoopSound (int loop, const juce::File& f)
     {
         auto s = loadWithInfo (f);
-        if (s == nullptr) { studio.status ("Format audio non reconnu : " + f.getFileName()); return; }
+        if (s == nullptr) { studio.status (L ("Format audio non reconnu : ", "Unrecognised audio format: ") + f.getFileName()); return; }
         if (! s->isLoop)
         {
-            studio.status (s->name + " n'est pas une boucle (BPM inconnu) : mettez-le plutot sur un pad");
+            studio.status (s->name + L (" n'est pas une boucle (BPM inconnu) : mettez-le plutot sur un pad", " is not a loop (unknown BPM): put it on a pad instead"));
             return;
         }
         int st = 0; loopLabel (loop, st);
@@ -458,8 +458,8 @@ namespace pushdj
                         sp->setKeyFollow (false);
                     }
         }
-        studio.status ("Boucle " + juce::String (loop + 1) + " : " + s->name + "  (" + juce::String (s->loopBpm, 0) + " BPM, " + juce::String (s->loopBeats) + " temps)"
-                       + " -> toujours au tempo du MASTER, hauteur d'origine. Clic / pad du Push : lancer a la mesure");
+        studio.status (L ("Boucle ", "Loop ") + juce::String (loop + 1) + L (" : ", ": ") + s->name + "  (" + juce::String (s->loopBpm, 0) + " BPM, " + juce::String (s->loopBeats) + L (" temps)", " beats)")
+                       + L (" -> toujours au tempo du MASTER, hauteur d'origine. Clic / pad du Push : lancer a la mesure", " -> always at the MASTER tempo, original pitch. Click / Push pad: launch on the bar"));
         repaint();
     }
 
@@ -483,8 +483,8 @@ namespace pushdj
                     ++nChannels;
                 }
         }
-        if (nChannels == 0) { studio.status ("Le pattern \"" + name + "\" est vide : ecrivez-le d'abord dans le Channel Rack"); return; }
-        studio.status ("Boucle " + juce::String (loop + 1) + " : pattern \"" + name + "\" (" + juce::String (nChannels) + " canal(aux)), calee sur le MASTER");
+        if (nChannels == 0) { studio.status (L ("Le pattern \"", "Pattern \"") + name + L ("\" est vide : ecrivez-le d'abord dans le Channel Rack", "\" is empty: write it in the Channel Rack first")); return; }
+        studio.status (L ("Boucle ", "Loop ") + juce::String (loop + 1) + L (" : pattern \"", ": pattern \"") + name + "\" (" + juce::String (nChannels) + L (" canal(aux)), calee sur le MASTER", " channel(s)), synced to the MASTER"));
         studio.changed (true);
         repaint();
     }
@@ -515,16 +515,16 @@ namespace pushdj
         for (int i = 0; i < ids.size(); ++i) kit.addItem (300 + i, ids[i]);
         const int row = list.getSelectedRow();
         const juce::File selFile = soundAt (row) != nullptr ? soundAt (row)->file : juce::File();
-        if (soundAt (row) != nullptr) m.addItem (1, "Mettre le son selectionne : " + soundAt (row)->name);
-        m.addSubMenu ("Son du kit integre", kit);
+        if (soundAt (row) != nullptr) m.addItem (1, L ("Mettre le son selectionne : ", "Use the selected sound: ") + soundAt (row)->name);
+        m.addSubMenu (L ("Son du kit integre", "Built-in kit sound"), kit);
         SamplerProcessor* sp = nullptr;
         if (juce::isPositiveAndBelow (pad, (int) studio.project.channels.size()))
             sp = dynamic_cast<SamplerProcessor*> (studio.project.channels[(size_t) pad]->processor.get());
         if (sp != nullptr)
         {
             m.addSeparator();
-            m.addItem (2, "One-shot (joue en entier au toucher)", true, sp->isOneShot());
-            m.addItem (3, "Ecouter / editer dans le Channel Rack");
+            m.addItem (2, L ("One-shot (joue en entier au toucher)", "One-shot (plays in full when hit)"), true, sp->isOneShot());
+            m.addItem (3, L ("Ecouter / editer dans le Channel Rack", "Listen / edit in the Channel Rack"));
         }
         m.showMenuAsync (juce::PopupMenu::Options(), [this, pad, selFile, sp, ids] (int r)
         {
@@ -545,18 +545,18 @@ namespace pushdj
             {
                 int n = 0;
                 for (auto& [ch, notes] : p->notes) n += (int) notes.size();
-                pats.addItem (1000 + (int) ids.size(), p->name + "  (" + juce::String (p->lengthTicks / TICKS_PER_BAR) + " mes., " + juce::String (n) + " notes)", n > 0);
+                pats.addItem (1000 + (int) ids.size(), p->name + "  (" + juce::String (p->lengthTicks / TICKS_PER_BAR) + L (" mes., ", " bars, ") + juce::String (n) + " notes)", n > 0);
                 ids.push_back (p->id);
             }
         }
-        m.addSectionHeader ("Boucle " + juce::String (loop + 1) + " (calee sur le deck MASTER)");
-        m.addSubMenu ("Pattern du DAW (Channel Rack, a la FL Studio)", pats);
+        m.addSectionHeader (L ("Boucle ", "Loop ") + juce::String (loop + 1) + L (" (calee sur le deck MASTER)", " (synced to the MASTER deck)"));
+        m.addSubMenu (L ("Pattern du DAW (Channel Rack, a la FL Studio)", "DAW pattern (Channel Rack, FL Studio style)"), pats);
         const int row = list.getSelectedRow();
         const auto* selX = soundAt (row);
         const juce::File selFile = selX != nullptr && selX->isLoop ? selX->file : juce::File();
-        if (selFile != juce::File()) m.addItem (1, "Boucle selectionnee : " + selX->name);
+        if (selFile != juce::File()) m.addItem (1, L ("Boucle selectionnee : ", "Selected loop: ") + selX->name);
         int st = 0; loopLabel (loop, st);
-        if (st != 0) { m.addSeparator(); m.addItem (2, "Vider la boucle"); }
+        if (st != 0) { m.addSeparator(); m.addItem (2, L ("Vider la boucle", "Clear loop")); }
         m.showMenuAsync (juce::PopupMenu::Options(), [this, loop, ids, selFile] (int r)
         {
             if (r == 1 && selFile != juce::File()) setLoopSound (loop, selFile);
@@ -652,15 +652,16 @@ namespace pushdj
         {
             const int m = studio.dj.masterDeck.load();
             const bool follow = studio.dj.dawFollowsMaster.load();
-            juce::String s = "SAMPLER & BOUCLES   -   ";
-            if (m >= 0 && follow) s << "cale sur le deck MASTER " << (m == 0 ? "A" : "B") << " : " << juce::String (studio.project.bpm.load(), 2) << " BPM, lancement a la mesure";
-            else s << juce::String (studio.project.bpm.load(), 2) << " BPM (aucun deck MASTER : appuyez sur MASTER d'un deck pour caler les boucles)";
+            juce::String s = L ("SAMPLER & BOUCLES   -   ", "SAMPLER & LOOPS   -   ");
+            if (m >= 0 && follow) s << L ("cale sur le deck MASTER ", "synced to MASTER deck ") << (m == 0 ? "A" : "B") << L (" : ", ": ") << juce::String (studio.project.bpm.load(), 2) << L (" BPM, lancement a la mesure", " BPM, launch on the bar");
+            else s << juce::String (studio.project.bpm.load(), 2) << L (" BPM (aucun deck MASTER : appuyez sur MASTER d'un deck pour caler les boucles)", " BPM (no MASTER deck: press MASTER on a deck to sync the loops)");
             g.setColour (follow && m >= 0 ? juce::Colour (0xff35d0a0) : Theme::accent); g.setFont (Theme::font (12.0f, true));
             g.drawText (s, headerR, juce::Justification::centredLeft, true);
         }
         // ---- pads one-shot ----
         g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f, true));
-        g.drawText ("ONE-SHOTS  (= rangees du bas du Push en mode DJ)  -  clic : jouer, clic droit : changer le son, glisser un son ici",
+        g.drawText (L ("ONE-SHOTS  (= rangees du bas du Push en mode DJ)  -  clic : jouer, clic droit : changer le son, glisser un son ici",
+                       "ONE-SHOTS  (= bottom rows of the Push in DJ mode)  -  click: play, right-click: change sound, drag a sound here"),
                     padsR.withHeight (16), juce::Justification::centredLeft, true);
         const auto now = juce::Time::getMillisecondCounter();
         for (int i = 0; i < numPads; ++i)
@@ -668,7 +669,7 @@ namespace pushdj
             auto r = padRect (i).toFloat();
             const bool has = juce::isPositiveAndBelow (i, (int) studio.project.channels.size());
             juce::Colour c = Theme::panel;
-            juce::String name = "+ son";
+            juce::String name = L ("+ son", "+ sound");
             if (has)
             {
                 auto& ch = *studio.project.channels[(size_t) i];
@@ -687,7 +688,8 @@ namespace pushdj
         }
         // ---- boucles ----
         g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f, true));
-        g.drawText ("BOUCLES  -  clic : lancer / arreter a la mesure (superposables), clic droit : pattern du DAW ou boucle Splice",
+        g.drawText (L ("BOUCLES  -  clic : lancer / arreter a la mesure (superposables), clic droit : pattern du DAW ou boucle Splice",
+                       "LOOPS  -  click: launch / stop on the bar (stackable), right-click: DAW pattern or Splice loop"),
                     loopsR.withHeight (16), juce::Justification::centredLeft, true);
         const bool blink = (now / 250) % 2 == 0;
         for (int i = 0; i < numLoops; ++i)
@@ -701,9 +703,9 @@ namespace pushdj
             if (i == dropLoop) { g.setColour (juce::Colour (0xff35d0a0)); g.drawRoundedRectangle (r.reduced (1), 4, 3); }
             g.setColour (st >= 2 ? juce::Colours::black : st == 1 ? Theme::text : Theme::textDim);
             g.setFont (Theme::font (10.0f, true));
-            g.drawText (juce::String (i + 1) + (st == 2 ? "  JOUE" : st == 3 ? "  ..." : ""), r.reduced (5, 3), juce::Justification::topLeft);
+            g.drawText (juce::String (i + 1) + (st == 2 ? Lc ("  JOUE", "  PLAYING") : st == 3 ? "  ..." : ""), r.reduced (5, 3), juce::Justification::topLeft);
             g.setFont (Theme::font (11.5f, st >= 1));
-            g.drawFittedText (st == 0 ? juce::String ("vide (clic : choisir)") : name, r.reduced (5, 3).withTrimmedTop (12).toNearestInt(),
+            g.drawFittedText (st == 0 ? L ("vide (clic : choisir)", "empty (click: choose)") : name, r.reduced (5, 3).withTrimmedTop (12).toNearestInt(),
                               juce::Justification::centred, 2);
         }
         // ---- chemin dans l'arborescence (cliquable) ----
@@ -718,7 +720,7 @@ namespace pushdj
             const auto f = Theme::font (11.5f, true);
             for (size_t i = 0; i < chain.size() && r.getWidth() > 20; ++i)
             {
-                const auto name = chain[i] == juce::File() ? juce::String ("DOSSIERS")
+                const auto name = chain[i] == juce::File() ? L ("DOSSIERS", "FOLDERS")
                                 : chain[i] == SpliceLibrary::soundsFolder() ? juce::String ("Splice") : chain[i].getFileName();
                 const bool last = i + 1 == chain.size();
                 const int w = std::min (r.getWidth(), juce::GlyphArrangement::getStringWidthInt (f, name) + 10);
@@ -731,12 +733,13 @@ namespace pushdj
             if (search.getText().trim().isNotEmpty() && r.getWidth() > 60)
             {
                 g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f));
-                g.drawText ("   recherche dans ce dossier et ses sous-dossiers", r, juce::Justification::centredLeft, true);
+                g.drawText (L ("   recherche dans ce dossier et ses sous-dossiers", "   searching this folder and its subfolders"), r, juce::Justification::centredLeft, true);
             }
         }
         // ---- sons ----
         g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f));
-        g.drawText (scanning ? juce::String ("Lecture de la bibliotheque...") : sourceInfo + "   -   clic : ouvrir un dossier / ecouter (boucles au tempo du MASTER), double-clic : boucle libre / pad, glisser sur un pad ou une boucle",
+        g.drawText (scanning ? L ("Lecture de la bibliotheque...", "Reading the library...") : sourceInfo + L ("   -   clic : ouvrir un dossier / ecouter (boucles au tempo du MASTER), double-clic : boucle libre / pad, glisser sur un pad ou une boucle",
+                                                                                                       "   -   click: open a folder / preview (loops at the MASTER tempo), double-click: free loop / pad, drag onto a pad or a loop"),
                     listR.removeFromBottom (14), juce::Justification::centredLeft, true);
     }
 }

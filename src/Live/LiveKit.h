@@ -18,6 +18,7 @@ namespace pushdj
         constexpr int numChops = 32;
         constexpr int numVoxPerKind = 32;   // mode VOIX : 32 phrases (rangées 1-4) + 32 mots (rangées 5-8)
         juce::String stemName (int s);                 // "DRUMS", "BASSE", "VOIX", "SYNTHES"
+        juce::String sectionDisplayName (const juce::String& name);   // nom de section enregistré (français) -> langue de l'interface
         juce::String stemFileName (int s);             // "drums", "bass", "vocals", "other" (noms demucs)
         juce::Colour stemColour (int s);
     }

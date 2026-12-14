@@ -33,7 +33,7 @@ namespace pushdj
         upper.addTab ("Playlist", Theme::panel, &playlist, false);
         upper.addTab ("Session (Live)", Theme::panel, &session, false);
         upper.addTab ("DJ", Theme::panel, &dj, false);
-        upper.addTab ("Preparation", Theme::panel, &prep, false);
+        upper.addTab (L ("Preparation", "Prep"), Theme::panel, &prep, false);
         upper.addTab ("Push 2", Theme::panel, &pushEditor, false);
         lower.addTab ("Channel Rack", Theme::panel, &rack, false);
         lower.addTab ("Piano Roll", Theme::panel, &pianoRoll, false);
@@ -192,7 +192,7 @@ namespace pushdj
         if (auto* w = findParentComponentOfClass<juce::DocumentWindow>())
         {
             auto& p = studio.project;
-            w->setName ("PushDJ - " + (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : juce::String ("Nouveau projet")) + (p.dirty ? " *" : ""));
+            w->setName ("PushDJ - " + (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : L ("Nouveau projet", "New project")) + (p.dirty ? " *" : ""));
         }
     }
 
@@ -203,10 +203,10 @@ namespace pushdj
         auto opts = juce::MessageBoxOptions()
                         .withIconType (juce::MessageBoxIconType::QuestionIcon)
                         .withTitle ("PushDJ")
-                        .withMessage ("Enregistrer les modifications du projet ?")
-                        .withButton ("Enregistrer")
-                        .withButton ("Ne pas enregistrer")
-                        .withButton ("Annuler");
+                        .withMessage (L ("Enregistrer les modifications du projet ?", "Save changes to the project?"))
+                        .withButton (L ("Enregistrer", "Save"))
+                        .withButton (L ("Ne pas enregistrer", "Don't save"))
+                        .withButton (L ("Annuler", "Cancel"));
         juce::NativeMessageBox::showAsync (opts, [this, then] (int r)
         {
             if (r == 0) save (false, then);
@@ -224,7 +224,7 @@ namespace pushdj
             if (then) then();
             return;
         }
-        chooser = std::make_unique<juce::FileChooser> ("Enregistrer le projet", studio.projectsDir().getChildFile ("Projet.pushdj"), "*.pushdj");
+        chooser = std::make_unique<juce::FileChooser> (L ("Enregistrer le projet", "Save project"), studio.projectsDir().getChildFile ("Projet.pushdj"), "*.pushdj");
         chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [this, then] (const juce::FileChooser& fc)
         {
             auto f = fc.getResult();
@@ -240,7 +240,7 @@ namespace pushdj
     {
         confirmDiscard ([this]
         {
-            chooser = std::make_unique<juce::FileChooser> ("Ouvrir un projet", studio.projectsDir(), "*.pushdj;*.tdaw");
+            chooser = std::make_unique<juce::FileChooser> (L ("Ouvrir un projet", "Open a project"), studio.projectsDir(), "*.pushdj;*.tdaw");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
             {
                 if (fc.getResult().existsAsFile()) studio.loadProject (fc.getResult());
@@ -253,7 +253,7 @@ namespace pushdj
     {
         auto& p = studio.project;
         auto name = p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : juce::String ("Export");
-        chooser = std::make_unique<juce::FileChooser> ("Exporter en WAV", studio.projectsDir().getChildFile (name + ".wav"), "*.wav");
+        chooser = std::make_unique<juce::FileChooser> (L ("Exporter en WAV", "Export as WAV"), studio.projectsDir().getChildFile (name + ".wav"), "*.wav");
         chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [this] (const juce::FileChooser& fc)
         {
             auto f = fc.getResult();
@@ -307,7 +307,7 @@ namespace pushdj
     //==============================================================================
     juce::StringArray MainComponent::getMenuBarNames()
     {
-        return { "Fichier", "Edition", "Ajouter", "Patterns", "Vue", "Options", "Aide" };
+        return { L ("Fichier", "File"), L ("Edition", "Edit"), L ("Ajouter", "Add"), "Patterns", L ("Vue", "View"), "Options", L ("Aide", "Help") };
     }
 
     static void addItem (juce::PopupMenu& m, int id, const juce::String& text, const juce::String& key = {}, bool enabled = true, bool ticked = false)
@@ -327,33 +327,33 @@ namespace pushdj
         switch (idx)
         {
             case 0:
-                addItem (m, Menu::New, "Nouveau projet", juce::CharPointer_UTF8 ("\xe2\x8c\x98N"));
-                addItem (m, Menu::Open, "Ouvrir...", juce::CharPointer_UTF8 ("\xe2\x8c\x98O"));
+                addItem (m, Menu::New, L ("Nouveau projet", "New project"), juce::CharPointer_UTF8 ("\xe2\x8c\x98N"));
+                addItem (m, Menu::Open, L ("Ouvrir...", "Open..."), juce::CharPointer_UTF8 ("\xe2\x8c\x98O"));
                 m.addSeparator();
-                addItem (m, Menu::Save, "Enregistrer", juce::CharPointer_UTF8 ("\xe2\x8c\x98S"));
-                addItem (m, Menu::SaveAs, "Enregistrer sous...", juce::CharPointer_UTF8 ("\xe2\x87\xa7\xe2\x8c\x98S"));
+                addItem (m, Menu::Save, L ("Enregistrer", "Save"), juce::CharPointer_UTF8 ("\xe2\x8c\x98S"));
+                addItem (m, Menu::SaveAs, L ("Enregistrer sous...", "Save as..."), juce::CharPointer_UTF8 ("\xe2\x87\xa7\xe2\x8c\x98S"));
                 m.addSeparator();
-                addItem (m, Menu::ExportWav, "Exporter en WAV...", juce::CharPointer_UTF8 ("\xe2\x8c\x98" "E"));
-                addItem (m, Menu::ImportMidi, "Importer un fichier MIDI dans le canal selectionne...");
-                addItem (m, Menu::ExportMidi, "Exporter le pattern en MIDI...");
+                addItem (m, Menu::ExportWav, L ("Exporter en WAV...", "Export as WAV..."), juce::CharPointer_UTF8 ("\xe2\x8c\x98" "E"));
+                addItem (m, Menu::ImportMidi, L ("Importer un fichier MIDI dans le canal selectionne...", "Import a MIDI file into the selected channel..."));
+                addItem (m, Menu::ExportMidi, L ("Exporter le pattern en MIDI...", "Export pattern as MIDI..."));
                 break;
             case 1:
-                addItem (m, Menu::Undo, "Annuler", juce::CharPointer_UTF8 ("\xe2\x8c\x98Z"));
-                addItem (m, Menu::Redo, "Retablir", juce::CharPointer_UTF8 ("\xe2\x87\xa7\xe2\x8c\x98Z"));
+                addItem (m, Menu::Undo, L ("Annuler", "Undo"), juce::CharPointer_UTF8 ("\xe2\x8c\x98Z"));
+                addItem (m, Menu::Redo, L ("Retablir", "Redo"), juce::CharPointer_UTF8 ("\xe2\x87\xa7\xe2\x8c\x98Z"));
                 m.addSeparator();
-                addItem (m, Menu::Quantize, "Quantifier le pattern (canal selectionne)");
-                addItem (m, Menu::Double, "Doubler le pattern");
-                addItem (m, Menu::ClearPattern, "Effacer le canal dans le pattern");
+                addItem (m, Menu::Quantize, L ("Quantifier le pattern (canal selectionne)", "Quantize pattern (selected channel)"));
+                addItem (m, Menu::Double, L ("Doubler le pattern", "Double pattern"));
+                addItem (m, Menu::ClearPattern, L ("Effacer le canal dans le pattern", "Clear channel in pattern"));
                 break;
             case 2:
             {
                 addItem (m, Menu::AddSynth, "PushDJ Synth");
-                addItem (m, Menu::AddSampler, "Sampler vide");
-                addItem (m, Menu::AddSample, "Sample depuis un fichier...");
+                addItem (m, Menu::AddSampler, L ("Sampler vide", "Empty sampler"));
+                addItem (m, Menu::AddSample, L ("Sample depuis un fichier...", "Sample from file..."));
                 juce::PopupMenu drums;
                 auto ids = builtinDrumIds();
                 for (int i = 0; i < ids.size(); ++i) drums.addItem (Menu::AddDrumBase + i, ids[i].fromFirstOccurrenceOf (":", false, false).toUpperCase());
-                m.addSubMenu ("Batterie integree", drums);
+                m.addSubMenu (L ("Batterie integree", "Built-in drums"), drums);
                 juce::PopupMenu plugs;
                 auto items = studio.instrumentItems();
                 for (int i = 0; i < (int) items.size(); ++i)
@@ -362,34 +362,34 @@ namespace pushdj
                 break;
             }
             case 3:
-                addItem (m, Menu::NewPattern, "Nouveau pattern");
-                addItem (m, Menu::ClonePattern, "Cloner le pattern courant");
-                addItem (m, Menu::DeletePattern, "Supprimer le pattern courant", {}, p.patterns.size() > 1);
+                addItem (m, Menu::NewPattern, L ("Nouveau pattern", "New pattern"));
+                addItem (m, Menu::ClonePattern, L ("Cloner le pattern courant", "Clone current pattern"));
+                addItem (m, Menu::DeletePattern, L ("Supprimer le pattern courant", "Delete current pattern"), {}, p.patterns.size() > 1);
                 m.addSeparator();
                 for (auto& pat : p.patterns) addItem (m, Menu::SelectPatternBase + pat->id, pat->name, {}, true, pat->id == p.currentPatternId);
                 break;
             case 4:
             {
-                const char* names[] = { "Playlist", "Session (Live)", "DJ", "Channel Rack", "Piano Roll", "Mixer", "Navigateur", "Reglages", "Preparation du set" };
+                const char* names[] = { "Playlist", "Session (Live)", "DJ", "Channel Rack", "Piano Roll", "Mixer", Lc ("Navigateur", "Browser"), Lc ("Reglages", "Settings"), Lc ("Preparation du set", "Set preparation") };
                 const char* keys[] = { "F5", "F11", "F12", "F6", "F7", "F9", "F8", "F10", "F4" };
                 for (int i = 0; i < 9; ++i) addItem (m, Menu::ViewBase + i, names[i], keys[i], true, isViewActive (i));
                 break;
             }
             case 5:
                 addItem (m, Menu::Audio, "Audio / MIDI...", juce::CharPointer_UTF8 ("\xe2\x8c\x98,"));
-                addItem (m, Menu::Plugins, "Plugins VST3 / AU (scanner)...");
-                addItem (m, Menu::DJ, "DJ & controleurs...");
+                addItem (m, Menu::Plugins, L ("Plugins VST3 / AU (scanner)...", "VST3 / AU plugins (scan)..."));
+                addItem (m, Menu::DJ, L ("DJ & controleurs...", "DJ & controllers..."));
                 m.addSeparator();
                 addItem (m, Menu::Metronome, "Metronome", "M", true, studio.engine.metronome.load());
-                addItem (m, Menu::RecQuantize, "Quantifier l'enregistrement", {}, true, studio.engine.recordQuantize.load());
-                addItem (m, Menu::CountIn, "Decompte avant enregistrement", {}, true, studio.engine.countIn.load());
+                addItem (m, Menu::RecQuantize, L ("Quantifier l'enregistrement", "Quantize recording"), {}, true, studio.engine.recordQuantize.load());
+                addItem (m, Menu::CountIn, L ("Decompte avant enregistrement", "Count-in before recording"), {}, true, studio.engine.countIn.load());
                 m.addSeparator();
-                addItem (m, Menu::DDJAudio, "Utiliser la carte son du DDJ-400 (master 1/2, casque 3/4)");
+                addItem (m, Menu::DDJAudio, L ("Utiliser la carte son du DDJ-400 (master 1/2, casque 3/4)", "Use the DDJ-400 sound card (master 1/2, headphones 3/4)"));
                 break;
             case 6:
-                addItem (m, Menu::HelpKeys, "Raccourcis clavier");
-                addItem (m, Menu::HelpPush, "Ableton Push 2 : commandes");
-                addItem (m, Menu::HelpDDJ, "Pioneer DDJ-400 : commandes");
+                addItem (m, Menu::HelpKeys, L ("Raccourcis clavier", "Keyboard shortcuts"));
+                addItem (m, Menu::HelpPush, L ("Ableton Push 2 : commandes", "Ableton Push 2: controls"));
+                addItem (m, Menu::HelpDDJ, L ("Pioneer DDJ-400 : commandes", "Pioneer DDJ-400: controls"));
                 break;
             default: break;
         }
@@ -407,14 +407,14 @@ namespace pushdj
             case Menu::SaveAs: save (true); return;
             case Menu::ExportWav: exportWav(); return;
             case Menu::ImportMidi:
-                chooser = std::make_unique<juce::FileChooser> ("Importer MIDI", studio.lastSampleDir, "*.mid;*.midi");
+                chooser = std::make_unique<juce::FileChooser> (L ("Importer MIDI", "Import MIDI"), studio.lastSampleDir, "*.mid;*.midi");
                 chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
                 {
                     if (fc.getResult().existsAsFile()) studio.importMidi (fc.getResult(), std::max (0, studio.project.selectedChannel));
                 });
                 return;
             case Menu::ExportMidi:
-                chooser = std::make_unique<juce::FileChooser> ("Exporter MIDI", studio.projectsDir().getChildFile ("pattern.mid"), "*.mid");
+                chooser = std::make_unique<juce::FileChooser> (L ("Exporter MIDI", "Export MIDI"), studio.projectsDir().getChildFile ("pattern.mid"), "*.mid");
                 chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [this] (const juce::FileChooser& fc)
                 {
                     if (fc.getResult() != juce::File()) studio.exportPatternMidi (studio.project.currentPatternId, fc.getResult().withFileExtension ("mid"));
@@ -435,7 +435,7 @@ namespace pushdj
             case Menu::AddSynth: studio.addSynthChannel(); return;
             case Menu::AddSampler: studio.addSamplerChannel (nullptr, "Sampler"); return;
             case Menu::AddSample:
-                chooser = std::make_unique<juce::FileChooser> ("Charger un sample", studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg");
+                chooser = std::make_unique<juce::FileChooser> (L ("Charger un sample", "Load a sample"), studio.lastSampleDir, "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg");
                 chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems,
                                       [this] (const juce::FileChooser& fc)
                 {
@@ -479,42 +479,69 @@ namespace pushdj
         juce::String title, text;
         if (which == 0)
         {
-            title = "Raccourcis clavier";
-            text = "Espace : lecture / pause\nL : mode PAT / SONG\nR : enregistrement\nM : metronome\n"
-                   "F5 Playlist - F6 Channel Rack - F7 Piano Roll - F8 Navigateur - F9 Mixer\nF10 Reglages - F11 Session - F12 DJ - F4 Preparation\n\n"
-                   "Cmd+N / O / S / Maj+S : nouveau, ouvrir, enregistrer, enregistrer sous\nCmd+Z / Maj+Cmd+Z : annuler / retablir\nCmd+E : export WAV\n\n"
-                   "Piano roll : clic = note, clic droit = effacer, Maj+glisser = selection,\nCmd+A tout, fleches = deplacer/transposer, Cmd+D dupliquer, Suppr effacer\n"
-                   "Playlist : clic = peindre le pattern choisi a gauche, Maj+glisser = dupliquer,\nCmd+clic = muter, Cmd+molette = zoom, clic droit = effacer\n"
-                   "Mixer : Maj+clic sur un insert = y router le canal selectionne, Alt+clic sur un fader = 0 dB";
+            title = L ("Raccourcis clavier", "Keyboard shortcuts");
+            text = L ("Espace : lecture / pause\nL : mode PAT / SONG\nR : enregistrement\nM : metronome\n"
+                      "F5 Playlist - F6 Channel Rack - F7 Piano Roll - F8 Navigateur - F9 Mixer\nF10 Reglages - F11 Session - F12 DJ - F4 Preparation\n\n"
+                      "Cmd+N / O / S / Maj+S : nouveau, ouvrir, enregistrer, enregistrer sous\nCmd+Z / Maj+Cmd+Z : annuler / retablir\nCmd+E : export WAV\n\n"
+                      "Piano roll : clic = note, clic droit = effacer, Maj+glisser = selection,\nCmd+A tout, fleches = deplacer/transposer, Cmd+D dupliquer, Suppr effacer\n"
+                      "Playlist : clic = peindre le pattern choisi a gauche, Maj+glisser = dupliquer,\nCmd+clic = muter, Cmd+molette = zoom, clic droit = effacer\n"
+                      "Mixer : Maj+clic sur un insert = y router le canal selectionne, Alt+clic sur un fader = 0 dB",
+                      "Space: play / pause\nL: PAT / SONG mode\nR: record\nM: metronome\n"
+                      "F5 Playlist - F6 Channel Rack - F7 Piano Roll - F8 Browser - F9 Mixer\nF10 Settings - F11 Session - F12 DJ - F4 Prep\n\n"
+                      "Cmd+N / O / S / Shift+S: new, open, save, save as\nCmd+Z / Shift+Cmd+Z: undo / redo\nCmd+E: export WAV\n\n"
+                      "Piano roll: click = note, right-click = delete, Shift+drag = select,\nCmd+A all, arrows = move/transpose, Cmd+D duplicate, Delete removes\n"
+                      "Playlist: click = paint the pattern chosen on the left, Shift+drag = duplicate,\nCmd+click = mute, Cmd+wheel = zoom, right-click = delete\n"
+                      "Mixer: Shift+click on an insert = route the selected channel to it, Alt+click on a fader = 0 dB");
         }
         else if (which == 1)
         {
             title = "Ableton Push 2";
-            text = "Fermez Ableton Live, puis branchez le Push 2 (USB + alimentation).\n\n"
-                   "SESSION : grille de clips (8 canaux x 8 scenes), boutons de droite = scenes, Stop Clip + pad = stop.\n"
-                   "NOTE : batterie = 32 pas + 16 pads de canaux (Layout = 64 pads) ; melodique = clavier en gamme (Scale).\n"
-                   "USER : mode DJ (hot cues, boucles, saut de temps, CUE/PLAY/SYNC/PFL des 2 decks), touch strip = volume du deck choisi (MUTE = A, SOLO = B).\n\n"
-                   "Device : parametres de l'instrument / des effets (encodeurs). Mix : volumes / pans / inserts.\n"
-                   "Browse : instruments, effets, samples, batterie, morceaux DJ, projets.\n"
-                   "Clip : longueur, quantification, doubler. Setup : luminosite, sorties.\n"
-                   "Play / Record / Automate (PAT-SONG) / Metronome / Tap Tempo / Undo / Delete / Duplicate / Quantize / Double Loop\n"
-                   "Fixed Length / New / Capture MIDI / Repeat (note repeat) / Accent / Octave / Page / Shift : comme dans Live.\n"
-                   "Encodeur Tempo = BPM, Swing = swing, Master = volume master.";
+            text = L ("Fermez Ableton Live, puis branchez le Push 2 (USB + alimentation).\n\n"
+                      "SESSION : grille de clips (8 canaux x 8 scenes), boutons de droite = scenes, Stop Clip + pad = stop.\n"
+                      "NOTE : batterie = 32 pas + 16 pads de canaux (Layout = 64 pads) ; melodique = clavier en gamme (Scale).\n"
+                      "USER : mode DJ (hot cues, boucles, saut de temps, CUE/PLAY/SYNC/PFL des 2 decks), touch strip = volume du deck choisi (MUTE = A, SOLO = B).\n\n"
+                      "Device : parametres de l'instrument / des effets (encodeurs). Mix : volumes / pans / inserts.\n"
+                      "Browse : instruments, effets, samples, batterie, morceaux DJ, projets.\n"
+                      "Clip : longueur, quantification, doubler. Setup : luminosite, sorties.\n"
+                      "Play / Record / Automate (PAT-SONG) / Metronome / Tap Tempo / Undo / Delete / Duplicate / Quantize / Double Loop\n"
+                      "Fixed Length / New / Capture MIDI / Repeat (note repeat) / Accent / Octave / Page / Shift : comme dans Live.\n"
+                      "Encodeur Tempo = BPM, Swing = swing, Master = volume master.",
+                      "Quit Ableton Live, then plug in the Push 2 (USB + power).\n\n"
+                      "SESSION: clip grid (8 channels x 8 scenes), right-hand buttons = scenes, Stop Clip + pad = stop.\n"
+                      "NOTE: drums = 32 steps + 16 channel pads (Layout = 64 pads); melodic = in-key keyboard (Scale).\n"
+                      "USER: DJ mode (hot cues, loops, beat jump, CUE/PLAY/SYNC/PFL of both decks), touch strip = volume of the chosen deck (MUTE = A, SOLO = B).\n\n"
+                      "Device: instrument / effect parameters (encoders). Mix: volumes / pans / inserts.\n"
+                      "Browse: instruments, effects, samples, drums, DJ tracks, projects.\n"
+                      "Clip: length, quantize, double. Setup: brightness, outputs.\n"
+                      "Play / Record / Automate (PAT-SONG) / Metronome / Tap Tempo / Undo / Delete / Duplicate / Quantize / Double Loop\n"
+                      "Fixed Length / New / Capture MIDI / Repeat (note repeat) / Accent / Octave / Page / Shift: same as in Live.\n"
+                      "Tempo encoder = BPM, Swing = swing, Master = master volume.");
         }
         else
         {
             title = "Pioneer DDJ-400";
-            text = "Fermez Rekordbox, puis branchez le DDJ-400 en USB.\nPushDJ bascule automatiquement sur sa carte son : master = sorties 1/2, casque = 3/4.\n\n"
-                   "PLAY/PAUSE, CUE (comportement Pioneer), BEAT SYNC (appui long = le DAW suit ce deck)\n"
-                   "Jog : dessus = scratch (mode vinyl), cote = pitch bend, Shift + jog = recherche rapide\n"
-                   "TEMPO, plage de tempo (Shift + BEAT SYNC), Quantize (Shift + CUE casque)\n"
-                   "LOOP IN / OUT / RELOOP-EXIT, CUE/LOOP CALL < > (memory cues / taille de boucle)\n"
-                   "Shift + > = MEMORY (ajouter un memory cue), Shift + < = DELETE\n"
-                   "Pads : HOT CUE (Shift = effacer), BEAT JUMP, SAMPLER (joue les 16 premiers canaux du Channel Rack), BEAT LOOP\n"
-                   "Mixer : TRIM, EQ 3 bandes, CFX (filtre), faders, crossfader, CUE casque, niveau / mix casque\n"
-                   "BEAT FX : selection, < > temps, canal, niveau, ON\n"
-                   "BROWSE : tourner = naviguer, appuyer = pre-ecoute au casque, LOAD = charger sur le deck\n"
-                   "Shift + BROWSE = changer de dossier source.";
+            text = L ("Fermez Rekordbox, puis branchez le DDJ-400 en USB.\nPushDJ bascule automatiquement sur sa carte son : master = sorties 1/2, casque = 3/4.\n\n"
+                      "PLAY/PAUSE, CUE (comportement Pioneer), BEAT SYNC (appui long = le DAW suit ce deck)\n"
+                      "Jog : dessus = scratch (mode vinyl), cote = pitch bend, Shift + jog = recherche rapide\n"
+                      "TEMPO, plage de tempo (Shift + BEAT SYNC), Quantize (Shift + CUE casque)\n"
+                      "LOOP IN / OUT / RELOOP-EXIT, CUE/LOOP CALL < > (memory cues / taille de boucle)\n"
+                      "Shift + > = MEMORY (ajouter un memory cue), Shift + < = DELETE\n"
+                      "Pads : HOT CUE (Shift = effacer), BEAT JUMP, SAMPLER (joue les 16 premiers canaux du Channel Rack), BEAT LOOP\n"
+                      "Mixer : TRIM, EQ 3 bandes, CFX (filtre), faders, crossfader, CUE casque, niveau / mix casque\n"
+                      "BEAT FX : selection, < > temps, canal, niveau, ON\n"
+                      "BROWSE : tourner = naviguer, appuyer = pre-ecoute au casque, LOAD = charger sur le deck\n"
+                      "Shift + BROWSE = changer de dossier source.",
+                      "Quit Rekordbox, then plug in the DDJ-400 over USB.\nPushDJ switches to its sound card automatically: master = outputs 1/2, headphones = 3/4.\n\n"
+                      "PLAY/PAUSE, CUE (Pioneer behaviour), BEAT SYNC (long press = the DAW follows this deck)\n"
+                      "Jog: top = scratch (vinyl mode), side = pitch bend, Shift + jog = fast search\n"
+                      "TEMPO, tempo range (Shift + BEAT SYNC), Quantize (Shift + headphone CUE)\n"
+                      "LOOP IN / OUT / RELOOP-EXIT, CUE/LOOP CALL < > (memory cues / loop size)\n"
+                      "Shift + > = MEMORY (add a memory cue), Shift + < = DELETE\n"
+                      "Pads: HOT CUE (Shift = delete), BEAT JUMP, SAMPLER (plays the first 16 Channel Rack channels), BEAT LOOP\n"
+                      "Mixer: TRIM, 3-band EQ, CFX (filter), faders, crossfader, headphone CUE, headphone level / mix\n"
+                      "BEAT FX: select, < > beats, channel, level, ON\n"
+                      "BROWSE: turn = navigate, press = headphone preview, LOAD = load onto the deck\n"
+                      "Shift + BROWSE = change source folder.");
         }
         juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
                                           .withTitle (title).withMessage (text).withButton ("OK"), nullptr);

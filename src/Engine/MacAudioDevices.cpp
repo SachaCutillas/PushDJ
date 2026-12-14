@@ -112,9 +112,9 @@ namespace pushdj::macaudio
 
     juce::String createDJAggregate (const juce::String& mainUid, const juce::String& cueUid, juce::String& aggregateName, int& mainOutputs)
     {
-        if (mainUid.isEmpty() || cueUid.isEmpty() || mainUid == cueUid) return "Choisissez deux cartes son differentes (enceintes et casque)";
+        if (mainUid.isEmpty() || cueUid.isEmpty() || mainUid == cueUid) return L ("Choisissez deux cartes son differentes (enceintes et casque)", "Choose two different audio devices (speakers and headphones)");
         const auto mainId = deviceForUid (mainUid), cueId = deviceForUid (cueUid);
-        if (mainId == kAudioObjectUnknown || cueId == kAudioObjectUnknown) return "Carte son introuvable (debranchee ?)";
+        if (mainId == kAudioObjectUnknown || cueId == kAudioObjectUnknown) return L ("Carte son introuvable (debranchee ?)", "Audio device not found (unplugged?)");
         mainOutputs = channelCount (mainId, kAudioObjectPropertyScopeOutput);
         const auto mainName = stringProperty (mainId, kAudioObjectPropertyName);
         const auto cueName = stringProperty (cueId, kAudioObjectPropertyName);
@@ -165,7 +165,7 @@ namespace pushdj::macaudio
         for (CFTypeRef r : { (CFTypeRef) subs, (CFTypeRef) desc, (CFTypeRef) nameRef, (CFTypeRef) uidRef, (CFTypeRef) mainRef,
                              (CFTypeRef) cueRef, (CFTypeRef) zeroRef, (CFTypeRef) oneRef })
             CFRelease (r);
-        if (err != noErr) return "macOS refuse de creer la carte agregee (erreur " + juce::String ((int) err) + ")";
+        if (err != noErr) return L ("macOS refuse de creer la carte agregee (erreur ", "macOS refused to create the aggregate device (error ") + juce::String ((int) err) + ")";
         juce::Thread::sleep (300);   // le temps que CoreAudio publie l'appareil
         juce::ignoreUnused (mainName, cueName);
         return {};
@@ -173,6 +173,6 @@ namespace pushdj::macaudio
 #else
     std::vector<OutputDevice> outputDevices() { return {}; }
     bool isBluetoothName (const juce::String&) { return false; }
-    juce::String createDJAggregate (const juce::String&, const juce::String&, juce::String&, int&) { return "macOS uniquement"; }
+    juce::String createDJAggregate (const juce::String&, const juce::String&, juce::String&, int&) { return L ("macOS uniquement", "macOS only"); }
 #endif
 }

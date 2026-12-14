@@ -28,8 +28,8 @@ namespace pushdj
         float scale = 1.0f; juce::Point<float> origin;
         int selected = 85, hover = -1, page = 0, lastSeq = -1;
         juce::ComboBox pageBox, assignBox;
-        juce::ToggleButton followPush { "Suivre le Push (appuyez sur une commande pour la choisir)" };
-        juce::TextButton resetOne { "Retablir cette commande" }, resetAll { "Tout retablir" };
+        juce::ToggleButton followPush { L ("Suivre le Push (appuyez sur une commande pour la choisir)", "Follow the Push (press a control to select it)") };
+        juce::TextButton resetOne { L ("Retablir cette commande", "Reset this control") }, resetAll { L ("Tout retablir", "Reset all") };
         juce::Label title, info;
         std::vector<juce::String> assignIds;            // id d'action par entrée du menu (boutons)
         std::vector<std::pair<int, int>> encoderChoices; // (page, encodeur) par entrée (encodeurs)
@@ -46,8 +46,8 @@ namespace pushdj
         void tick() override;
 
         // ---- vue LIVE (Push2EditorLive.cpp) : la matrice telle qu'elle est en mode LIVE ; un clic joue comme le Push ----
-        juce::TextButton liveToggle { "Passer en LIVE" };
-        juce::TextButton stemsBtn { "Page STEMS" };          // morceau du deck + stems ON / OFF
+        juce::TextButton liveToggle { L ("Passer en LIVE", "Switch to LIVE") };
+        juce::TextButton stemsBtn { L ("Page STEMS", "STEMS page") };          // morceau du deck + stems ON / OFF
         bool liveShown = false;
         int livePressed = -1;
         float wheelAccum = 0.0f;

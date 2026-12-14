@@ -64,7 +64,7 @@ namespace pushdj
         juce::uint32 lastOpenMs = 0;
         juce::ListBox list { "sons", this };
         juce::TextEditor search;
-        juce::TextButton fAll { "Tout" }, fLoops { "Boucles" }, fShots { "One-shots" }, rescan { "Rescanner" }, addFolder { "+ Dossier" };
+        juce::TextButton fAll { L ("Tout", "All") }, fLoops { L ("Boucles", "Loops") }, fShots { "One-shots" }, rescan { L ("Rescanner", "Rescan") }, addFolder { L ("+ Dossier", "+ Folder") };
         int filter = 0;                 // 0 tout, 1 boucles, 2 one-shots
         bool scanning = false;
         std::unique_ptr<juce::FileChooser> chooser;

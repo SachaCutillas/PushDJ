@@ -23,7 +23,7 @@ namespace pushdj
         juce::File file;
         std::unique_ptr<LiveKit> local;           // kit lu sur disque (quand ce n'est pas le kit chargé)
         juce::Time localStamp;
-        juce::TextButton prepareB { "Preparer LIVE" }, loadB { "Charger en LIVE" }, synthB { "Synthe..." };
+        juce::TextButton prepareB { L ("Preparer LIVE", "Prepare LIVE") }, loadB { L ("Charger en LIVE", "Load in LIVE") }, synthB { L ("Synthe...", "Synth...") };
         juce::Rectangle<int> stateR, gridR;
         juce::String lastState;
 

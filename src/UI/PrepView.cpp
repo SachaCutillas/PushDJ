@@ -7,7 +7,7 @@ namespace pushdj
     {
         comment.setMultiLine (true);
         comment.setReturnKeyStartsNewLine (true);
-        comment.setTextToShowWhenEmpty ("Commentaire (ex : intro 32 temps, vocal au drop...)", Theme::textDim);
+        comment.setTextToShowWhenEmpty (L ("Commentaire (ex : intro 32 temps, vocal au drop...)", "Comment (e.g. 32-beat intro, vocal on the drop...)"), Theme::textDim);
         comment.onFocusLost = [this]
         {
             if (entry.file.existsAsFile() && comment.getText() != entry.comment)
@@ -30,10 +30,10 @@ namespace pushdj
         playUp.onClick = [step] { step (1.0); };
         playOrigin.onClick = [this] { changePlayBpm (0.0); };
         playBpmBtn.onClick = [this] { askPlayBpm(); };
-        playDown.setTooltip ("BPM DE JEU - 1 (Maj : - 0,1). Le morceau se chargera sur les decks a ce tempo, sans changer la hauteur (Master Tempo)");
-        playUp.setTooltip ("BPM DE JEU + 1 (Maj : + 0,1). Le morceau se chargera sur les decks a ce tempo, sans changer la hauteur (Master Tempo)");
-        playBpmBtn.setTooltip ("Saisir le BPM DE JEU : tempo auquel le morceau se charge sur un deck (sa grille et son BPM d'origine ne changent pas)");
-        playOrigin.setTooltip ("Revenir au BPM d'origine du morceau");
+        playDown.setTooltip (L ("BPM DE JEU - 1 (Maj : - 0,1). Le morceau se chargera sur les decks a ce tempo, sans changer la hauteur (Master Tempo)", "PLAY BPM - 1 (Shift: - 0.1). The track will load on the decks at this tempo, without changing the pitch (Master Tempo)"));
+        playUp.setTooltip (L ("BPM DE JEU + 1 (Maj : + 0,1). Le morceau se chargera sur les decks a ce tempo, sans changer la hauteur (Master Tempo)", "PLAY BPM + 1 (Shift: + 0.1). The track will load on the decks at this tempo, without changing the pitch (Master Tempo)"));
+        playBpmBtn.setTooltip (L ("Saisir le BPM DE JEU : tempo auquel le morceau se charge sur un deck (sa grille et son BPM d'origine ne changent pas)", "Enter the PLAY BPM: tempo at which the track loads on a deck (its grid and original BPM don't change)"));
+        playOrigin.setTooltip (L ("Revenir au BPM d'origine du morceau", "Back to the track's original BPM"));
         loadA.setColour (juce::TextButton::buttonColourId, Theme::deckA.darker (0.5f));
         loadB.setColour (juce::TextButton::buttonColourId, Theme::deckB.darker (0.5f));
         loadA.onClick = [this] { studio.loadDeck (0, entry.file); };
@@ -47,11 +47,11 @@ namespace pushdj
             const auto names = studio.library->playlistNames();
             for (int i = 0; i < names.size(); ++i) m.addItem (1 + i, names[i]);
             m.addSeparator();
-            m.addItem (1000, "Nouveau dossier");
+            m.addItem (1000, L ("Nouveau dossier", "New playlist"));
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&toPlaylist), [this] (int r)
             {
                 auto& lib = *studio.library;
-                if (r == 1000) lib.addToPlaylist (lib.createPlaylist ("Dossier " + juce::String (lib.playlistNames().size() + 1)), { entry.file });
+                if (r == 1000) lib.addToPlaylist (lib.createPlaylist (L ("Dossier ", "Playlist ") + juce::String (lib.playlistNames().size() + 1)), { entry.file });
                 else if (r > 0) lib.addToPlaylist (r - 1, { entry.file });
             });
         };
@@ -66,8 +66,8 @@ namespace pushdj
         const bool has = e.bpm > 0;
         for (auto* b : { &playDown, &playBpmBtn, &playUp, &playOrigin }) b->setEnabled (has);
         playOrigin.setEnabled (has && e.playBpm > 0);
-        playBpmBtn.setButtonText (! has ? juce::String ("BPM DE JEU") : e.playBpm > 0 ? "JOUER A " + juce::String (e.playBpm, 2) + " BPM"
-                                                                                    : "JOUER A " + juce::String (e.bpm, 2) + " (origine)");
+        playBpmBtn.setButtonText (! has ? L ("BPM DE JEU", "PLAY BPM") : e.playBpm > 0 ? L ("JOUER A ", "PLAY AT ") + juce::String (e.playBpm, 2) + " BPM"
+                                                                                    : L ("JOUER A ", "PLAY AT ") + juce::String (e.bpm, 2) + L (" (origine)", " (original)"));
         playBpmBtn.setColour (juce::TextButton::buttonColourId, e.playBpm > 0 ? Theme::accent.darker (0.3f) : Theme::panel);
         repaint();
     }
@@ -82,11 +82,11 @@ namespace pushdj
     void TrackInspector::askPlayBpm()
     {
         if (entry.file == juce::File() || entry.bpm <= 0) return;
-        auto* aw = new juce::AlertWindow ("BPM DE JEU", entry.title + "\nBPM d'origine : " + juce::String (entry.bpm, 2)
-                                          + "\nLe morceau se chargera a ce tempo sur les decks, sans changer la hauteur.", juce::MessageBoxIconType::NoIcon);
-        aw->addTextEditor ("bpm", juce::String (entry.refBpm(), 2), "BPM :");
+        auto* aw = new juce::AlertWindow (L ("BPM DE JEU", "PLAY BPM"), entry.title + L ("\nBPM d'origine : ", "\nOriginal BPM: ") + juce::String (entry.bpm, 2)
+                                          + L ("\nLe morceau se chargera a ce tempo sur les decks, sans changer la hauteur.", "\nThe track will load on the decks at this tempo, without changing the pitch."), juce::MessageBoxIconType::NoIcon);
+        aw->addTextEditor ("bpm", juce::String (entry.refBpm(), 2), L ("BPM :", "BPM:"));
         aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-        aw->addButton ("Annuler", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+        aw->addButton (L ("Annuler", "Cancel"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
         juce::Component::SafePointer<TrackInspector> safe (this);
         aw->enterModalState (true, juce::ModalCallbackFunction::create ([safe, aw] (int res)
         {
@@ -154,9 +154,12 @@ namespace pushdj
         if (e.file == juce::File())
         {
             g.setColour (Theme::textDim); g.setFont (Theme::font (13.0f));
-            g.drawFittedText ("Selectionnez un morceau.\n\nGlissez des dossiers ou des fichiers audio ici pour les importer : "
-                              "PushDJ detecte le BPM, la grille, la tonalite (Camelot), la loudness (auto-gain) et l'energie, "
-                              "et pose des hot cues sur les phrases (intro, drop, break...).",
+            g.drawFittedText (L ("Selectionnez un morceau.\n\nGlissez des dossiers ou des fichiers audio ici pour les importer : "
+                                 "PushDJ detecte le BPM, la grille, la tonalite (Camelot), la loudness (auto-gain) et l'energie, "
+                                 "et pose des hot cues sur les phrases (intro, drop, break...).",
+                                 "Select a track.\n\nDrag folders or audio files here to import them: "
+                                 "PushDJ detects the BPM, beat grid, key (Camelot), loudness (auto-gain) and energy, "
+                                 "and sets hot cues on the phrases (intro, drop, break...)."),
                               r, juce::Justification::topLeft, 12);
             return;
         }
@@ -180,11 +183,11 @@ namespace pushdj
             g.drawFittedText (value, c, juce::Justification::centred, 1, 0.6f);
         };
         const bool an = e.analysed;
-        if (e.playBpm > 0) cell ("BPM DE JEU (origine " + juce::String (e.bpm, 1) + ")", juce::String (e.playBpm, 2), Theme::accent.darker (0.3f), juce::Colours::white);
+        if (e.playBpm > 0) cell (L ("BPM DE JEU (origine ", "PLAY BPM (original ") + juce::String (e.bpm, 1) + ")", juce::String (e.playBpm, 2), Theme::accent.darker (0.3f), juce::Colours::white);
         else cell ("BPM", e.bpm > 0 ? juce::String (e.bpm, 2) : (an ? "-" : "..."), Theme::panel, Theme::text);
-        cell ("TONALITE", e.key >= 0 ? Keys::camelot (e.key) + " " + Keys::name (e.key) : (an ? "-" : "..."),
+        cell (L ("TONALITE", "KEY"), e.key >= 0 ? Keys::camelot (e.key) + " " + Keys::name (e.key) : (an ? "-" : "..."),
               e.key >= 0 ? Keys::colour (e.key) : Theme::panel, e.key >= 0 ? juce::Colours::black : Theme::text);
-        cell ("ENERGIE", e.energy > 0 ? juce::String (e.energy) + "/10" : (an ? "-" : "..."), Theme::panel,
+        cell (L ("ENERGIE", "ENERGY"), e.energy > 0 ? juce::String (e.energy) + "/10" : (an ? "-" : "..."), Theme::panel,
               e.energy > 0 ? juce::Colour::fromHSV (0.33f - e.energy * 0.033f, 0.8f, 0.95f, 1.0f) : Theme::text);
 
         info.removeFromTop (6);
@@ -195,20 +198,20 @@ namespace pushdj
             g.setColour (Theme::textDim); g.drawText (k, l.removeFromLeft (120), juce::Justification::centredLeft);
             g.setColour (Theme::text); g.drawText (v, l, juce::Justification::centredLeft, true);
         };
-        line ("Duree", e.duration > 0 ? formatTime (e.duration) : "-");
+        line (L ("Duree", "Duration"), e.duration > 0 ? formatTime (e.duration) : "-");
         line ("Loudness", e.lufs > -70 ? juce::String (e.lufs, 1) + " LUFS  (auto-gain " + juce::String (e.autoGainDb(), 1) + " dB)" : "-");
-        line ("Premier temps", e.bpm > 0 ? juce::String (e.firstBeat, 3) + " s" + (e.gridEdited ? "  (grille corrigee)" : "") : "-");
+        line (L ("Premier temps", "First beat"), e.bpm > 0 ? juce::String (e.firstBeat, 3) + " s" + (e.gridEdited ? L ("  (grille corrigee)", "  (grid edited)") : juce::String()) : "-");
         line ("Cues", e.hasCues ? juce::String ([&] { int n = 0; for (auto h : e.hot) n += h >= 0 ? 1 : 0; return n; }()) + " hot cues, " + juce::String ((int) e.mem.size()) + " memory" : "auto (phrases)");
-        line ("Joue", e.playCount > 0 ? juce::String (e.playCount) + " fois, dernier " + juce::Time (e.lastPlayed).formatted ("%d/%m %H:%M") : "jamais");
+        line (L ("Joue", "Played"), e.playCount > 0 ? juce::String (e.playCount) + L (" fois, dernier ", " times, last ") + juce::Time (e.lastPlayed).formatted ("%d/%m %H:%M") : L ("jamais", "never"));
 
         // note
-        g.setColour (Theme::textDim); g.drawText ("Note", ratingR.withWidth (120), juce::Justification::centredLeft);
+        g.setColour (Theme::textDim); g.drawText (L ("Note", "Rating"), ratingR.withWidth (120), juce::Justification::centredLeft);
         for (int k = 0; k < 5; ++k)
         {
             g.setColour (k < e.rating ? juce::Colour (0xffffc040) : Theme::panel);
             g.fillEllipse ((float) ratingR.getX() + 120 + k * 22, (float) ratingR.getCentreY() - 7, 14, 14);
         }
-        g.setColour (Theme::textDim); g.drawText ("Couleur", colourR.withWidth (120), juce::Justification::centredLeft);
+        g.setColour (Theme::textDim); g.drawText (L ("Couleur", "Color"), colourR.withWidth (120), juce::Justification::centredLeft);
         for (int c = 0; c <= 8; ++c)
         {
             auto cr = juce::Rectangle<float> ((float) colourR.getX() + 120 + c * 20, (float) colourR.getY() + 3, 16, 16);
@@ -219,7 +222,7 @@ namespace pushdj
         // compatibilité avec ce qui joue
         auto cr = compatR;
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("ENCHAINEMENT", cr.removeFromTop (16), juce::Justification::centredLeft);
+        g.drawText (L ("ENCHAINEMENT", "TRANSITION"), cr.removeFromTop (16), juce::Justification::centredLeft);
         g.setFont (Theme::font (12.5f));
         for (int d = 0; d < 2; ++d)
         {
@@ -234,9 +237,9 @@ namespace pushdj
             double diff = 1e9;
             for (double m : { 0.5, 1.0, 2.0 }) diff = std::min (diff, std::abs (e.refBpm() * m / eb - 1.0) * 100.0);
             const int c = (k >= 0 && e.key >= 0) ? Keys::compatibility (k, e.key) : 3;
-            static const char* cn[] = { "meme tonalite", "harmonique", "energie (+/-2)", "dissonant" };
+            static const char* cn[] = { Lc ("meme tonalite", "same key"), Lc ("harmonique", "harmonic"), Lc ("energie (+/-2)", "energy (+/-2)"), "dissonant" };
             g.setColour (c <= 1 && diff < 6 ? Theme::green : c <= 2 && diff < 8 ? juce::Colour (0xffe8c040) : Theme::red);
-            juce::String s = juce::String (diff, 1) + " % de tempo, " + cn[c];
+            juce::String s = juce::String (diff, 1) + L (" % de tempo, ", " % tempo, ") + cn[c];
             if (c == 3 && k >= 0 && e.key >= 0)
             {
                 const int sh = Keys::syncShift (e.key, k);
@@ -279,16 +282,16 @@ namespace pushdj
         toB.setColour (juce::TextButton::buttonColourId, Theme::deckB.darker (0.5f));
 
         play.onClick = [this] { deck.playPause(); };
-        play.setTooltip ("Lecture / pause (au casque)");
-        cue.setTooltip ("CUE : a l'arret, pose le point de CUE ici (et l'ecoute tant qu'on appuie) ; en lecture, revient au CUE");
+        play.setTooltip (L ("Lecture / pause (au casque)", "Play / pause (in headphones)"));
+        cue.setTooltip (L ("CUE : a l'arret, pose le point de CUE ici (et l'ecoute tant qu'on appuie) ; en lecture, revient au CUE", "CUE: when stopped, sets the CUE point here (and plays while held); when playing, returns to the CUE"));
         cue.onDown = [this] (const juce::ModifierKeys&) { deck.cueDown(); };
         cue.onUp = [this] { deck.cueUp(); };
         back.onClick = [this] { deck.beatJump (-4.0); };
         fwd.onClick = [this] { deck.beatJump (4.0); };
-        memory.setTooltip ("Pose une memory cue ici (clic droit : supprime la plus proche)");
+        memory.setTooltip (L ("Pose une memory cue ici (clic droit : supprime la plus proche)", "Sets a memory cue here (right-click: deletes the nearest one)"));
         memory.onDown = [this] (const juce::ModifierKeys& m) { if (m.isPopupMenu() || m.isShiftDown()) deck.deleteMemoryCue(); else deck.addMemoryCue(); };
-        gridEarly.setTooltip ("Decale toute la grille de 2 ms plus tot (Maj : 0,5 ms)");
-        gridLate.setTooltip ("Decale toute la grille de 2 ms plus tard (Maj : 0,5 ms)");
+        gridEarly.setTooltip (L ("Decale toute la grille de 2 ms plus tot (Maj : 0,5 ms)", "Shifts the whole grid 2 ms earlier (Shift: 0.5 ms)"));
+        gridLate.setTooltip (L ("Decale toute la grille de 2 ms plus tard (Maj : 0,5 ms)", "Shifts the whole grid 2 ms later (Shift: 0.5 ms)"));
         auto nudge = [this] (double dir)
         {
             const double step = juce::ModifierKeys::currentModifiers.isShiftDown() ? 0.0005 : 0.002;
@@ -298,15 +301,21 @@ namespace pushdj
         };
         gridEarly.onClick = [nudge] { nudge (-1.0); };
         gridLate.onClick = [nudge] { nudge (1.0); };
-        downbeat.setTooltip ("Faites glisser la forme d'onde pour amener le curseur blanc sur le temps 1 d'une mesure, puis cliquez : "
-                             "toute la grille est recalee sur ce point (le BPM ne change pas)");
+        downbeat.setTooltip (L ("Faites glisser la forme d'onde pour amener le curseur blanc sur le temps 1 d'une mesure, puis cliquez : "
+                                "toute la grille est recalee sur ce point (le BPM ne change pas)",
+                                "Drag the waveform to bring the white cursor onto beat 1 of a bar, then click: "
+                                "the whole grid snaps to this point (the BPM doesn't change)"));
         downbeat.onClick = [this] { studio.deckSetDownbeatHere (DJEngine::prepDeck); };
         barEnd.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff7a1d1d).withRotatedHue (0.08f));
         refine.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff7a1d1d).withRotatedHue (0.16f));
-        barEnd.setTooltip ("Corriger le BPM : apres TEMPS 1 ICI, amenez le curseur sur le temps 1 de la mesure SUIVANTE puis cliquez. "
-                           "Le BPM devient 4 temps entre les deux reperes (le TEMPS 1 ne bouge pas)");
-        refine.setTooltip ("Affiner le BPM : amenez le curseur sur un temps 1 bien plus loin (16, 32 mesures... plus c'est loin, plus c'est precis) "
-                           "puis cliquez. La grille est etiree pour tomber juste a cet endroit, sans bouger le TEMPS 1");
+        barEnd.setTooltip (L ("Corriger le BPM : apres TEMPS 1 ICI, amenez le curseur sur le temps 1 de la mesure SUIVANTE puis cliquez. "
+                              "Le BPM devient 4 temps entre les deux reperes (le TEMPS 1 ne bouge pas)",
+                              "Fix the BPM: after BEAT 1 HERE, bring the cursor onto beat 1 of the NEXT bar then click. "
+                              "The BPM becomes 4 beats between the two markers (BEAT 1 doesn't move)"));
+        refine.setTooltip (L ("Affiner le BPM : amenez le curseur sur un temps 1 bien plus loin (16, 32 mesures... plus c'est loin, plus c'est precis) "
+                              "puis cliquez. La grille est etiree pour tomber juste a cet endroit, sans bouger le TEMPS 1",
+                              "Refine the BPM: bring the cursor onto a beat 1 much further on (16, 32 bars... the further, the more precise) "
+                              "then click. The grid is stretched to land exactly there, without moving BEAT 1"));
         barEnd.onClick = [this] { studio.deckSetBarEndHere (DJEngine::prepDeck); };
         refine.onClick = [this] { studio.deckRefineBpmHere (DJEngine::prepDeck); };
         auto toDeck = [this] (int d)
@@ -333,7 +342,8 @@ namespace pushdj
         {
             auto b = std::make_unique<HoldButton> (juce::String::charToString ((juce::juce_wchar) ('A' + i)));
             b->setTooltip ("Hot cue " + juce::String::charToString ((juce::juce_wchar) ('A' + i))
-                           + " : clic = le poser ici (vide) ou y aller ; a l'arret, joue tant qu'on appuie. Clic droit ou Maj + clic = l'effacer");
+                           + L (" : clic = le poser ici (vide) ou y aller ; a l'arret, joue tant qu'on appuie. Clic droit ou Maj + clic = l'effacer",
+                                ": click = set it here (if empty) or jump to it; when stopped, plays while held. Right-click or Shift + click = delete it"));
             b->onDown = [this, i] (const juce::ModifierKeys& m)
             {
                 if (m.isPopupMenu() || m.isShiftDown()) deck.hotCue (i, true);
@@ -345,12 +355,14 @@ namespace pushdj
         }
         addAndMakeVisible (addNext);
         addNext.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff35d0a0).darker (0.6f));
-        addNext.setTooltip ("Selectionnez dans la liste les morceaux que vous comptez jouer APRES celui-ci, puis cliquez "
-                            "(ou glissez-les sur le lecteur). En live, ils s'affichent quand ce morceau est charge sur un deck.");
+        addNext.setTooltip (L ("Selectionnez dans la liste les morceaux que vous comptez jouer APRES celui-ci, puis cliquez "
+                               "(ou glissez-les sur le lecteur). En live, ils s'affichent quand ce morceau est charge sur un deck.",
+                               "Select in the list the tracks you plan to play AFTER this one, then click "
+                               "(or drag them onto the player). Live, they show up when this track is loaded on a deck."));
         addNext.onClick = [this]
         {
             auto files = getSelection ? getSelection() : juce::Array<juce::File>();
-            if (files.isEmpty()) { studio.status ("Selectionnez dans la liste les morceaux a enchainer apres celui-ci (Cmd + clic pour plusieurs)"); return; }
+            if (files.isEmpty()) { studio.status (L ("Selectionnez dans la liste les morceaux a enchainer apres celui-ci (Cmd + clic pour plusieurs)", "Select in the list the tracks to play after this one (Cmd + click for several)")); return; }
             addPlanned (files);
         };
         startTimerHz (15);
@@ -368,10 +380,10 @@ namespace pushdj
         if (from == juce::File()) return;
         juce::Array<juce::File> fs;
         for (auto& f : files) if (f != from) fs.add (f);
-        if (fs.isEmpty()) { studio.status ("Un morceau ne peut pas s'enchainer sur lui-meme"); return; }
+        if (fs.isEmpty()) { studio.status (L ("Un morceau ne peut pas s'enchainer sur lui-meme", "A track can't be followed by itself")); return; }
         studio.library->addNext (from, fs);
-        studio.status (juce::String (fs.size()) + " enchainement(s) prevu(s) apres " + studio.library->info (from).title
-                       + " - en live, ils s'afficheront quand ce morceau sera sur un deck");
+        studio.status (juce::String (fs.size()) + L (" enchainement(s) prevu(s) apres ", " next track(s) planned after ") + studio.library->info (from).title
+                       + L (" - en live, ils s'afficheront quand ce morceau sera sur un deck", " - live, they will show up when this track is on a deck"));
         timerCallback();
     }
 
@@ -396,11 +408,11 @@ namespace pushdj
             if (e.mods.isPopupMenu())
             {
                 juce::PopupMenu m;
-                m.addItem (1, "Ecouter (lecteur de preparation)");
-                m.addItem (2, "Deplacer avant");
-                m.addItem (3, "Deplacer apres");
+                m.addItem (1, L ("Ecouter (lecteur de preparation)", "Listen (prep player)"));
+                m.addItem (2, L ("Deplacer avant", "Move up"));
+                m.addItem (3, L ("Deplacer apres", "Move down"));
                 m.addSeparator();
-                m.addItem (4, "Retirer des enchainements");
+                m.addItem (4, L ("Retirer des enchainements", "Remove from next tracks"));
                 const auto f = c.file;
                 m.showMenuAsync (juce::PopupMenu::Options(), [this, from, f] (int r)
                 {
@@ -496,14 +508,14 @@ namespace pushdj
         if (t == nullptr) return;
         auto r = infoR;
         g.setColour (juce::Colour (0xff35d0a0)); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("ECOUTE AU CASQUE", r.removeFromLeft (120), juce::Justification::centredLeft);
+        g.drawText (L ("ECOUTE AU CASQUE", "HEADPHONE CUE"), r.removeFromLeft (120), juce::Justification::centredLeft);
         const double pos = deck.positionSeconds(), len = t->lengthSeconds();
         g.setColour (Theme::text); g.setFont (Theme::font (12.0f, true));
         g.drawText (formatTime (pos) + "  /  -" + formatTime (std::max (0.0, len - pos)), r.removeFromRight (150), juce::Justification::centredRight);
         juce::String meta;
         if (t->bpm > 0) meta << juce::String (t->bpm, 2) << " BPM   ";
         if (t->key >= 0) meta << Keys::camelot (t->key) << " " << Keys::name (t->key) << "   ";
-        if (t->bpm > 0) meta << "mesure " << (int) std::floor (deck.beatPosition() / 4.0) + 1 << "." << (int) std::fmod (std::floor (deck.beatPosition()), 4.0) + (deck.beatPosition() >= 0 ? 1 : 4);
+        if (t->bpm > 0) meta << L ("mesure ", "bar ") << (int) std::floor (deck.beatPosition() / 4.0) + 1 << "." << (int) std::fmod (std::floor (deck.beatPosition()), 4.0) + (deck.beatPosition() >= 0 ? 1 : 4);
         g.setColour (Theme::textDim); g.setFont (Theme::font (12.0f));
         g.drawText (meta, r.removeFromRight (260), juce::Justification::centredRight);
         g.setColour (Theme::text); g.setFont (Theme::font (13.0f, true));
@@ -512,11 +524,12 @@ namespace pushdj
         // enchaînements prévus
         const auto teal = juce::Colour (0xff35d0a0);
         g.setColour (teal); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("ENCHAINEMENTS ->", nextR.withWidth (114), juce::Justification::centredLeft);
+        g.drawText (L ("ENCHAINEMENTS ->", "NEXT TRACKS ->"), nextR.withWidth (114), juce::Justification::centredLeft);
         if (chips.empty())
         {
             g.setColour (Theme::textDim); g.setFont (Theme::font (11.5f));
-            g.drawText ("aucun : selectionnez dans la liste les morceaux a jouer apres celui-ci, puis + Enchainer (ou glissez-les ici)",
+            g.drawText (L ("aucun : selectionnez dans la liste les morceaux a jouer apres celui-ci, puis + Enchainer (ou glissez-les ici)",
+                               "none: select in the list the tracks to play after this one, then + Play selection after (or drag them here)"),
                         nextR.withTrimmedLeft (118).withTrimmedRight (176), juce::Justification::centredLeft, true);
         }
         for (size_t i = 0; i < chips.size(); ++i)
@@ -546,7 +559,7 @@ namespace pushdj
         if (! dragOver) return;
         g.setColour (juce::Colour (0xff35d0a0)); g.drawRect (getLocalBounds(), 3);
         g.setColour (juce::Colour (0xff35d0a0).withAlpha (0.9f)); g.setFont (Theme::font (13.0f, true));
-        g.drawText ("Deposer = enchainer apres ce morceau", nextR, juce::Justification::centred);
+        g.drawText (L ("Deposer = enchainer apres ce morceau", "Drop = play after this track"), nextR, juce::Justification::centred);
     }
 
     //==============================================================================
@@ -577,8 +590,10 @@ namespace pushdj
     {
         g.fillAll (Theme::bgDark);
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.5f));
-        g.drawText ("Ecouter ou double-clic = lecteur au casque (cues, grille)  -  glissez des morceaux sur un dossier  -  clic droit = note, couleur, dossier, reanalyse  -  "
-                    "clic droit sur un morceau = Enchainer apres le morceau du lecteur  -  Suggestions = ce qui s'enchaine avec le deck MASTER",
+        g.drawText (L ("Ecouter ou double-clic = lecteur au casque (cues, grille)  -  glissez des morceaux sur un dossier  -  clic droit = note, couleur, dossier, reanalyse  -  "
+                       "clic droit sur un morceau = Enchainer apres le morceau du lecteur  -  Suggestions = ce qui s'enchaine avec le deck MASTER",
+                       "Listen or double-click = headphone player (cues, grid)  -  drag tracks onto a playlist  -  right-click = rating, color, playlist, reanalyse  -  "
+                       "right-click a track = Play after the player's track  -  Suggestions = what mixes with the MASTER deck"),
                     helpR, juce::Justification::centredLeft, true);
     }
 }

@@ -17,6 +17,14 @@ namespace pushdj
             { "SLIP", "M.TEMPO", "SYNC+TON", "MASTER" },
             { "CUE", "PLAY", "SYNC", "CASQUE" } };
         const char* rowShortNames[8] = { "Perf. 1", "Perf. 2", "Modes", "Boucles", "Slip/MT", "Transport", "Samples 1-8", "Samples 9-16" };
+        // libellés à afficher (traduits)
+        juce::String rowPadLabel (int row, int col)
+        {
+            if (row == 4 && col == 2) return L ("SYNC+TON", "SYNC+KEY");
+            if (row == 5 && col == 3) return L ("CASQUE", "PHONES");
+            return rowPads[row][col];
+        }
+        juce::String rowShortName (int row) { return row == 3 ? L ("Boucles", "Loops") : juce::String (rowShortNames[row]); }
     }
 
     Push2EditorView::Push2EditorView (Studio& s) : StudioView (s)
@@ -41,8 +49,8 @@ namespace pushdj
         };
         resetAll.onClick = [this]
         {
-            juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, "Push 2", "Remettre toutes les commandes du mode DJ comme a l'origine ?",
-                                                "Tout retablir", "Annuler", nullptr,
+            juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, "Push 2", L ("Remettre toutes les commandes du mode DJ comme a l'origine ?", "Reset all DJ mode controls to their defaults?"),
+                                                L ("Tout retablir", "Reset all"), L ("Annuler", "Cancel"), nullptr,
                                                 juce::ModalCallbackFunction::create ([this] (int r)
                                                 {
                                                     if (r == 0) return;
@@ -137,7 +145,7 @@ namespace pushdj
     }
 
     //==============================================================================
-    juce::String Push2EditorView::rowShort (int row) const { return rowShortNames[juce::jlimit (0, 7, row)]; }
+    juce::String Push2EditorView::rowShort (int row) const { return rowShortName (juce::jlimit (0, 7, row)); }
 
     bool Push2EditorView::isModified (int id) const
     {
@@ -162,9 +170,9 @@ namespace pushdj
                 const auto kind = act.upToFirstOccurrenceOf (":", false, false);
                 const int n = act.fromFirstOccurrenceOf (":", false, false).getIntValue();
                 const juce::String dn = n == 0 ? "A" : "B";
-                if (kind == "loop") return "BOUCLE " + juce::String (n + 1);
+                if (kind == "loop") return L ("BOUCLE ", "LOOP ") + juce::String (n + 1);
                 if (kind == "shot") return "SHOT " + juce::String (n + 1);
-                if (kind == "follow") return "APRES " + juce::String (n == 0 ? "B" : "A");
+                if (kind == "follow") return L ("APRES ", "AFTER ") + juce::String (n == 0 ? "B" : "A");
                 return kind.toUpperCase() + " " + dn;
             }
             if (id >= 102 && id <= 109) return Push2Map::pageName (id - 102);
@@ -180,7 +188,7 @@ namespace pushdj
         }
         if (id == 2008) return "Crossfader";
         if (id == 2009) return "BPM deck";
-        if (id == 2010) return "Niveau FX";
+        if (id == 2010) return L ("Niveau FX", "FX level");
         if (id >= 1000 && id < 1064)
         {
             const int pad = id - 1000, row = 7 - pad / 8, col = pad % 8;
@@ -191,7 +199,7 @@ namespace pushdj
                 const juce::ScopedLock sl (studio.project.lock);
                 return juce::isPositiveAndBelow (ch, (int) studio.project.channels.size()) ? studio.project.channels[(size_t) ch]->name : juce::String ("-");
             }
-            return rowPads[lr][col % 4];
+            return rowPadLabel (lr, col % 4);
         }
         return {};
     }
@@ -202,11 +210,15 @@ namespace pushdj
         g.fillAll (Theme::bgDark);
         if (liveShown) { paintLive (g); return; }
         // en-tête
+        // titre après les boutons LIVE / STEMS, aide dans la place qui reste à droite
+        auto head = pushArea.withHeight (22).withTrimmedLeft (254);
+        const auto titleText = L ("PUSH 2  -  mode DJ  -  page d'encodeurs : ", "PUSH 2  -  DJ mode  -  encoder page: ") + juce::String (Push2Map::pageName (page));
         g.setColour (Theme::text); g.setFont (Theme::font (15.0f, true));
-        g.drawText ("PUSH 2  -  mode DJ  -  page d'encodeurs : " + juce::String (Push2Map::pageName (page)), pushArea.withHeight (22).withTrimmedLeft (140), juce::Justification::centredLeft);
+        const int titleW = juce::roundToInt (juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), titleText)) + 16;
+        g.drawText (titleText, head.removeFromLeft (titleW), juce::Justification::centredLeft);
         g.setColour (Theme::textDim); g.setFont (Theme::font (12.0f));
-        g.drawText ("Cliquez sur une commande (ou touchez-la sur le Push) pour choisir ce qu'elle fait.  Vert = modifie.",
-                    pushArea.withHeight (22), juce::Justification::centredRight);
+        g.drawFittedText (L ("Cliquez sur une commande (ou touchez-la sur le Push) pour choisir ce qu'elle fait.  Vert = modifie.", "Click a control (or touch it on the Push) to choose what it does.  Teal = changed."),
+                          head, juce::Justification::centredRight, 1, 0.7f);
 
         // corps du Push
         g.setColour (juce::Colour (0xff141518)); g.fillRoundedRectangle (canvas, 14 * scale);
@@ -223,10 +235,12 @@ namespace pushdj
                 // écran : rappel de la page
                 g.setColour (juce::Colour (0xff050607)); g.fillRoundedRectangle (r, 4);
                 g.setColour (juce::Colour (0xff8a9099)); g.setFont (Theme::font (13.0f * scale + 2, true));
-                g.drawText ("ECRAN  -  " + juce::String (Push2Map::pageName (page)), r.reduced (8).withHeight (20 * scale + 6), juce::Justification::centredLeft);
+                g.drawText (L ("ECRAN  -  ", "DISPLAY  -  ") + juce::String (Push2Map::pageName (page)), r.reduced (8).withHeight (20 * scale + 6), juce::Justification::centredLeft);
                 g.setFont (Theme::font (11.0f * scale + 2));
-                g.drawFittedText ("Choisissez la page en haut a droite pour voir et modifier ses 8 encodeurs.\n"
-                                  "Les boutons du haut ouvrent les pages ; ceux du bas changent selon la page.",
+                g.drawFittedText (L ("Choisissez la page en haut a droite pour voir et modifier ses 8 encodeurs.\n"
+                                     "Les boutons du haut ouvrent les pages ; ceux du bas changent selon la page.",
+                                     "Choose the page at the top right to see and edit its 8 encoders.\n"
+                                     "The upper buttons open the pages; the lower ones change with the page."),
                                   r.reduced (8).withTrimmedTop (24 * scale + 6).toNearestInt(), juce::Justification::topLeft, 3);
                 continue;
             }
@@ -277,13 +291,16 @@ namespace pushdj
         // panneau de droite
         g.setColour (Theme::bgDarker); g.fillRoundedRectangle (sideArea.toFloat(), 6);
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("PAGE DES ENCODEURS (comme sur le Push)", sideArea.reduced (8).withHeight (18), juce::Justification::centredLeft);
+        g.drawText (L ("PAGE DES ENCODEURS (comme sur le Push)", "ENCODER PAGE (as on the Push)"), sideArea.reduced (8).withHeight (18), juce::Justification::centredLeft);
         auto legend = sideArea.reduced (8).withTrimmedBottom (34);
         legend = legend.removeFromBottom (76);
         g.setFont (Theme::font (11.0f));
-        g.drawFittedText ("Les reglages sont enregistres automatiquement et valent pour le mode DJ du Push.\n"
-                          "Une commande reattribuee garde sa LED (couleur de sa nouvelle fonction).\n"
-                          "SHIFT, USER, NOTE et SESSION restent fixes (sortie du mode DJ).",
+        g.drawFittedText (L ("Les reglages sont enregistres automatiquement et valent pour le mode DJ du Push.\n"
+                             "Une commande reattribuee garde sa LED (couleur de sa nouvelle fonction).\n"
+                             "SHIFT, USER, NOTE et SESSION restent fixes (sortie du mode DJ).",
+                             "Settings are saved automatically and apply to the Push's DJ mode.\n"
+                             "A reassigned control keeps its LED (colour of its new function).\n"
+                             "SHIFT, USER, NOTE and SESSION stay fixed (they exit DJ mode)."),
                           legend, juce::Justification::bottomLeft, 5);
     }
 
@@ -348,13 +365,13 @@ namespace pushdj
         if (id < 128)
         {
             auto* b = Push2Map::buttonInfo (id);
-            name = b != nullptr ? juce::String ("Bouton ") + b->name : "Bouton " + juce::String (id);
-            text << "Fonction d'origine (mode DJ) :\n" << (b != nullptr ? b->djDefault : "") << "\n\n";
+            name = b != nullptr ? L ("Bouton ", "Button ") + b->name : L ("Bouton ", "Button ") + juce::String (id);
+            text << L ("Fonction d'origine (mode DJ) :\n", "Default function (DJ mode):\n") << (b != nullptr ? b->djDefault : "") << "\n\n";
             const auto act = m.buttonAction (id);
-            text << "Actuellement : " << (act.isEmpty() ? juce::String ("fonction d'origine") : Push2Map::actionName (act));
+            text << L ("Actuellement : ", "Currently: ") << (act.isEmpty() ? L ("fonction d'origine", "default function") : Push2Map::actionName (act));
             if (b != nullptr && b->locked)
             {
-                text << "\n\nCe bouton reste fixe (il sert a changer de mode).";
+                text << L ("\n\nCe bouton reste fixe (il sert a changer de mode).", "\n\nThis button stays fixed (it switches modes).");
                 assignBox.setEnabled (false); resetOne.setEnabled (false);
             }
             else
@@ -371,19 +388,19 @@ namespace pushdj
                 }
                 assignBox.setSelectedId (sel, juce::dontSendNotification);
             }
-            if (id >= 20 && id <= 27) text << "\n\nLes boutons du bas changent selon la page : la reattribution s'applique sur toutes les pages.";
-            if (id >= 102 && id <= 109) text << "\n\nAstuce : donnez-lui \"Page ...\" pour ouvrir la page de votre choix.";
+            if (id >= 20 && id <= 27) text << L ("\n\nLes boutons du bas changent selon la page : la reattribution s'applique sur toutes les pages.", "\n\nThe lower buttons change with the page: the reassignment applies to all pages.");
+            if (id >= 102 && id <= 109) text << L ("\n\nAstuce : donnez-lui \"Page ...\" pour ouvrir la page de votre choix.", "\n\nTip: give it \"Page ...\" to open the page of your choice.");
         }
         else if (id >= 2000 && id < 2008)
         {
             const int idx = id - 2000;
-            name = "Encodeur " + juce::String (idx + 1) + "  (page " + Push2Map::pageName (page) + ")";
+            name = L ("Encodeur ", "Encoder ") + juce::String (idx + 1) + "  (page " + Push2Map::pageName (page) + ")";
             int tp = page, ti = idx;
             m.encoderTarget (page, idx, tp, ti);
             const auto def = studio.push != nullptr ? studio.push->djParamName (page, idx) : juce::String();
-            text << "Reglage d'origine sur cette page :\n" << (def.isNotEmpty() ? def : juce::String ("(aucun)")) << "\n\n"
-                 << "Actuellement : " << Push2Map::pageName (tp) << " / " << (studio.push != nullptr ? studio.push->djParamName (tp, ti) : juce::String())
-                 << "\n\nChoisissez n'importe quel reglage de n'importe quelle page : vous composez ainsi vos propres pages.";
+            text << L ("Reglage d'origine sur cette page :\n", "Default control on this page:\n") << (def.isNotEmpty() ? def : L ("(aucun)", "(none)")) << "\n\n"
+                 << L ("Actuellement : ", "Currently: ") << Push2Map::pageName (tp) << " / " << (studio.push != nullptr ? studio.push->djParamName (tp, ti) : juce::String())
+                 << L ("\n\nChoisissez n'importe quel reglage de n'importe quelle page : vous composez ainsi vos propres pages.", "\n\nPick any control from any page: this way you build your own pages.");
             int sel = 0;
             for (int p = 0; p < Push2Map::numPages; ++p)
             {
@@ -402,20 +419,21 @@ namespace pushdj
         else if (id >= 1000 && id < 1064)
         {
             const int row = 7 - (id - 1000) / 8;
-            name = "Pads : rangee " + juce::String (row + 1) + " (en partant du haut)";
+            name = L ("Pads : rangee ", "Pads: row ") + juce::String (row + 1) + L (" (en partant du haut)", " (counting from the top)");
             const int lr = m.rowFunction (row);
-            text << "Fonction d'origine :\n" << Push2Map::rowDefault (row) << "\n\nActuellement :\n" << Push2Map::rowDefault (lr)
-                 << "\n\nLes 4 pads de gauche commandent le deck A, les 4 de droite le deck B.";
-            for (int r = 0; r < 8; ++r) assignBox.addItem (juce::String (rowShortNames[r]) + " : " + Push2Map::rowDefault (r), r + 1);
+            text << L ("Fonction d'origine :\n", "Default function:\n") << Push2Map::rowDefault (row) << L ("\n\nActuellement :\n", "\n\nCurrently:\n") << Push2Map::rowDefault (lr)
+                 << L ("\n\nLes 4 pads de gauche commandent le deck A, les 4 de droite le deck B.", "\n\nThe 4 left pads control deck A, the 4 right pads deck B.");
+            for (int r = 0; r < 8; ++r) assignBox.addItem (rowShortName (r) + L (" : ", ": ") + Push2Map::rowDefault (r), r + 1);
             assignBox.setSelectedId (lr + 1, juce::dontSendNotification);
         }
         else
         {
             assignBox.setEnabled (false); resetOne.setEnabled (false);
-            if (id >= 2008 && id <= 2010) { name = id == 2008 ? "Encodeur MASTER" : id == 2009 ? "Encodeur TEMPO" : "Encodeur SWING"; text = Push2Map::fixedEncoder (id - 2000); }
-            else if (id == 3000) { name = "Touch strip"; text = "Tempo du deck touche en dernier (souris, potard, pad, PLAY, effet ; MUTE = A, SOLO = B). Glisser vers le haut = plus rapide, en relatif (poser le doigt ne change rien). SHIFT = fin."; }
-            else { name = "Ecran"; text = "Affiche la page d'encodeurs, les decks et la bibliotheque."; }
-            text << "\n\nCommande fixe.";
+            if (id >= 2008 && id <= 2010) { name = id == 2008 ? L ("Encodeur MASTER", "MASTER encoder") : id == 2009 ? L ("Encodeur TEMPO", "TEMPO encoder") : L ("Encodeur SWING", "SWING encoder"); text = Push2Map::fixedEncoder (id - 2000); }
+            else if (id == 3000) { name = "Touch strip"; text = L ("Tempo du deck touche en dernier (souris, potard, pad, PLAY, effet ; MUTE = A, SOLO = B). Glisser vers le haut = plus rapide, en relatif (poser le doigt ne change rien). SHIFT = fin.",
+                                                       "Tempo of the last touched deck (mouse, knob, pad, PLAY, effect; MUTE = A, SOLO = B). Slide up = faster, relative (touching the strip changes nothing). SHIFT = fine."); }
+            else { name = L ("Ecran", "Display"); text = L ("Affiche la page d'encodeurs, les decks et la bibliotheque.", "Shows the encoder page, the decks and the library."); }
+            text << L ("\n\nCommande fixe.", "\n\nFixed control.");
         }
         title.setText (name, juce::dontSendNotification);
         info.setText (text, juce::dontSendNotification);
@@ -448,7 +466,7 @@ namespace pushdj
         if (studio.push != nullptr)
         {
             if (studio.push->isLiveMode() != liveShown) liveSetShown (studio.push->isLiveMode());
-            if (const juce::String st = studio.push->isLiveStems() ? "STEMS (actif)" : "Page STEMS"; stemsBtn.getButtonText() != st) stemsBtn.setButtonText (st);
+            if (const juce::String st = studio.push->isLiveStems() ? L ("STEMS (actif)", "STEMS (on)") : L ("Page STEMS", "STEMS page"); stemsBtn.getButtonText() != st) stemsBtn.setButtonText (st);
             // appui sur le vrai Push : la commande est sélectionnée ici
             const int seq = studio.push->lastControlSeq.load();
             if (seq != lastSeq)

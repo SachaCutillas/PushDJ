@@ -254,8 +254,8 @@ namespace pushdj
     {
         release();
         auto& m = *impl;
-        if (! isSupported()) { error = "La capture live demande macOS 14.2 ou plus recent"; return nullptr; }
-        if (src.processObjects.empty()) { error = "Source introuvable : lancez la lecture dans l'application puis actualisez"; return nullptr; }
+        if (! isSupported()) { error = L ("La capture live demande macOS 14.2 ou plus recent", "Live capture requires macOS 14.2 or later"); return nullptr; }
+        if (src.processObjects.empty()) { error = L ("Source introuvable : lancez la lecture dans l'application puis actualisez", "Source not found: start playback in the app, then refresh"); return nullptr; }
 
         if (@available (macOS 14.2, *))
         {
@@ -274,8 +274,11 @@ namespace pushdj
                 if (err != noErr || m.tapID == kAudioObjectUnknown)
                 {
                     m.tapID = kAudioObjectUnknown;
-                    error = "Capture refusee par macOS (" + juce::String ((int) err) + ") : autorisez PushDJ dans "
-                            "Reglages Systeme > Confidentialite et securite > Enregistrement de l'ecran et de l'audio";
+                    error = L ("Capture refusee par macOS (", "Capture denied by macOS (") + juce::String ((int) err)
+                            + L (") : autorisez PushDJ dans "
+                                 "Reglages Systeme > Confidentialite et securite > Enregistrement de l'ecran et de l'audio",
+                                 "): allow PushDJ in "
+                                 "System Settings > Privacy & Security > Screen & System Audio Recording");
                     return nullptr;
                 }
 
@@ -284,7 +287,7 @@ namespace pushdj
                     || (fmt.mFormatFlags & kAudioFormatFlagIsFloat) == 0 || fmt.mBitsPerChannel != 32)
                 {
                     m.cleanup();
-                    error = "Format audio du tap non pris en charge";
+                    error = L ("Format audio du tap non pris en charge", "Unsupported tap audio format");
                     return nullptr;
                 }
                 m.interleaved = (fmt.mFormatFlags & kAudioFormatFlagIsNonInterleaved) == 0;
@@ -314,7 +317,7 @@ namespace pushdj
                 {
                     m.aggID = kAudioObjectUnknown;
                     m.cleanup();
-                    error = "Impossible de creer l'appareil de capture (" + juce::String ((int) err) + ")";
+                    error = L ("Impossible de creer l'appareil de capture (", "Cannot create the capture device (") + juce::String ((int) err) + ")";
                     return nullptr;
                 }
 
@@ -361,13 +364,13 @@ namespace pushdj
                 {
                     m.cleanup();
                     m.track = nullptr;
-                    error = "Impossible de demarrer la capture (" + juce::String ((int) err) + ")";
+                    error = L ("Impossible de demarrer la capture (", "Cannot start the capture (") + juce::String ((int) err) + ")";
                     return nullptr;
                 }
                 return t;
             }
         }
-        error = "La capture live demande macOS 14.2 ou plus recent";
+        error = L ("La capture live demande macOS 14.2 ou plus recent", "Live capture requires macOS 14.2 or later");
         return nullptr;
     }
 

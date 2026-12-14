@@ -24,7 +24,7 @@ namespace pushdj
     private:
         static constexpr int colW = 112, slotH = 30, headerH = 30, sceneW = 96, stopH = 26;
         int scrollX = 0, scrollY = 0;
-        juce::TextButton stopAllBtn { "Stop tout" }, captureBtn { "Capturer MIDI" }, addSceneBtn { "+ Scene" };
+        juce::TextButton stopAllBtn { L ("Stop tout", "Stop all") }, captureBtn { L ("Capturer MIDI", "Capture MIDI") }, addSceneBtn { "+ Scene" };
         juce::ComboBox quantBox, fixedBox;
         juce::ToggleButton recArm { "Arm REC" };
 

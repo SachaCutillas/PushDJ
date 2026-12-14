@@ -225,7 +225,7 @@ namespace pushdj
         switch (t)
         {
             case PhraseType::Intro:  return "Intro";
-            case PhraseType::Up:     return "Montee";
+            case PhraseType::Up:     return L ("Montee", "Build");
             case PhraseType::Chorus: return "Drop";
             case PhraseType::Down:   return "Break";
             case PhraseType::Outro:  return "Outro";

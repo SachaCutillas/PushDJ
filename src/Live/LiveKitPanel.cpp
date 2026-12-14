@@ -23,9 +23,9 @@ namespace pushdj
                 juce::PopupMenu m;
                 const auto old = LiveKit::load (file);
                 const bool hq = LiveKitBuilder::hasSeparator();
-                m.addItem (1, "Refaire l'analyse (sections, tonalite, accords, chops de la voix)");
-                m.addItem (2, juce::String ("Tout refaire (stems + analyse)") + (hq ? "  -  separation RoFormer haute qualite, ~1 min 30" : ""));
-                if (old != nullptr && old->engine != "roformer" && hq) m.addSectionHeader ("Ce kit a ete separe avec l'ancien moteur (demucs) : Tout refaire = bien plus propre");
+                m.addItem (1, L ("Refaire l'analyse (sections, tonalite, accords, chops de la voix)", "Redo the analysis (sections, key, chords, vocal chops)"));
+                m.addItem (2, L ("Tout refaire (stems + analyse)", "Redo everything (stems + analysis)") + (hq ? L ("  -  separation RoFormer haute qualite, ~1 min 30", "  -  high-quality RoFormer separation, ~1 min 30") : juce::String()));
+                if (old != nullptr && old->engine != "roformer" && hq) m.addSectionHeader (L ("Ce kit a ete separe avec l'ancien moteur (demucs) : Tout refaire = bien plus propre", "This kit was separated with the old engine (demucs): Redo everything = much cleaner"));
                 m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&prepareB), [this] (int r)
                 {
                     if (r == 1) studio.liveSet->builder.reanalyse (file);
@@ -94,7 +94,7 @@ namespace pushdj
         st << (isLoadedKit() ? "L" : "") << (studio.liveSet->isLoading() ? "C" : "") << (local != nullptr ? "K" : "");
         for (int s = 0; s < live::numStems; ++s) st << studio.liveSet->playingSection (s) << studio.liveSet->queuedSection (s);
         if (st != lastState) { lastState = st; repaint(); }
-        prepareB.setButtonText (LiveKit::exists (file) ? "Refaire..." : "Preparer LIVE");
+        prepareB.setButtonText (LiveKit::exists (file) ? L ("Refaire...", "Redo...") : L ("Preparer LIVE", "Prepare LIVE"));
         synthB.setEnabled (kit() != nullptr);
     }
 
@@ -126,7 +126,7 @@ namespace pushdj
         if (file == juce::File()) return;
         auto r = getLocalBounds();
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("LIVE (Push : Session en mode DJ)", r.removeFromTop (16), juce::Justification::centredLeft);
+        g.drawText (L ("LIVE (Push : Session en mode DJ)", "LIVE (Push: Session in DJ mode)"), r.removeFromTop (16), juce::Justification::centredLeft);
 
         // état
         auto& b = studio.liveSet->builder;
@@ -136,26 +136,26 @@ namespace pushdj
         if (file == juce::File()) l1 = "-";
         else if (b.current() == file)
         {
-            l1 = "Preparation : " + b.stage() + "  " + juce::String (juce::roundToInt (b.progress() * 100)) + " %";
+            l1 = L ("Preparation : ", "Preparing: ") + b.stage() + "  " + juce::String (juce::roundToInt (b.progress() * 100)) + " %";
             c1 = Theme::accent;
         }
-        else if (b.isQueued (file)) { l1 = "En file d'attente (" + juce::String (b.queueSize()) + ")"; c1 = Theme::accent; }
+        else if (b.isQueued (file)) { l1 = L ("En file d'attente (", "Queued (") + juce::String (b.queueSize()) + ")"; c1 = Theme::accent; }
         else if (k != nullptr)
         {
             int nSec = 0;
             for (int s = 0; s < live::numSections; ++s)
                 for (int st = 0; st < live::numStems; ++st) if (! k->clips[(size_t) st][(size_t) s].isEmpty()) { ++nSec; break; }
-            l1 = juce::String (isLoadedKit() ? "CHARGE  " : "Kit pret  ") + juce::String (nSec) + " sections, "
-                 + (k->key >= 0 ? Keys::name (k->key) + " (" + Keys::camelot (k->key) + ")" : juce::String ("tonalite ?")) + " "
+            l1 = (isLoadedKit() ? L ("CHARGE  ", "LOADED  ") : L ("Kit pret  ", "Kit ready  ")) + juce::String (nSec) + " sections, "
+                 + (k->key >= 0 ? Keys::name (k->key) + " (" + Keys::camelot (k->key) + ")" : L ("tonalite ?", "key ?")) + " "
                  + scaleNames[juce::jlimit (0, 13, k->scale)];
             c1 = isLoadedKit() ? Theme::green : Theme::text;
-            l2 = juce::String (k->bpm, 1) + " BPM, " + juce::String (k->numBars) + " mesures, voix : " + juce::String (k->voxCount (0)) + " phrases + "
-                 + juce::String (k->voxCount (1)) + " mots, stems " + (k->engine == "roformer" ? juce::String ("RoFormer") : juce::String ("demucs (Refaire... = haute qualite)"));
-            if (isLoadedKit()) l2 << ", synthe : " << studio.liveSet->synthName();
-            else if (studio.liveSet->isLoading()) l2 << " - chargement...";
+            l2 = juce::String (k->bpm, 1) + " BPM, " + juce::String (k->numBars) + L (" mesures, voix : ", " bars, vocals: ") + juce::String (k->voxCount (0)) + " phrases + "
+                 + juce::String (k->voxCount (1)) + L (" mots, stems ", " words, stems ") + (k->engine == "roformer" ? juce::String ("RoFormer") : L ("demucs (Refaire... = haute qualite)", "demucs (Redo... = high quality)"));
+            if (isLoadedKit()) l2 << L (", synthe : ", ", synth: ") << studio.liveSet->synthName();
+            else if (studio.liveSet->isLoading()) l2 << L (" - chargement...", " - loading...");
         }
-        else if (! LiveKitBuilder::hasDemucs()) { l1 = "demucs absent : " + LiveKitBuilder::installHint(); c1 = Theme::red; }
-        else { l1 = "Pas encore de kit : Preparer LIVE (stems + analyse, ~20 s)"; c1 = Theme::textDim; }
+        else if (! LiveKitBuilder::hasDemucs()) { l1 = L ("demucs absent : ", "demucs missing: ") + LiveKitBuilder::installHint(); c1 = Theme::red; }
+        else { l1 = L ("Pas encore de kit : Preparer LIVE (stems + analyse, ~20 s)", "No kit yet: Prepare LIVE (stems + analysis, ~20 s)"); c1 = Theme::textDim; }
         g.setFont (Theme::font (12.0f));
         g.setColour (c1); g.drawText (l1, stateR.withHeight (15), juce::Justification::centredLeft, true);
         g.setColour (Theme::textDim); g.drawText (l2, stateR.withTrimmedTop (15), juce::Justification::centredLeft, true);
@@ -164,7 +164,7 @@ namespace pushdj
         if (gridR.getHeight() < headerH + 4 * 10)
         {
             g.setColour (Theme::textDim); g.setFont (Theme::font (10.5f));
-            g.drawText ("Grille : fermez le lecteur de pre-ecoute pour la voir.", getLocalBounds().withTop (stateR.getBottom() + 2).withHeight (14),
+            g.drawText (L ("Grille : fermez le lecteur de pre-ecoute pour la voir.", "Grid: close the preview player to see it."), getLocalBounds().withTop (stateR.getBottom() + 2).withHeight (14),
                         juce::Justification::centredLeft, true);
             return;
         }
@@ -174,7 +174,7 @@ namespace pushdj
         for (int s = 0; s < live::numSections; ++s)
         {
             g.setColour (Theme::textDim);
-            g.drawFittedText (k->sectionNames[(size_t) s].isEmpty() ? juce::String (s + 1) : k->sectionNames[(size_t) s],
+            g.drawFittedText (k->sectionNames[(size_t) s].isEmpty() ? juce::String (s + 1) : live::sectionDisplayName (k->sectionNames[(size_t) s]),
                               cell (-1, s).reduced (1, 0), juce::Justification::centred, 1, 0.55f);
         }
         const bool loaded = isLoadedKit();
@@ -209,7 +209,7 @@ namespace pushdj
         }
         g.setColour (Theme::textDim); g.setFont (Theme::font (10.0f));
         auto hint = getLocalBounds().withTop (gridR.getBottom() + 2).withHeight (14);
-        g.drawText ("Case = mesure de depart (trait = longueur). Clic : modifier ; clic sur un nom : renommer.", hint, juce::Justification::centredLeft, true);
+        g.drawText (L ("Case = mesure de depart (trait = longueur). Clic : modifier ; clic sur un nom : renommer.", "Cell = start bar (line = length). Click: edit; click a name: rename."), hint, juce::Justification::centredLeft, true);
     }
 
     void LiveKitPanel::mouseDown (const juce::MouseEvent& e)
@@ -229,31 +229,31 @@ namespace pushdj
         if (k == nullptr) return;
         const auto c = k->clips[(size_t) stem][(size_t) section];
         juce::PopupMenu m;
-        m.addSectionHeader (live::stemName (stem) + " - " + k->sectionNames[(size_t) section]
-                            + (c.isEmpty() ? juce::String (" (vide)") : "  m" + juce::String (c.startBar + 1) + " x" + juce::String (c.bars)));
+        m.addSectionHeader (live::stemName (stem) + " - " + live::sectionDisplayName (k->sectionNames[(size_t) section])
+                            + (c.isEmpty() ? L (" (vide)", " (empty)") : "  m" + juce::String (c.startBar + 1) + " x" + juce::String (c.bars)));
         const bool loaded = isLoadedKit();
-        if (loaded && ! c.isEmpty()) m.addItem (1, "Lancer (a la mesure)");
+        if (loaded && ! c.isEmpty()) m.addItem (1, L ("Lancer (a la mesure)", "Launch (on the bar)"));
         if (c.isEmpty())
         {
             // remplir : même début que la colonne (sinon la mesure 1)
-            m.addItem (10, "Remplir (debut de la section)");
+            m.addItem (10, L ("Remplir (debut de la section)", "Fill (section start)"));
         }
         else
         {
             juce::PopupMenu start;
-            start.addItem (20, "-8 mesures"); start.addItem (21, "-4 mesures"); start.addItem (22, "-1 mesure");
-            start.addItem (23, "+1 mesure"); start.addItem (24, "+4 mesures"); start.addItem (25, "+8 mesures");
-            m.addSubMenu ("Debut (m" + juce::String (c.startBar + 1) + ")", start);
+            start.addItem (20, L ("-8 mesures", "-8 bars")); start.addItem (21, L ("-4 mesures", "-4 bars")); start.addItem (22, L ("-1 mesure", "-1 bar"));
+            start.addItem (23, L ("+1 mesure", "+1 bar")); start.addItem (24, L ("+4 mesures", "+4 bars")); start.addItem (25, L ("+8 mesures", "+8 bars"));
+            m.addSubMenu (L ("Debut (m", "Start (m") + juce::String (c.startBar + 1) + ")", start);
             juce::PopupMenu len;
-            for (int i = 0; i < 5; ++i) len.addItem (30 + i, juce::String (1 << i) + (i == 0 ? " mesure" : " mesures"), true, c.bars == (1 << i));
-            m.addSubMenu ("Longueur de la boucle", len);
+            for (int i = 0; i < 5; ++i) len.addItem (30 + i, juce::String (1 << i) + (i == 0 ? L (" mesure", " bar") : L (" mesures", " bars")), true, c.bars == (1 << i));
+            m.addSubMenu (L ("Longueur de la boucle", "Loop length"), len);
             juce::PopupMenu same;
             for (int st = 0; st < live::numStems; ++st)
                 if (st != stem && ! k->clips[(size_t) st][(size_t) section].isEmpty())
-                    same.addItem (40 + st, "Comme " + live::stemName (st));
-            m.addSubMenu ("Caler sur", same, same.getNumItems() > 0);
+                    same.addItem (40 + st, L ("Comme ", "Same as ") + live::stemName (st));
+            m.addSubMenu (L ("Caler sur", "Align to"), same, same.getNumItems() > 0);
             m.addSeparator();
-            m.addItem (50, "Vider la case");
+            m.addItem (50, L ("Vider la case", "Clear cell"));
         }
         m.showMenuAsync (juce::PopupMenu::Options(), [this, stem, section] (int r)
         {
@@ -286,9 +286,9 @@ namespace pushdj
     {
         juce::PopupMenu m;
         const juce::StringArray names { "Intro", "Couplet", "Montee", "Drop", "Break", "Refrain", "Pont", "Outro" };
-        for (int i = 0; i < names.size(); ++i) m.addItem (1 + i, names[i]);
+        for (int i = 0; i < names.size(); ++i) m.addItem (1 + i, live::sectionDisplayName (names[i]));   // noms enregistrés en français
         m.addSeparator();
-        m.addItem (100, "Vider la colonne");
+        m.addItem (100, L ("Vider la colonne", "Clear column"));
         m.showMenuAsync (juce::PopupMenu::Options(), [this, section, names] (int r)
         {
             auto* k = kit();
@@ -311,7 +311,7 @@ namespace pushdj
     {
         const auto items = studio.instrumentItems();
         juce::PopupMenu m;
-        m.addSectionHeader ("Synthe de surcouche (clavier du Push)");
+        m.addSectionHeader (L ("Synthe de surcouche (clavier du Push)", "Overlay synth (Push keyboard)"));
         const auto* k = kit();
         for (int i = 0; i < (int) items.size(); ++i)
         {

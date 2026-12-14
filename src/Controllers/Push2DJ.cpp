@@ -30,6 +30,9 @@ namespace pushdj
         const juce::Colour colA (0xff3d8bff), colB (0xffff8a3d);
         const char* pageNames[] = { "PILOTAGE", "FILTRE/TON", "SAMPLES", "FX", "MIXER", "LOOP", "BIBLIO", "REGLAGES", "GRILLE", "OP-1 / AUX",
                                   "EQ DECKS", "EQ MASTER", "JOG", "LIVE" };
+        const char* pageNamesEn[] = { "CONTROL", "FILTER/KEY", "SAMPLES", "FX", "MIXER", "LOOP", "LIBRARY", "SETTINGS", "GRID", "OP-1 / AUX",
+                                      "EQ DECKS", "EQ MASTER", "JOG", "LIVE" };
+        const char* djPageLabel (int i) { return english() ? pageNamesEn[i] : pageNames[i]; }
 
         // longueur de boucle lisible : "4 temps", "1/2 temps", "3.5 temps"
         juce::String fmtBeats (double b)
@@ -38,10 +41,10 @@ namespace pushdj
             if (b < 0.99)
             {
                 const int den = juce::roundToInt (1.0 / b);
-                if (std::abs (1.0 / den - b) < 0.002) return "1/" + juce::String (den) + " temps";
+                if (std::abs (1.0 / den - b) < 0.002) return "1/" + juce::String (den) + L (" temps", " beat");
             }
-            if (std::abs (b - std::round (b)) < 0.01) return juce::String ((int) std::round (b)) + (std::round (b) > 1.5 ? " temps" : " temps");
-            return juce::String (b, 2) + " temps";
+            if (std::abs (b - std::round (b)) < 0.01) return juce::String ((int) std::round (b)) + (std::round (b) > 1.5 ? L (" temps", " beats") : L (" temps", " beat"));
+            return juce::String (b, 2) + L (" temps", " beats");
         }
 
         juce::String fmtTimeMs (double s)
@@ -76,14 +79,14 @@ namespace pushdj
             padMode = PadMode::DJ;
             screen = Screen::DJ;
             setTouchStripMode (true);
-            flash ("MODE DJ  -  maintenez SHIFT pour voir toutes les commandes");
+            flash (L ("MODE DJ  -  maintenez SHIFT pour voir toutes les commandes", "DJ MODE  -  hold SHIFT to see all controls"));
         }
         else
         {
             padMode = PadMode::Session;
             screen = Screen::Mix;
             setTouchStripMode (false);
-            flash ("Mode Session");
+            flash (L ("Mode Session", "Session mode"));
         }
         if (! fromApp && studio.onRequestView) studio.onRequestView (on ? 2 : 1);
     }
@@ -104,38 +107,38 @@ namespace pushdj
         if (padMode != PadMode::DJ)
         {
             g.setColour (juce::Colours::white); g.setFont (font (15.0f, true));
-            g.drawText ("AIDE  -  " + juce::String (padMode == PadMode::Session ? "SESSION" : "NOTE"), 6, 4, 600, 18, juce::Justification::centredLeft);
+            g.drawText (L ("AIDE  -  ", "HELP  -  ") + juce::String (padMode == PadMode::Session ? "SESSION" : "NOTE"), 6, 4, 600, 18, juce::Justification::centredLeft);
             int y = 28;
-            line (y, "USER", "MODE DJ : les 2 decks au Push (aussi : onglet DJ sur l'ordinateur)"); y += 15;
-            line (y, "SESSION", "pad = lance a la mesure / arrete ;  SHIFT + pad = BASCULE / MAINTIEN ;  STOP CLIP + pad = stop"); y += 15;
-            line (y, "BAS", "bouton = choisir le canal ;  SHIFT + bouton = CASQUE (pre-ecoute du canal) ;  MUTE / SOLO + bouton"); y += 15;
-            line (y, "NOTE", "clavier dans la gamme (SCALE : gamme AUTO = tonalite du deck master) ;  LAYOUT = slices ;  SHIFT+LAYOUT = one shot"); y += 15;
-            line (y, "BROWSE", "sons, instruments, morceaux ;  -> SESSION = ajouter le son a la session, cale sur le tempo et la tonalite"); y += 15;
-            line (y, "PLAY / STOP", "transport du DAW ;  STOP coupe toutes les notes"); y += 15;
-            line (y, "ENCODEURS", "parametres de l'ecran courant (DEVICE, MIX, CLIP...) ;  TEMPO = BPM ;  MASTER = volume"); y += 15;
+            line (y, "USER", L ("MODE DJ : les 2 decks au Push (aussi : onglet DJ sur l'ordinateur)", "DJ MODE: both decks on the Push (also: DJ tab on the computer)")); y += 15;
+            line (y, "SESSION", L ("pad = lance a la mesure / arrete ;  SHIFT + pad = BASCULE / MAINTIEN ;  STOP CLIP + pad = stop", "pad = launch on the bar / stop ;  SHIFT + pad = TOGGLE / GATE ;  STOP CLIP + pad = stop")); y += 15;
+            line (y, L ("BAS", "LOWER"), L ("bouton = choisir le canal ;  SHIFT + bouton = CASQUE (pre-ecoute du canal) ;  MUTE / SOLO + bouton", "button = select track ;  SHIFT + button = PHONES (track pre-listen) ;  MUTE / SOLO + button")); y += 15;
+            line (y, "NOTE", L ("clavier dans la gamme (SCALE : gamme AUTO = tonalite du deck master) ;  LAYOUT = slices ;  SHIFT+LAYOUT = one shot", "in-scale keyboard (SCALE: AUTO scale = master deck key) ;  LAYOUT = slices ;  SHIFT+LAYOUT = one shot")); y += 15;
+            line (y, "BROWSE", L ("sons, instruments, morceaux ;  -> SESSION = ajouter le son a la session, cale sur le tempo et la tonalite", "sounds, instruments, tracks ;  -> SESSION = add the sound to the session, matched to tempo and key")); y += 15;
+            line (y, "PLAY / STOP", L ("transport du DAW ;  STOP coupe toutes les notes", "DAW transport ;  STOP kills all notes")); y += 15;
+            line (y, L ("ENCODEURS", "ENCODERS"), L ("parametres de l'ecran courant (DEVICE, MIX, CLIP...) ;  TEMPO = BPM ;  MASTER = volume", "current screen parameters (DEVICE, MIX, CLIP...) ;  TEMPO = BPM ;  MASTER = volume")); y += 15;
             return;
         }
         if (liveMode.load()) { liveHelp (g); return; }     // mode LIVE (Push2Live.cpp)
         g.setColour (juce::Colours::white); g.setFont (font (15.0f, true));
-        g.drawText ("AIDE MODE DJ", 6, 1, 300, 16, juce::Justification::centredLeft);
+        g.drawText (L ("AIDE MODE DJ", "DJ MODE HELP"), 6, 1, 300, 16, juce::Justification::centredLeft);
         g.setColour (juce::Colour (0xff8a9099)); g.setFont (font (11.0f));
-        g.drawText ("Pads : colonnes 1-4 = deck A (bleu), 5-8 = deck B (orange).  Entre parentheses : avec SHIFT.", 300, 4, 656, 14, juce::Justification::centredRight);
+        g.drawText (L ("Pads : colonnes 1-4 = deck A (bleu), 5-8 = deck B (orange).  Entre parentheses : avec SHIFT.", "Pads: columns 1-4 = deck A (blue), 5-8 = deck B (orange).  In brackets: with SHIFT."), 300, 4, 656, 14, juce::Justification::centredRight);
         int y = 17;
         const auto pad = juce::Colour (0xff7fd0ff);
-        line (y, "PADS rang 1-2", "8 pads du mode choisi : HOT CUE (vide = poser, plein = sauter ; SHIFT = effacer), FX, BEAT JUMP, LOOP, SAMPLER...", pad); y += 10;
-        line (y, "PADS rang 3", "MODE : HOT CUE|KEYBOARD   PAD FX1|FX2   BEAT JUMP|BEAT LOOP   SAMPLER|KEY SHIFT  (2e appui = 2e mode)", pad); y += 10;
-        line (y, "PADS rang 4", "LOOP IN  LOOP OUT  LOOP OFF (rouge ; re-appui = RELOOP)  BOUCLE 4  (1/2  x2  CAPTURE  LOOP SYNC) - boucle en cours : IN/OUT = regler", pad); y += 10;
-        line (y, "PADS rang 5", "SLIP   MASTER TEMPO   SYNC+TON (tempo + tonalite de l'autre deck)   MASTER    (VINYL   -   TONALITE 0   QUANTIZE)", pad); y += 10;
-        line (y, "PADS rang 6", "CUE (tenir = ecouter)   PLAY   SYNC   CASQUE (casque seul / retour salle)    (DEBUT   CENSOR   TEMPO 0   -)", pad); y += 10;
-        line (y, "PADS rang 7-8", "16 samples (canaux 1-16) ; rangee du bas = STEMS du deck s'il en a (DRUMS BASSE VOIX AUTRES ; SHIFT = solo) ; LAYOUT = slices", pad); y += 11;
-        line (y, "HAUT (pages)", "PILOTAGE (LPF JOG TEMPO VOL)  FILTRE/TON  SAMPLES (vol. boucles ; bas = 8 boucles)  FX  MIXER (EQ + VOL ; 2e appui = SORTIES ; SHIFT = OP-1)  LOOP (SHIFT = GRILLE)  BIBLIO  REGLAGES"); y += 10;
-        line (y, "BAS", "A CASQUE ECOUTER COMPAT BPM+/- +A SUIVRE PREPARER DOUBLE B CASQUE ; PILOTAGE : A CASQUE RESET FILTRE A COMPAT BPM | B CASQUE RESET FILTRE B DOUBLE +SUIVRE"); y += 10;
-        line (y, "FLECHES", "biblio : ^ v parcourir, < > charger A / B.   Boucle (toujours sur la grille) : < > = IN/OUT 1 temps, ^ v = x2 / :2, SHIFT + < > = deplacer"); y += 10;
-        line (y, "ENCODEURS", "A = 1-4, B = 5-8 (meme ordre) ; cran au defaut = remise a 0 ;  MASTER = crossfader  TEMPO = BPM du deck choisi  SWING = niveau FX  (SHIFT = fin)"); y += 10;
-        line (y, "TOUCH STRIP", "tempo du deck touche en dernier (badge STRIP TEMPO) ; MUTE / SOLO = choisir A / B ; encodeur TEMPO = son BPM"); y += 10;
-        line (y, "RACCOURCIS", "MIX / MASTER = MIXER (2e appui : SORTIES)  DEVICE = EQ (2e appui : MASTER)  CLIP = JOG  ADD DEVICE = STEMS  SCALE = FILTRE/TON  ACCENT = FX  REPEAT = LOOP  SETUP = REGLAGES  ADD TRACK = +A SUIVRE  NEW = PREPARER"); y += 10;
-        line (y, "SCENES (droite)", "FX ON   effet <  >   temps -  +   cible A/B/MST   COLOR FX   capture OP-1"); y += 10;
-        line (y, "AUTRES", "PLAY (rond) = lancer le deck a l'arret (SHIFT = pause)   RECORD = REC du mix   TAP = recaler le DAW   CONVERT = horloge MIDI   USER = quitter");
+        line (y, L ("PADS rang 1-2", "PADS row 1-2"), L ("8 pads du mode choisi : HOT CUE (vide = poser, plein = sauter ; SHIFT = effacer), FX, BEAT JUMP, LOOP, SAMPLER...", "8 pads of the selected mode: HOT CUE (empty = set, lit = jump ; SHIFT = delete), FX, BEAT JUMP, LOOP, SAMPLER..."), pad); y += 10;
+        line (y, L ("PADS rang 3", "PADS row 3"), L ("MODE : HOT CUE|KEYBOARD   PAD FX1|FX2   BEAT JUMP|BEAT LOOP   SAMPLER|KEY SHIFT  (2e appui = 2e mode)", "MODE: HOT CUE|KEYBOARD   PAD FX1|FX2   BEAT JUMP|BEAT LOOP   SAMPLER|KEY SHIFT  (2nd press = 2nd mode)"), pad); y += 10;
+        line (y, L ("PADS rang 4", "PADS row 4"), L ("LOOP IN  LOOP OUT  LOOP OFF (rouge ; re-appui = RELOOP)  BOUCLE 4  (1/2  x2  CAPTURE  LOOP SYNC) - boucle en cours : IN/OUT = regler", "LOOP IN  LOOP OUT  LOOP OFF (red ; press again = RELOOP)  LOOP 4  (1/2  x2  CAPTURE  LOOP SYNC) - active loop: IN/OUT = adjust"), pad); y += 10;
+        line (y, L ("PADS rang 5", "PADS row 5"), L ("SLIP   MASTER TEMPO   SYNC+TON (tempo + tonalite de l'autre deck)   MASTER    (VINYL   -   TONALITE 0   QUANTIZE)", "SLIP   MASTER TEMPO   SYNC+KEY (tempo + key of the other deck)   MASTER    (VINYL   -   KEY 0   QUANTIZE)"), pad); y += 10;
+        line (y, L ("PADS rang 6", "PADS row 6"), L ("CUE (tenir = ecouter)   PLAY   SYNC   CASQUE (casque seul / retour salle)    (DEBUT   CENSOR   TEMPO 0   -)", "CUE (hold = listen)   PLAY   SYNC   PHONES (phones only / back to main)    (START   CENSOR   TEMPO 0   -)"), pad); y += 10;
+        line (y, L ("PADS rang 7-8", "PADS row 7-8"), L ("16 samples (canaux 1-16) ; rangee du bas = STEMS du deck s'il en a (DRUMS BASSE VOIX AUTRES ; SHIFT = solo) ; LAYOUT = slices", "16 samples (tracks 1-16) ; bottom row = deck STEMS if any (DRUMS BASS VOCALS SYNTHS ; SHIFT = solo) ; LAYOUT = slices"), pad); y += 11;
+        line (y, L ("HAUT (pages)", "UPPER (pages)"), L ("PILOTAGE (LPF JOG TEMPO VOL)  FILTRE/TON  SAMPLES (vol. boucles ; bas = 8 boucles)  FX  MIXER (EQ + VOL ; 2e appui = SORTIES ; SHIFT = OP-1)  LOOP (SHIFT = GRILLE)  BIBLIO  REGLAGES", "CONTROL (LPF JOG TEMPO VOL)  FILTER/KEY  SAMPLES (loops vol. ; lower = 8 loops)  FX  MIXER (EQ + VOL ; 2nd press = OUTPUTS ; SHIFT = OP-1)  LOOP (SHIFT = GRID)  LIBRARY  SETTINGS")); y += 10;
+        line (y, L ("BAS", "LOWER"), L ("A CASQUE ECOUTER COMPAT BPM+/- +A SUIVRE PREPARER DOUBLE B CASQUE ; PILOTAGE : A CASQUE RESET FILTRE A COMPAT BPM | B CASQUE RESET FILTRE B DOUBLE +SUIVRE", "A PHONES PREVIEW COMPAT BPM+/- +UP NEXT PREPARE DOUBLE B PHONES ; CONTROL: A PHONES RESET FILTER A COMPAT BPM | B PHONES RESET FILTER B DOUBLE +NEXT")); y += 10;
+        line (y, L ("FLECHES", "ARROWS"), L ("biblio : ^ v parcourir, < > charger A / B.   Boucle (toujours sur la grille) : < > = IN/OUT 1 temps, ^ v = x2 / :2, SHIFT + < > = deplacer", "library: ^ v browse, < > load A / B.   Loop (always on the grid): < > = IN/OUT 1 beat, ^ v = x2 / :2, SHIFT + < > = move")); y += 10;
+        line (y, L ("ENCODEURS", "ENCODERS"), L ("A = 1-4, B = 5-8 (meme ordre) ; cran au defaut = remise a 0 ;  MASTER = crossfader  TEMPO = BPM du deck choisi  SWING = niveau FX  (SHIFT = fin)", "A = 1-4, B = 5-8 (same order) ; detent at default = reset ;  MASTER = crossfader  TEMPO = selected deck BPM  SWING = FX level  (SHIFT = fine)")); y += 10;
+        line (y, "TOUCH STRIP", L ("tempo du deck touche en dernier (badge STRIP TEMPO) ; MUTE / SOLO = choisir A / B ; encodeur TEMPO = son BPM", "tempo of the last touched deck (STRIP TEMPO badge) ; MUTE / SOLO = select A / B ; TEMPO encoder = its BPM")); y += 10;
+        line (y, L ("RACCOURCIS", "SHORTCUTS"), L ("MIX / MASTER = MIXER (2e appui : SORTIES)  DEVICE = EQ (2e appui : MASTER)  CLIP = JOG  ADD DEVICE = STEMS  SCALE = FILTRE/TON  ACCENT = FX  REPEAT = LOOP  SETUP = REGLAGES  ADD TRACK = +A SUIVRE  NEW = PREPARER", "MIX / MASTER = MIXER (2nd press: OUTPUTS)  DEVICE = EQ (2nd press: MASTER)  CLIP = JOG  ADD DEVICE = STEMS  SCALE = FILTER/KEY  ACCENT = FX  REPEAT = LOOP  SETUP = SETTINGS  ADD TRACK = +UP NEXT  NEW = PREPARE")); y += 10;
+        line (y, L ("SCENES (droite)", "SCENES (right)"), L ("FX ON   effet <  >   temps -  +   cible A/B/MST   COLOR FX   capture OP-1", "FX ON   effect <  >   beats -  +   target A/B/MST   COLOR FX   OP-1 capture")); y += 10;
+        line (y, L ("AUTRES", "OTHER"), L ("PLAY (rond) = lancer le deck a l'arret (SHIFT = pause)   RECORD = REC du mix   TAP = recaler le DAW   CONVERT = horloge MIDI   USER = quitter", "PLAY (round) = start the stopped deck (SHIFT = pause)   RECORD = REC the mix   TAP = resync the DAW   CONVERT = MIDI clock   USER = exit"));
     }
 
     //==============================================================================
@@ -200,7 +203,7 @@ namespace pushdj
             juce::String st;
             for (int s = 0; s < live::numStems; ++s)
                 st << (s > 0 ? "  " : "") << live::stemName (s) << (deck.stemOn[(size_t) s].load() ? " ON" : " off");
-            flash ("Deck " + dn + " STEMS : " + st + "   (SHIFT = solo)");
+            flash ("Deck " + dn + L (" STEMS : ", " STEMS: ") + st + "   (SHIFT = solo)");
             return;
         }
         if (r >= 6)
@@ -211,7 +214,7 @@ namespace pushdj
                 if (juce::isPositiveAndBelow (idx, (int) project.channels.size()))
                 {
                     studio.selectChannel (idx);
-                    flash ("Canal : " + project.channels[(size_t) idx]->name);
+                    flash (L ("Canal : ", "Track: ") + project.channels[(size_t) idx]->name);
                 }
             }
             return;
@@ -254,7 +257,7 @@ namespace pushdj
                 }
                 else
                 {
-                    if (k == 2) { deck.keyShift = 0; flash ("Tonalite d'origine " + dn); }
+                    if (k == 2) { deck.keyShift = 0; flash (L ("Tonalite d'origine ", "Original key ") + dn); }
                     else if (k == 3) { deck.quantize = ! deck.quantize.load(); flash ("QUANTIZE " + dn + (deck.quantize ? " ON" : " OFF")); }
                     else if (k == 0) { deck.vinylMode = ! deck.vinylMode.load(); }
                 }
@@ -264,7 +267,7 @@ namespace pushdj
                 else if (k == 1) deck.playPause();
                 else if (k == 2)
                 {
-                    if (shift) { deck.setSync (false, 0); deck.tempoSlider = 0.0f; flash ("Tempo " + dn + " a 0"); }
+                    if (shift) { deck.setSync (false, 0); deck.tempoSlider = 0.0f; flash ("Tempo " + dn + L (" a 0", " reset to 0")); }
                     else
                     {
                         const double cb = studio.engine.getClockBeats();
@@ -289,7 +292,7 @@ namespace pushdj
         auto& lib = *studio.library;
         switch (cc)
         {
-            case Record: studio.toggleMixRecording(); flash (studio.isRecordingMix() ? "REC du mix" : "Mix enregistre"); return true;
+            case Record: studio.toggleMixRecording(); flash (studio.isRecordingMix() ? L ("REC du mix", "Mix REC") : L ("Mix enregistre", "Mix recorded")); return true;
             case Play:
             {
                 // PLAY (bouton rond) : lance le deck à l'arrêt. Un deck joue déjà -> on lance l'autre (calé s'il est en SYNC).
@@ -311,7 +314,7 @@ namespace pushdj
                 else if (! pa && ! pb) d = ha ? 0 : (hb ? 1 : -1);
                 if (d < 0)
                 {
-                    flash (pa && pb ? "Les 2 decks jouent  (SHIFT + PLAY = pause du deck le plus bas)" : "Aucun morceau charge : BROWSE puis < ou >");
+                    flash (pa && pb ? L ("Les 2 decks jouent  (SHIFT + PLAY = pause du deck le plus bas)", "Both decks playing  (SHIFT + PLAY = pause the quieter deck)") : L ("Aucun morceau charge : BROWSE puis < ou >", "No track loaded: BROWSE then < or >"));
                     return true;
                 }
                 dj.deck (d).playPause();
@@ -327,29 +330,29 @@ namespace pushdj
             case Device:      // EQ / FILTRES : DECKS <-> MASTER
                 screen = Screen::DJ;
                 djPage = djPage == 10 ? 11 : 10;
-                flash (djPage == 10 ? "EQ DECKS : LOW MID HIGH FILTRE (A = 1-4, B = 5-8), bas = ON / OFF.  DEVICE = EQ MASTER"
-                                    : "EQ MASTER : LOW MID HIGH FILTRE de la salle, bas = ON / OFF.  DEVICE = EQ DECKS");
+                flash (djPage == 10 ? L ("EQ DECKS : LOW MID HIGH FILTRE (A = 1-4, B = 5-8), bas = ON / OFF.  DEVICE = EQ MASTER", "EQ DECKS: LOW MID HIGH FILTER (A = 1-4, B = 5-8), lower = ON / OFF.  DEVICE = EQ MASTER")
+                                    : L ("EQ MASTER : LOW MID HIGH FILTRE de la salle, bas = ON / OFF.  DEVICE = EQ DECKS", "EQ MASTER: LOW MID HIGH FILTER of the main out, lower = ON / OFF.  DEVICE = EQ DECKS"));
                 return true;
             case Clip:
                 screen = Screen::DJ; djPage = 12;
-                flash ("JOG : touchez + tournez = disque (pause : placer le curseur ; SHIFT = scratch), RECHERCHE, POSITION, SAUT");
+                flash (L ("JOG : touchez + tournez = disque (pause : placer le curseur ; SHIFT = scratch), RECHERCHE, POSITION, SAUT", "JOG: touch + turn = platter (paused: move the playhead ; SHIFT = scratch), SEARCH, POSITION, JUMP"));
                 return true;
-            case Scale: screen = Screen::DJ; djPage = 1; flash ("FILTRE / TON"); return true;
+            case Scale: screen = Screen::DJ; djPage = 1; flash (L ("FILTRE / TON", "FILTER / KEY")); return true;
             case Accent: screen = Screen::DJ; djPage = 3; flash ("FX"); return true;
             case Master:
-                if (shift) { screen = Screen::DJ; djPage = 9; flash ("OP-1 / ENTREE"); }
+                if (shift) { screen = Screen::DJ; djPage = 9; flash (L ("OP-1 / ENTREE", "OP-1 / INPUT")); }
                 else openMixerPage();
                 return true;
-            case Repeat: screen = Screen::DJ; djPage = shift ? 8 : 5; flash (shift ? "GRILLE" : "LOOP"); return true;
+            case Repeat: screen = Screen::DJ; djPage = shift ? 8 : 5; flash (shift ? L ("GRILLE", "GRID") : juce::String ("LOOP")); return true;
             case Setup:
                 if (shift) return false;                       // SHIFT + SETUP : réglages du Push (luminosité...)
-                screen = Screen::DJ; djPage = 7; flash ("REGLAGES  (SHIFT + SETUP = reglages du Push)"); return true;
+                screen = Screen::DJ; djPage = 7; flash (L ("REGLAGES  (SHIFT + SETUP = reglages du Push)", "SETTINGS  (SHIFT + SETUP = Push settings)")); return true;
             case AddTrack:
             {
                 const auto e = lib.entry (lib.cursor.load());
                 if (! e.file.existsAsFile()) return true;
                 const bool added = studio.toggleUpNext (e.file);
-                flash ((added ? "A SUIVRE #" + juce::String (studio.upNext.size()) + " : " : juce::String ("Retire : ")) + e.title);
+                flash ((added ? L ("A SUIVRE #", "UP NEXT #") + juce::String (studio.upNext.size()) + " : " : L ("Retire : ", "Removed: ")) + e.title);
                 return true;
             }
             case New: studio.prepareNext (shift ? 1 - studio.freeDeck() : -1); return true;
@@ -372,12 +375,12 @@ namespace pushdj
                     auto& m = studio.dj.deck (d).jumpMultiplier;
                     m = juce::jlimit (1, 16, cc == OctaveUp ? m.load() * 2 : m.load() / 2);
                 }
-                flash ("Saut x" + juce::String (studio.dj.deckA.jumpMultiplier.load()));
+                flash (L ("Saut x", "Jump x") + juce::String (studio.dj.deckA.jumpMultiplier.load()));
                 return true;
             case Mute: case Solo:
                 studio.touchDeck (cc == Mute ? 0 : 1);
                 stripSent = -1;
-                flash (juce::String ("Deck ") + (cc == Mute ? "A" : "B") + " choisi : TOUCH STRIP = son tempo, encodeur TEMPO = son BPM");
+                flash (juce::String ("Deck ") + (cc == Mute ? "A" : "B") + L (" choisi : TOUCH STRIP = son tempo, encodeur TEMPO = son BPM", " selected: TOUCH STRIP = its tempo, TEMPO encoder = its BPM"));
                 return true;
             case Quantize:
             {
@@ -392,7 +395,7 @@ namespace pushdj
                 return false;
             case Convert:
                 studio.midiClockRunning() ? studio.midiClockStop() : studio.midiClockStart();
-                flash (studio.midiClockRunning() ? "Horloge MIDI : START a la mesure" : "Horloge MIDI : STOP");
+                flash (studio.midiClockRunning() ? L ("Horloge MIDI : START a la mesure", "MIDI clock: START on the bar") : L ("Horloge MIDI : STOP", "MIDI clock: STOP"));
                 return true;
             default: return false;
         }
@@ -421,7 +424,7 @@ namespace pushdj
             default: break;
         }
         flash (beatFxName ((BeatFxType) dj.fxType.load()) + "  " + juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3)
-               + " t > " + DJEngine::fxTargetName (dj.fxTarget.load()) + (dj.fxOn ? "  ON" : ""));
+               + L (" t > ", " b > ") + DJEngine::fxTargetName (dj.fxTarget.load()) + (dj.fxOn ? "  ON" : ""));
     }
 
     void Push2Controller::openMixerPage()
@@ -429,20 +432,20 @@ namespace pushdj
         // MIXER (LOW MID HIGH VOLUME de A et B) ; 2e appui = SORTIES (casque, salle, DAW, OP-1, crossfader)
         djOutputs = screen == Screen::DJ && djPage == 4 ? ! djOutputs : false;
         screen = Screen::DJ; djPage = 4;
-        flash (djOutputs ? "SORTIES : qui part aux ENCEINTES, qui part au CASQUE   (2e appui = MIXER)"
-                         : "MIXER : LOW  MID  HIGH  VOLUME de A (1-4) et B (5-8)   (2e appui = SORTIES)");
+        flash (djOutputs ? L ("SORTIES : qui part aux ENCEINTES, qui part au CASQUE   (2e appui = MIXER)", "OUTPUTS: what goes to the SPEAKERS, what goes to the PHONES   (2nd press = MIXER)")
+                         : L ("MIXER : LOW  MID  HIGH  VOLUME de A (1-4) et B (5-8)   (2e appui = SORTIES)", "MIXER: LOW  MID  HIGH  VOLUME for A (1-4) and B (5-8)   (2nd press = OUTPUTS)"));
     }
 
     void Push2Controller::djOnUpper (int i)
     {
         const int prevPage = djPage;
         djPage = juce::jlimit (0, 7, i);
-        if (djPage == 5 && shift) { djPage = 8; flash ("GRILLE (SHIFT + LOOP)"); }
-        else if (djPage == 4 && shift) { djPage = 9; flash ("OP-1 / ENTREE LIGNE (SHIFT + MIXER)"); }
+        if (djPage == 5 && shift) { djPage = 8; flash (L ("GRILLE (SHIFT + LOOP)", "GRID (SHIFT + LOOP)")); }
+        else if (djPage == 4 && shift) { djPage = 9; flash (L ("OP-1 / ENTREE LIGNE (SHIFT + MIXER)", "OP-1 / LINE IN (SHIFT + MIXER)")); }
         else if (djPage == 4) { djPage = prevPage; openMixerPage(); }
-        else if (djPage == 3) flash ("FX : boutons du bas = ON, cible A / B / A+B / MASTER, FX tenu");
-        else if (djPage == 5) flash ("LOOP : 4 encodeurs par deck, boutons du bas = IN / OUT / ON-OFF / SYNC");
-        if (djPage == 6) flash ("BIBLIO : " + studio.library->getSource().name);
+        else if (djPage == 3) flash (L ("FX : boutons du bas = ON, cible A / B / A+B / MASTER, FX tenu", "FX: lower buttons = ON, target A / B / A+B / MASTER, FX hold"));
+        else if (djPage == 5) flash (L ("LOOP : 4 encodeurs par deck, boutons du bas = IN / OUT / ON-OFF / SYNC", "LOOP: 4 encoders per deck, lower buttons = IN / OUT / ON-OFF / SYNC"));
+        if (djPage == 6) flash (L ("BIBLIO : ", "LIBRARY: ") + studio.library->getSource().name);
     }
 
     void Push2Controller::djLoopPad (int di, int action)
@@ -462,16 +465,16 @@ namespace pushdj
                     loopAdjust[(size_t) di] = loopAdjust[(size_t) di] == mode ? 0 : mode;
                     loopAdjustMs[(size_t) di] = now;
                     if (loopAdjust[(size_t) di] != 0)
-                        flash ("LOOP " + dn + " : reglage " + (mode == 1 ? "IN" : "OUT") + "   < > = 1 temps   ^ v = x2 / :2   SHIFT + < > = deplacer");
-                    else flash ("LOOP " + dn + " : reglage termine");
+                        flash ("LOOP " + dn + L (" : reglage ", ": adjust ") + (mode == 1 ? "IN" : "OUT") + L ("   < > = 1 temps   ^ v = x2 / :2   SHIFT + < > = deplacer", "   < > = 1 beat   ^ v = x2 / :2   SHIFT + < > = move"));
+                    else flash ("LOOP " + dn + L (" : reglage termine", ": adjust done"));
                 }
-                else if (action == 0) { deck.loopIn(); loopInPending[(size_t) di] = true; flash ("LOOP " + dn + " : IN pose (sur la grille), appuyez sur OUT pour boucler"); }
+                else if (action == 0) { deck.loopIn(); loopInPending[(size_t) di] = true; flash ("LOOP " + dn + L (" : IN pose (sur la grille), appuyez sur OUT pour boucler", ": IN set (on the grid), press OUT to loop")); }
                 else
                 {
                     deck.loopOut();
                     loopInPending[(size_t) di] = false;
-                    if (deck.loopActive.load()) flash ("LOOP " + dn + " : " + fmtBeats (deck.loopBeats()) + "   (OUT ou IN = regler aux fleches)");
-                    else flash ("LOOP " + dn + " : posez d'abord LOOP IN");
+                    if (deck.loopActive.load()) flash ("LOOP " + dn + " : " + fmtBeats (deck.loopBeats()) + L ("   (OUT ou IN = regler aux fleches)", "   (OUT or IN = adjust with arrows)"));
+                    else flash ("LOOP " + dn + L (" : posez d'abord LOOP IN", ": set LOOP IN first"));
                 }
                 break;
             }
@@ -483,14 +486,14 @@ namespace pushdj
                 break;
             case 3:
                 deck.beatLoop (4);
-                flash ("LOOP " + dn + (deck.loopActive.load() ? " : 4 temps" : " OFF"));
+                flash ("LOOP " + dn + (deck.loopActive.load() ? L (" : 4 temps", ": 4 beats") : juce::String (" OFF")));
                 break;
             case 4:
             {
                 deck.loopSyncTo (studio.dj.deck (1 - di));
                 const auto& o = studio.dj.deck (1 - di);
-                flash ("LOOP SYNC " + dn + " : " + fmtBeats (deck.loopBeats()) + ", calee sur "
-                       + (o.loopActive.load() ? "la boucle" : "la mesure") + " du deck " + (di == 0 ? "B" : "A"));
+                flash ("LOOP SYNC " + dn + " : " + fmtBeats (deck.loopBeats()) + L (", calee sur ", ", synced to ")
+                       + (o.loopActive.load() ? L ("la boucle", "the loop") : L ("la mesure", "the bar")) + L (" du deck ", " of deck ") + (di == 0 ? "B" : "A"));
                 break;
             }
             default: break;
@@ -538,7 +541,7 @@ namespace pushdj
         {
             // FX TENU : l'effet joue tant que le bouton est maintenu
             dj.fxOn = down;
-            if (down) flash ("FX " + beatFxName ((BeatFxType) dj.fxType.load()) + " > " + DJEngine::fxTargetName (dj.fxTarget.load()) + "  (tenu)");
+            if (down) flash ("FX " + beatFxName ((BeatFxType) dj.fxType.load()) + " > " + DJEngine::fxTargetName (dj.fxTarget.load()) + L ("  (tenu)", "  (hold)"));
             return;
         }
         if (djPage == 12 && i % 4 == 1)
@@ -552,7 +555,7 @@ namespace pushdj
         if (djPage == 10 || djPage == 11)
         {
             // EQ : bas = ON / OFF de chaque bande et du filtre (OFF = coupé)
-            auto onOff = [&] (std::atomic<bool>& kill, const juce::String& n) { kill = ! kill.load(); flash (n + (kill ? " OFF (coupe)" : " ON")); };
+            auto onOff = [&] (std::atomic<bool>& kill, const juce::String& n) { kill = ! kill.load(); flash (n + (kill ? L (" OFF (coupe)", " OFF (kill)") : juce::String (" ON"))); };
             auto onOffF = [&] (std::atomic<bool>& on, const juce::String& n) { on = ! on.load(); flash (n + (on ? " ON" : " OFF")); };
             if (djPage == 10)
             {
@@ -564,7 +567,7 @@ namespace pushdj
                     case 0: onOff (dk.killLow, n + "LOW"); break;
                     case 1: onOff (dk.killMid, n + "MID"); break;
                     case 2: onOff (dk.killHi, n + "HIGH"); break;
-                    default: onOffF (dk.filterOn, n + "FILTRE"); break;
+                    default: onOffF (dk.filterOn, n + L ("FILTRE", "FILTER")); break;
                 }
             }
             else
@@ -575,11 +578,11 @@ namespace pushdj
                     case 0: onOff (dj.mKillLow, "MASTER LOW"); break;
                     case 1: onOff (dj.mKillMid, "MASTER MID"); break;
                     case 2: onOff (dj.mKillHi, "MASTER HIGH"); break;
-                    case 3: onOffF (dj.mFilterOn, "MASTER FILTRE"); break;
-                    case 4: resetDeck (dj.deckA); flash ("EQ A a zero"); break;
-                    case 5: resetDeck (dj.deckB); flash ("EQ B a zero"); break;
+                    case 3: onOffF (dj.mFilterOn, L ("MASTER FILTRE", "MASTER FILTER")); break;
+                    case 4: resetDeck (dj.deckA); flash (L ("EQ A a zero", "EQ A reset")); break;
+                    case 5: resetDeck (dj.deckB); flash (L ("EQ B a zero", "EQ B reset")); break;
                     case 6: dj.mEqLow = 0; dj.mEqMid = 0; dj.mEqHi = 0; dj.mKillLow = false; dj.mKillMid = false; dj.mKillHi = false;
-                            dj.mFilter = 0; dj.mFilterOn = true; flash ("EQ MASTER a zero"); break;
+                            dj.mFilter = 0; dj.mFilterOn = true; flash (L ("EQ MASTER a zero", "EQ MASTER reset")); break;
                     default: djPage = 10; flash ("EQ DECKS"); break;
                 }
             }
@@ -595,7 +598,7 @@ namespace pushdj
             {
                 case 0: flash (studio.toggleDeckCue (i / 4)); break;
                 case 2: dk.playPause(); break;
-                default: dk.vinylMode = ! dk.vinylMode.load(); flash ("VINYL " + n + (dk.vinylMode ? " ON (scratch au JOG)" : " OFF")); break;
+                default: dk.vinylMode = ! dk.vinylMode.load(); flash ("VINYL " + n + (dk.vinylMode ? L (" ON (scratch au JOG)", " ON (scratch on JOG)") : juce::String (" OFF"))); break;
             }
             studio.changed();
             return;
@@ -608,7 +611,7 @@ namespace pushdj
             if (i == 1) dj.fxOn = ! dj.fxOn.load();
             else if (i <= 5) dj.fxTarget = tg[i];
             flash ("FX " + beatFxName ((BeatFxType) dj.fxType.load()) + "  " + juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3)
-                   + " temps > " + DJEngine::fxTargetName (dj.fxTarget.load()) + (dj.fxOn ? "   ON" : "   OFF"));
+                   + L (" temps > ", " beats > ") + DJEngine::fxTargetName (dj.fxTarget.load()) + (dj.fxOn ? "   ON" : "   OFF"));
             return;
         }
         if (outputsPage())
@@ -618,16 +621,16 @@ namespace pushdj
             {
                 case 0: m = studio.toggleDeckCue (0); break;
                 case 7: m = studio.toggleDeckCue (1); break;
-                case 1: dj.dawPfl = ! dj.dawPfl.load(); m = juce::String ("DAW / session au casque : ") + (dj.dawPfl ? "OUI" : "NON"); break;
-                case 2: dj.dawOnMaster = ! dj.dawOnMaster.load(); m = juce::String ("DAW / session aux enceintes : ") + (dj.dawOnMaster ? "OUI" : "NON (casque seulement)"); break;
-                case 3: dj.aux.pfl = ! dj.aux.pfl.load(); if (dj.aux.pfl) dj.aux.enabled = true; m = juce::String ("OP-1 au casque : ") + (dj.aux.pfl ? "OUI" : "NON"); break;
-                case 4: dj.aux.enabled = ! dj.aux.enabled.load(); m = juce::String ("OP-1 : ") + (dj.aux.enabled ? "ENTREE ACTIVE" : "COUPE"); break;
+                case 1: dj.dawPfl = ! dj.dawPfl.load(); m = L ("DAW / session au casque : ", "DAW / session in phones: ") + (dj.dawPfl ? L ("OUI", "YES") : L ("NON", "NO")); break;
+                case 2: dj.dawOnMaster = ! dj.dawOnMaster.load(); m = L ("DAW / session aux enceintes : ", "DAW / session on speakers: ") + (dj.dawOnMaster ? L ("OUI", "YES") : L ("NON (casque seulement)", "NO (phones only)")); break;
+                case 3: dj.aux.pfl = ! dj.aux.pfl.load(); if (dj.aux.pfl) dj.aux.enabled = true; m = L ("OP-1 au casque : ", "OP-1 in phones: ") + (dj.aux.pfl ? L ("OUI", "YES") : L ("NON", "NO")); break;
+                case 4: dj.aux.enabled = ! dj.aux.enabled.load(); m = juce::String ("OP-1 : ") + (dj.aux.enabled ? L ("ENTREE ACTIVE", "INPUT ON") : L ("COUPE", "MUTED")); break;
                 case 5: for (int d = 0; d < 2; ++d) if (dj.deck (d).pfl.load()) studio.toggleDeckCue (d);   // les decks reviennent en salle
                         dj.dawPfl = false; dj.aux.pfl = false;
                         for (auto& c : project.channels) c->preCue = false;
-                        m = "Plus rien au casque : tout revient en salle"; break;
+                        m = L ("Plus rien au casque : tout revient en salle", "Phones cleared: everything back to main"); break;
                 case 6: dj.headphoneMix = dj.headphoneMix.load() > 0.5f ? 0.0f : 1.0f;
-                        m = dj.headphoneMix.load() > 0.5f ? "Casque = MASTER (ce que la salle entend)" : "Casque = CUE (pre-ecoute seulement)"; break;
+                        m = dj.headphoneMix.load() > 0.5f ? L ("Casque = MASTER (ce que la salle entend)", "Phones = MASTER (what the room hears)") : L ("Casque = CUE (pre-ecoute seulement)", "Phones = CUE (pre-listen only)"); break;
                 default: break;
             }
             flash (m);
@@ -661,14 +664,14 @@ namespace pushdj
                     }
                     if (st == 2 || launching) { studio.toggleSamplerLoop (l); ++n; }
                 }
-                flash (n > 0 ? "STOP des " + juce::String (n) + " boucle(s) (a la mesure)" : juce::String ("Aucune boucle ne joue"));
+                flash (n > 0 ? L ("STOP des ", "STOP ") + juce::String (n) + L (" boucle(s) (a la mesure)", " loop(s) (on the bar)") : L ("Aucune boucle ne joue", "No loop playing"));
                 return;
             }
             studio.toggleSamplerLoop (i);
             juce::String name;
             const int st = studio.samplerLoopState (i, &name);
-            flash ("BOUCLE " + juce::String (i + 1) + (st == 0 ? juce::String (" vide : onglet SAMPLER & BOUCLES (vue DJ)")
-                                                     : (st == 3 ? " (a la mesure) : " : st == 2 ? " JOUE : " : " arretee : ") + name));
+            flash (L ("BOUCLE ", "LOOP ") + juce::String (i + 1) + (st == 0 ? L (" vide : onglet SAMPLER & BOUCLES (vue DJ)", " empty: SAMPLER & LOOPS tab (DJ view)")
+                                                     : (st == 3 ? L (" (a la mesure) : ", " (on the bar): ") : st == 2 ? L (" JOUE : ", " PLAYING: ") : L (" arretee : ", " stopped: ")) + name));
             return;
         }
         if (djPage == 0)
@@ -685,7 +688,7 @@ namespace pushdj
                 dk.killLow = false; dk.killMid = false; dk.killHi = false;
                 studio.touchDeck (d);
                 studio.changed();
-                flash (juce::String (d == 0 ? "A" : "B") + " : TOUS LES FILTRES A ZERO (PILOTAGE, COLOR FX, EQ LOW MID HIGH)");
+                flash (juce::String (d == 0 ? "A" : "B") + L (" : TOUS LES FILTRES A ZERO (PILOTAGE, COLOR FX, EQ LOW MID HIGH)", ": ALL FILTERS RESET (CONTROL, COLOR FX, EQ LOW MID HIGH)"));
                 return;
             }
             static const int from[] = { 0, 1, 2, 3, 7, 5, 6, 4 };
@@ -703,31 +706,31 @@ namespace pushdj
             {
                 // ECOUTER : aperçu au casque du morceau sous le curseur ; re-appui (ou SHIFT) = stop
                 const auto f = lib.entry (lib.cursor.load()).file;
-                if (shift || (f == studio.previewing && studio.previewActive())) { studio.stopPreview(); flash ("ECOUTE arretee"); }
+                if (shift || (f == studio.previewing && studio.previewActive())) { studio.stopPreview(); flash (L ("ECOUTE arretee", "PREVIEW stopped")); }
                 else if (f.existsAsFile())
                 {
                     studio.previewFile (f);
-                    flash (studio.hasHeadphoneOutput() ? "ECOUTE au casque  (encodeur ECOUTE = avancer, re-appui = stop)"
-                                                       : "ECOUTE sur les ENCEINTES : pas de sortie casque  (re-appui = stop)");
+                    flash (studio.hasHeadphoneOutput() ? L ("ECOUTE au casque  (encodeur ECOUTE = avancer, re-appui = stop)", "PREVIEW in phones  (PREVIEW encoder = seek, press again = stop)")
+                                                       : L ("ECOUTE sur les ENCEINTES : pas de sortie casque  (re-appui = stop)", "PREVIEW on SPEAKERS: no phones output  (press again = stop)"));
                 }
                 break;
             }
             case 2:
                 // COMPATIBLES -> +/-1 TON -> +/-2 TONS -> toutes (morceaux qu'un décalage de tonalité met dans celle du MASTER)
-                if (lib.harmonicFilter()) { lib.setKeyShiftFilter (2); flash ("Harmoniques (H) + transposables a +/-1 ton (+1/-2 = demi-tons a appliquer)"); }
-                else if (lib.keyShiftFilter() == 2) { lib.setKeyShiftFilter (4); flash ("Harmoniques (H) + transposables a +/-2 tons"); }
-                else if (lib.keyShiftFilter() > 0) { lib.setKeyShiftFilter (0); flash ("Toutes tonalites"); }
-                else { lib.setHarmonicFilter (true); flash ("Tonalites compatibles"); }
+                if (lib.harmonicFilter()) { lib.setKeyShiftFilter (2); flash (L ("Harmoniques (H) + transposables a +/-1 ton (+1/-2 = demi-tons a appliquer)", "Harmonic (H) + key-shiftable by +/-1 tone (+1/-2 = semitones to apply)")); }
+                else if (lib.keyShiftFilter() == 2) { lib.setKeyShiftFilter (4); flash (L ("Harmoniques (H) + transposables a +/-2 tons", "Harmonic (H) + key-shiftable by +/-2 tones")); }
+                else if (lib.keyShiftFilter() > 0) { lib.setKeyShiftFilter (0); flash (L ("Toutes tonalites", "All keys")); }
+                else { lib.setHarmonicFilter (true); flash (L ("Tonalites compatibles", "Compatible keys")); }
                 break;
-            case 3: lib.setBpmFilter (! lib.bpmFilter()); flash (lib.bpmFilter() ? "BPM +/-6 %" : "Tous BPM"); break;
+            case 3: lib.setBpmFilter (! lib.bpmFilter()); flash (lib.bpmFilter() ? juce::String ("BPM +/-6 %") : L ("Tous BPM", "All BPM")); break;
             case 4:
             {
                 // + A SUIVRE : ajoute / retire le morceau sous le curseur ; SHIFT = vider la liste
-                if (shift) { studio.upNext.clear(); studio.changed(); flash ("A SUIVRE : liste videe"); break; }
+                if (shift) { studio.upNext.clear(); studio.changed(); flash (L ("A SUIVRE : liste videe", "UP NEXT: list cleared")); break; }
                 const auto e = lib.entry (lib.cursor.load());
                 if (! e.file.existsAsFile()) break;
                 const bool added = studio.toggleUpNext (e.file);
-                flash ((added ? "A SUIVRE #" + juce::String (studio.upNext.size()) + " : " : juce::String ("Retire : ")) + e.title);
+                flash ((added ? L ("A SUIVRE #", "UP NEXT #") + juce::String (studio.upNext.size()) + " : " : L ("Retire : ", "Removed: ")) + e.title);
                 break;
             }
             case 5:
@@ -776,7 +779,7 @@ namespace pushdj
                 const double now = d.effectiveBpm (project.bpm.load());
                 const double pct = (now / t->bpm - 1.0) * 100.0;
                 flash (juce::String ("Deck ") + (m == 0 ? "A" : "B") + " : " + juce::String (now, 2) + " BPM  (" + (pct >= 0 ? "+" : "") + juce::String (pct, 1) + " %)"
-                       + (d.keyLock.load() ? juce::String() : juce::String ("  MASTER TEMPO OFF : la hauteur change")));
+                       + (d.keyLock.load() ? juce::String() : L ("  MASTER TEMPO OFF : la hauteur change", "  MASTER TEMPO OFF: pitch changes")));
             }
             else { studio.setBpm (project.bpm.load() + fine (delta) * step); flash (juce::String (project.bpm.load(), 2) + " BPM"); }
             return;
@@ -785,7 +788,7 @@ namespace pushdj
         {
             const float v = dj.fxLevel.load();
             dj.fxLevel = detent (82, v, juce::jlimit (0.0f, 1.0f, v + fine (delta) * 0.01f), 0.5f);
-            flash ("NIVEAU FX " + juce::String (juce::roundToInt (dj.fxLevel.load() * 100)) + " %");
+            flash (L ("NIVEAU FX ", "FX LEVEL ") + juce::String (juce::roundToInt (dj.fxLevel.load() * 100)) + " %");
             return;
         }
         if (index < 8)
@@ -862,13 +865,13 @@ namespace pushdj
         const double now = deck.effectiveBpm (bpm), pct = (deck.tempoFactor (bpm) - 1.0) * 100.0;
         const bool atEdge = std::abs (deck.tempoSlider.load()) >= 0.999f;
         flash (juce::String ("STRIP > Deck ") + (d == 0 ? "A" : "B") + " : " + juce::String (now, 2) + " BPM  (" + (pct >= 0 ? "+" : "") + juce::String (pct, 1) + " %)"
-               + (atEdge ? "  BOUT DE PLAGE (encodeur TEMPO : plage elargie)" : ""));
+               + (atEdge ? L ("  BOUT DE PLAGE (encodeur TEMPO : plage elargie)", "  END OF RANGE (TEMPO encoder: wider range)") : juce::String()));
     }
 
     void Push2Controller::toggleStemsView()
     {
         // ADD DEVICE (mode DJ) : vue STEMS du deck (stems ON / OFF, matrice des blocs) ; 2e appui = retour aux pads DJ
-        if (isLiveStems() && screen == Screen::DJ && djPage == 13) { setLiveMode (false); flash ("Pads DJ   (ADD DEVICE = vue STEMS)"); return; }
+        if (isLiveStems() && screen == Screen::DJ && djPage == 13) { setLiveMode (false); flash (L ("Pads DJ   (ADD DEVICE = vue STEMS)", "DJ pads   (ADD DEVICE = STEMS view)")); return; }
         openStemsFromApp();
     }
 
@@ -895,14 +898,14 @@ namespace pushdj
         else if (kind == "follow")
         {
             studio.toggleFollow (n);
-            flash (studio.isFollowing (n) ? "Enchainement prevu : " + dn + " peut suivre " + (n == 0 ? "B" : "A") : juce::String ("Enchainement retire"));
+            flash (studio.isFollowing (n) ? L ("Enchainement prevu : ", "Transition planned: ") + dn + L (" peut suivre ", " can follow ") + (n == 0 ? "B" : "A") : L ("Enchainement retire", "Transition removed"));
         }
         else if (kind == "loop")
         {
             studio.toggleSamplerLoop (n);
             juce::String name;
             const int st = studio.samplerLoopState (n, &name);
-            flash ("BOUCLE " + juce::String (n + 1) + (st == 0 ? juce::String (" vide (onglet SAMPLER & BOUCLES)") : " : " + name));
+            flash (L ("BOUCLE ", "LOOP ") + juce::String (n + 1) + (st == 0 ? L (" vide (onglet SAMPLER & BOUCLES)", " empty (SAMPLER & LOOPS tab)") : " : " + name));
         }
         else if (kind == "page") { screen = Screen::DJ; djPage = juce::jlimit (0, 12, n); djOutputs = false; flash (Push2Map::pageName (djPage)); }
         else if (kind == "stems") toggleStemsView();
@@ -945,7 +948,7 @@ namespace pushdj
             constexpr float lo = DJEngine::eqMinDb, hi = DJEngine::eqMaxDb;
             if (delta) v = detent (slot, v.load(), juce::jlimit (lo, hi, v.load() + fine (delta) * (shift ? 0.1f : 0.5f)), 0.0f);   // cran au centre
             L = name; B = true;
-            V = kill != nullptr && kill->load() ? juce::String ("OFF (coupe)") : v.load() <= lo + 0.05f ? juce::String ("-inf") : fmtDb (v.load());
+            V = kill != nullptr && kill->load() ? pushdj::L ("OFF (coupe)", "OFF (kill)") : v.load() <= lo + 0.05f ? juce::String ("-inf") : fmtDb (v.load());
             N = v.load() < 0 ? 0.5f - 0.5f * v.load() / lo : 0.5f + 0.5f * v.load() / hi;
         };
         auto bip = [&] (std::atomic<float>& v, float lo, float hi, float speed, const juce::String& name)
@@ -982,8 +985,8 @@ namespace pushdj
             }
             const double ps = std::min (deck.targetSeconds(), len);
             L = dn + "JOG";
-            V = t == nullptr ? juce::String ("--") : fmtTime (ps) + (deck.playing.load() ? (shift ? "  SCRATCH" : "  NUDGE") : "  CURSEUR");
-            if (t != nullptr && ! deck.playing.load() && (ps <= 0.001 || ps >= len - 0.06)) V = fmtTime (ps) + (ps <= 0.001 ? "  DEBUT" : "  FIN");
+            V = t == nullptr ? juce::String ("--") : fmtTime (ps) + (deck.playing.load() ? (shift ? "  SCRATCH" : "  NUDGE") : pushdj::L ("  CURSEUR", "  CURSOR"));
+            if (t != nullptr && ! deck.playing.load() && (ps <= 0.001 || ps >= len - 0.06)) V = fmtTime (ps) + (ps <= 0.001 ? pushdj::L ("  DEBUT", "  START") : pushdj::L ("  FIN", "  END"));
             N = len > 0 ? (float) (ps / len) : 0.0f;
         };
 
@@ -995,11 +998,11 @@ namespace pushdj
                     case 0:
                     {
                         // FILTRE (indépendant du COLOR FX) : centre = aucun filtre (cran), gauche = passe-bas, droite = passe-haut
-                        bip (deck.mixFilter, -1.0f, 1.0f, 0.006f, dn + "FILTRE");
+                        bip (deck.mixFilter, -1.0f, 1.0f, 0.006f, dn + pushdj::L ("FILTRE", "FILTER"));
                         const float c = deck.mixFilter.load();
                         const float fc = c < 0 ? 20000.0f * std::pow (2.0f, c * 9.5f) : 20.0f * std::pow (2.0f, c * 9.5f);   // comme djdsp::SweepFilter
                         const juce::String hz = fc >= 1000.0f ? juce::String (fc / 1000.0f, fc >= 10000.0f ? 0 : 1) + " kHz" : juce::String (juce::roundToInt (fc)) + " Hz";
-                        V = std::abs (c) < 0.002f ? juce::String ("0  (aucun)") : (c < 0 ? "LPF " : "HPF ") + hz;
+                        V = std::abs (c) < 0.002f ? pushdj::L ("0  (aucun)", "0  (none)") : (c < 0 ? "LPF " : "HPF ") + hz;
                         break;
                     }
                     case 1: jogKnob(); break;
@@ -1011,7 +1014,7 @@ namespace pushdj
             case 1:   // FILTRE / GAIN / TONALITÉ : même ordre pour A (1-3) et B (5-7) ; 4 = NIVEAU FX, 8 = COLOR FX
                 if (index % 4 == 0)
                 {
-                    bip (deck.filter, -1.0f, 1.0f, 0.012f, dn + "FILTRE");
+                    bip (deck.filter, -1.0f, 1.0f, 0.012f, dn + pushdj::L ("FILTRE", "FILTER"));
                     const float f = deck.filter.load();
                     V = std::abs (f) < 0.01f ? juce::String ("--") : (f < 0 ? "LPF " : "HPF ") + juce::String (juce::roundToInt (std::abs (f) * 100));
                 }
@@ -1023,7 +1026,7 @@ namespace pushdj
                 else if (index % 4 == 2)
                 {
                     if (int s = stepped (deck.keyShift.load() == 0 ? 30 : 12)) deck.keyShift = juce::jlimit (-12, 12, deck.keyShift.load() + s);
-                    L = dn + "TONALITE"; B = true;
+                    L = dn + pushdj::L ("TONALITE", "KEY"); B = true;
                     N = (deck.keyShift.load() + 12) / 24.0f;
                     const int ek = deck.effectiveKey (bpm);
                     V = (ek >= 0 ? Keys::camelot (ek) + " " : juce::String()) + "(" + (deck.keyShift.load() > 0 ? "+" : "") + juce::String (deck.keyShift.load()) + ")";
@@ -1037,7 +1040,7 @@ namespace pushdj
                 else
                 {
                     // NIVEAU FX : dosage du Beat FX (dry / wet) directement à côté des filtres
-                    fader (dj.fxLevel, "NIVEAU FX", 0.5f);
+                    fader (dj.fxLevel, pushdj::L ("NIVEAU FX", "FX LEVEL"), 0.5f);
                     V << (dj.fxOn.load() ? "  ON" : "  (OFF)");
                 }
                 break;
@@ -1051,51 +1054,51 @@ namespace pushdj
                         auto& m = *project.inserts[0];
                         if (delta) m.volume = detent (slot, m.volume, juce::jlimit (0.0f, 1.0f, m.volume + fine (delta) * (shift ? 0.002f : 0.008f)), 0.8f);
                         L = "SAMPLES VOL"; N = m.volume; V = juce::String (juce::roundToInt (N * 100)) + " %";
-                        if (! dj.dawOnMaster.load()) V << " (pas en salle)";
+                        if (! dj.dawOnMaster.load()) V << pushdj::L (" (pas en salle)", " (not on main)");
                         break;
                     }
                     case 1:
                     {
                         if (int s = stepped (12)) dj.dawOnMaster = s > 0;
-                        L = "SAMPLES SALLE"; V = dj.dawOnMaster.load() ? "ON" : "OFF (casque)"; N = dj.dawOnMaster.load() ? 1.0f : 0.0f;
+                        L = pushdj::L ("SAMPLES SALLE", "SAMPLES MAIN"); V = dj.dawOnMaster.load() ? juce::String ("ON") : pushdj::L ("OFF (casque)", "OFF (phones)"); N = dj.dawOnMaster.load() ? 1.0f : 0.0f;
                         break;
                     }
                     case 2:
                     {
                         if (int s = stepped (12)) dj.dawPfl = s > 0;
-                        L = "SAMPLES CASQUE"; V = dj.dawPfl.load() ? "ON" : "OFF"; N = dj.dawPfl.load() ? 1.0f : 0.0f;
+                        L = pushdj::L ("SAMPLES CASQUE", "SAMPLES PHONES"); V = dj.dawPfl.load() ? "ON" : "OFF"; N = dj.dawPfl.load() ? 1.0f : 0.0f;
                         break;
                     }
                     case 3:
                     {
                         if (int s = stepped (12)) dj.dawCrossfaderSide = juce::jlimit (0, 2, dj.dawCrossfaderSide.load() + s);
-                        static const char* sd[] = { "THRU", "COTE A", "COTE B" };
+                        const char* sd[] = { "THRU", Lc ("COTE A", "SIDE A"), Lc ("COTE B", "SIDE B") };
                         L = "SAMPLES X-FADER"; V = sd[dj.dawCrossfaderSide.load()]; N = dj.dawCrossfaderSide.load() / 2.0f;
                         break;
                     }
                     case 4:
                     {
                         // FILTRE MASTER (tout ce que la salle entend) : montées / retombées
-                        bip (dj.mFilter, -1.0f, 1.0f, 0.008f, "FILTRE MASTER");
+                        bip (dj.mFilter, -1.0f, 1.0f, 0.008f, pushdj::L ("FILTRE MASTER", "MASTER FILTER"));
                         const float fv = dj.mFilter.load();
-                        V = ! dj.mFilterOn.load() ? juce::String ("OFF") : std::abs (fv) < 0.01f ? juce::String ("0  (aucun)")
+                        V = ! dj.mFilterOn.load() ? juce::String ("OFF") : std::abs (fv) < 0.01f ? pushdj::L ("0  (aucun)", "0  (none)")
                                  : (fv < 0 ? "LPF " : "HPF ") + juce::String (juce::roundToInt (std::abs (fv) * 100));
                         break;
                     }
                     case 5:
                         if (delta) dj.headphoneMix = juce::jlimit (0.0f, 1.0f, dj.headphoneMix.load() + fine (delta) * 0.01f);
-                        L = "CASQUE CUE/MST"; N = dj.headphoneMix.load();
+                        L = pushdj::L ("CASQUE CUE/MST", "PHONES CUE/MST"); N = dj.headphoneMix.load();
                         V = N < 0.02f ? juce::String ("CUE") : N > 0.98f ? juce::String ("MASTER") : juce::String (juce::roundToInt (N * 100)) + "% MST";
                         break;
-                    case 6: fader (dj.headphoneLevel, "CASQUE VOL", 0.8f); break;
+                    case 6: fader (dj.headphoneLevel, pushdj::L ("CASQUE VOL", "PHONES VOL"), 0.8f); break;
                     default:
                     {
                         // BPM du set : les boucles suivent le deck MASTER (rappel, et réglage si aucun deck n'est MASTER)
                         const int m = dj.masterDeck.load();
                         if (delta && (m < 0 || ! dj.dawFollowsMaster.load()))
                             project.bpm = juce::jlimit (40.0, 240.0, project.bpm.load() + fine (delta) * (shift ? 0.01 : 0.1));
-                        L = "TEMPO BOUCLES";
-                        V = juce::String (project.bpm.load(), 1) + (m >= 0 && dj.dawFollowsMaster.load() ? juce::String (" = ") + (m == 0 ? "A" : "B") : juce::String (" (libre)"));
+                        L = pushdj::L ("TEMPO BOUCLES", "LOOPS TEMPO");
+                        V = juce::String (project.bpm.load(), 1) + (m >= 0 && dj.dawFollowsMaster.load() ? juce::String (" = ") + (m == 0 ? "A" : "B") : pushdj::L (" (libre)", " (free)"));
                         N = (float) juce::jlimit (0.0, 1.0, (project.bpm.load() - 60.0) / 140.0);
                         break;
                     }
@@ -1114,16 +1117,16 @@ namespace pushdj
                     }
                     case 1:
                         if (int s = stepped (12)) dj.fxBeatIndex = juce::jlimit (0, DJEngine::numFxBeats - 1, dj.fxBeatIndex.load() + s);
-                        L = "TEMPS"; V = juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3); N = dj.fxBeatIndex.load() / (float) (DJEngine::numFxBeats - 1);
+                        L = pushdj::L ("TEMPS", "BEATS"); V = juce::String (DJEngine::fxBeats[dj.fxBeatIndex.load()], 3); N = dj.fxBeatIndex.load() / (float) (DJEngine::numFxBeats - 1);
                         break;
-                    case 2: fader (dj.fxLevel, "NIVEAU FX", 0.5f); break;
+                    case 2: fader (dj.fxLevel, pushdj::L ("NIVEAU FX", "FX LEVEL"), 0.5f); break;
                     case 3:
                     {
                         static const int order[] = { 0, 1, 3, 2 };           // A, B, A+B, MASTER
                         int oi = 0;
                         for (int k = 0; k < 4; ++k) if (order[k] == dj.fxTarget.load()) oi = k;
                         if (int s = stepped (12)) dj.fxTarget = order[juce::jlimit (0, 3, oi + s)];
-                        L = "FX SUR"; V = DJEngine::fxTargetName (dj.fxTarget.load()); N = oi / 3.0f;
+                        L = pushdj::L ("FX SUR", "FX TARGET"); V = DJEngine::fxTargetName (dj.fxTarget.load()); N = oi / 3.0f;
                         break;
                     }
                     case 4:
@@ -1143,7 +1146,7 @@ namespace pushdj
                     }
                     case 7:
                         if (delta) djOnEncoder (9, delta);
-                        L = "BPM DU SET"; V = juce::String (project.bpm.load(), 2); N = 0.5f;
+                        L = pushdj::L ("BPM DU SET", "SET BPM"); V = juce::String (project.bpm.load(), 2); N = 0.5f;
                         break;
                     default: break;
                 }
@@ -1166,10 +1169,10 @@ namespace pushdj
                 {
                     case 0:
                         if (delta) dj.headphoneMix = juce::jlimit (0.0f, 1.0f, dj.headphoneMix.load() + fine (delta) * 0.01f);
-                        L = "CASQUE CUE/MST"; N = dj.headphoneMix.load();
+                        L = pushdj::L ("CASQUE CUE/MST", "PHONES CUE/MST"); N = dj.headphoneMix.load();
                         V = N < 0.02f ? juce::String ("CUE") : N > 0.98f ? juce::String ("MASTER") : juce::String (juce::roundToInt (N * 100)) + "% MST";
                         break;
-                    case 1: fader (dj.headphoneLevel, "CASQUE VOL", 0.8f); break;
+                    case 1: fader (dj.headphoneLevel, pushdj::L ("CASQUE VOL", "PHONES VOL"), 0.8f); break;
                     case 2:
                     {
                         auto& m = *project.inserts[0];
@@ -1180,7 +1183,7 @@ namespace pushdj
                     case 3:
                     {
                         if (int s = stepped (12)) dj.dawCrossfaderSide = juce::jlimit (0, 2, dj.dawCrossfaderSide.load() + s);
-                        static const char* sd[] = { "THRU", "COTE A", "COTE B" };
+                        const char* sd[] = { "THRU", Lc ("COTE A", "SIDE A"), Lc ("COTE B", "SIDE B") };
                         L = "DAW X-FADER"; V = sd[dj.dawCrossfaderSide.load()]; N = dj.dawCrossfaderSide.load() / 2.0f;
                         break;
                     }
@@ -1188,20 +1191,20 @@ namespace pushdj
                     case 5:
                     {
                         if (int s = stepped (12)) studio.engine.cueOutPair = juce::jlimit (-2, 3, studio.engine.cueOutPair.load() + s);
-                        L = "SORTIE CASQUE"; V = AudioEngine::cueOutName (studio.engine.cueOutPair.load()); N = (studio.engine.cueOutPair.load() + 2) / 5.0f;
+                        L = pushdj::L ("SORTIE CASQUE", "PHONES OUT"); V = AudioEngine::cueOutName (studio.engine.cueOutPair.load()); N = (studio.engine.cueOutPair.load() + 2) / 5.0f;
                         break;
                     }
                     case 6:
                         if (delta) dj.crossfader = detent (slot, dj.crossfader.load(), juce::jlimit (-1.0f, 1.0f, dj.crossfader.load() + fine (delta) * 0.015f), 0.0f);
                         L = "CROSSFADER"; B = true; N = (dj.crossfader.load() + 1.0f) * 0.5f;
-                        V = std::abs (dj.crossfader.load()) < 0.02f ? juce::String ("CENTRE") : dj.crossfader.load() < 0 ? juce::String ("vers A") : juce::String ("vers B");
+                        V = std::abs (dj.crossfader.load()) < 0.02f ? pushdj::L ("CENTRE", "CENTER") : dj.crossfader.load() < 0 ? pushdj::L ("vers A", "to A") : pushdj::L ("vers B", "to B");
                         break;
                     case 7:
                     {
                         // DÉCALAGE CASQUE : retarde le casque pour qu'il reste calé sur une enceinte Bluetooth (en retard)
                         auto& cd = studio.engine.cueDelayMs;
                         if (delta) cd = juce::jlimit (0.0f, 400.0f, cd.load() + fine (delta) * (shift ? 1.0f : 5.0f));
-                        L = "DECALAGE CASQUE"; V = cd.load() < 0.5f ? juce::String ("0 ms") : juce::String (juce::roundToInt (cd.load())) + " ms";
+                        L = pushdj::L ("DECALAGE CASQUE", "PHONES DELAY"); V = cd.load() < 0.5f ? juce::String ("0 ms") : juce::String (juce::roundToInt (cd.load())) + " ms";
                         N = cd.load() / 400.0f;
                         break;
                     }
@@ -1218,37 +1221,37 @@ namespace pushdj
                     {
                         int st = ! aux.enabled ? 0 : aux.pfl ? 2 : 1;
                         if (int s = stepped (12)) { st = juce::jlimit (0, 2, st + s); aux.enabled = st > 0; aux.pfl = st == 2; }
-                        static const char* nm[] = { "OFF", "ON", "ON + CASQUE" };
-                        L = "ENTREE"; V = nm[st]; N = st / 2.0f;
+                        const char* nm[] = { "OFF", "ON", Lc ("ON + CASQUE", "ON + PHONES") };
+                        L = pushdj::L ("ENTREE", "INPUT"); V = nm[st]; N = st / 2.0f;
                         break;
                     }
                     case 1:
                         if (int s = stepped (12)) aux.inputPair = juce::jlimit (0, 7, aux.inputPair.load() + s);
-                        L = "ENTREES"; V = juce::String (aux.inputPair.load() * 2 + 1) + "/" + juce::String (aux.inputPair.load() * 2 + 2); N = aux.inputPair.load() / 7.0f;
+                        L = pushdj::L ("ENTREES", "INPUTS"); V = juce::String (aux.inputPair.load() * 2 + 1) + "/" + juce::String (aux.inputPair.load() * 2 + 2); N = aux.inputPair.load() / 7.0f;
                         break;
                     case 2:
                         if (delta) aux.gain = detent (slot, aux.gain.load(), juce::jlimit (0.0f, 4.0f, aux.gain.load() * std::pow (1.01f, (float) delta)), 1.0f);   // cran à 0 dB
                         L = "GAIN"; V = fmtDb (juce::Decibels::gainToDecibels (aux.gain.load())); N = aux.gain.load() / 4.0f;
                         break;
                     case 3:
-                        bip (aux.filter, -1.0f, 1.0f, 0.012f, "FILTRE");
+                        bip (aux.filter, -1.0f, 1.0f, 0.012f, pushdj::L ("FILTRE", "FILTER"));
                         V = std::abs (aux.filter.load()) < 0.01f ? juce::String ("--") : (aux.filter.load() < 0 ? "LPF " : "HPF ") + juce::String (juce::roundToInt (std::abs (aux.filter.load()) * 100));
                         break;
                     case 4: fader (aux.fader, "VOLUME", 0.8f); break;
                     case 5:
                     {
                         if (int s = stepped (12)) aux.side = juce::jlimit (0, 2, aux.side.load() + s);
-                        static const char* sd[] = { "THRU", "COTE A", "COTE B" };
+                        const char* sd[] = { "THRU", Lc ("COTE A", "SIDE A"), Lc ("COTE B", "SIDE B") };
                         L = "X-FADER"; V = sd[aux.side.load()]; N = aux.side.load() / 2.0f;
                         break;
                     }
                     case 6:
                         if (delta) studio.engine.inputLatencyMs = juce::jlimit (0.0f, 250.0f, studio.engine.inputLatencyMs.load() + fine (delta) * 0.5f);
-                        L = "LATENCE CAPT."; V = juce::String (studio.engine.inputLatencyMs.load(), 1) + " ms"; N = studio.engine.inputLatencyMs.load() / 250.0f;
+                        L = pushdj::L ("LATENCE CAPT.", "REC LATENCY"); V = juce::String (studio.engine.inputLatencyMs.load(), 1) + " ms"; N = studio.engine.inputLatencyMs.load() / 250.0f;
                         break;
                     case 7:
                         if (int s = stepped (12)) studio.midiClockOn = s > 0;
-                        L = "HORLOGE MIDI";
+                        L = pushdj::L ("HORLOGE MIDI", "MIDI CLOCK");
                         V = ! studio.midiClockOn ? juce::String ("OFF") : studio.midiClockRunning() ? juce::String ("PLAY") : juce::String ("ON");
                         N = studio.midiClockOn ? 1.0f : 0.0f;
                         break;
@@ -1268,13 +1271,13 @@ namespace pushdj
                         const double base = active ? deck.loopBeats() : 4.0;
                         deck.setLoopBeats (active ? base * std::pow (2.0, s) : base);
                     }
-                    L = dn + "LONGUEUR"; V = active ? fmtBeats (deck.loopBeats()) : juce::String ("OFF (tourner)");
+                    L = dn + pushdj::L ("LONGUEUR", "LENGTH"); V = active ? fmtBeats (deck.loopBeats()) : pushdj::L ("OFF (tourner)", "OFF (turn)");
                     N = active ? (float) ((std::log2 (deck.loopBeats()) + 5.0) / 14.0) : 0.0f;
                 }
                 else if (k == 1)
                 {
                     if (int s = stepped (10)) deck.moveLoop (s * (shift ? 0.25 : 1.0));
-                    L = dn + "DEPLACER"; V = active ? "< " + fmtTimeMs (deck.loopStart.load()) + " >" : juce::String ("--"); N = 0.5f; B = true;
+                    L = dn + pushdj::L ("DEPLACER", "MOVE"); V = active ? "< " + fmtTimeMs (deck.loopStart.load()) + " >" : juce::String ("--"); N = 0.5f; B = true;
                 }
                 else if (k == 2)
                 {
@@ -1296,17 +1299,17 @@ namespace pushdj
                 if (k == 0)
                 {
                     if (delta && t != nullptr) deck.gridNudge (fine (delta) * (shift ? 0.0005 : 0.002));
-                    L = dn + "GRILLE"; V = t != nullptr ? juce::String (t->firstBeat * 1000.0, 1) + " ms" : "--"; N = 0.5f; B = true;
+                    L = dn + pushdj::L ("GRILLE", "GRID"); V = t != nullptr ? juce::String (t->firstBeat * 1000.0, 1) + " ms" : "--"; N = 0.5f; B = true;
                 }
                 else if (k == 1)
                 {
                     if (delta && t != nullptr) deck.gridSetBpm (t->bpm + fine (delta) * (shift ? 0.001 : 0.01));
-                    L = dn + "BPM GRILLE"; V = t != nullptr ? juce::String (t->bpm, 3) : "--"; N = 0.5f; B = true;
+                    L = dn + pushdj::L ("BPM GRILLE", "GRID BPM"); V = t != nullptr ? juce::String (t->bpm, 3) : "--"; N = 0.5f; B = true;
                 }
                 else if (k == 2)
                 {
                     if (int s = stepped (12)) deck.jumpMultiplier = juce::jlimit (1, 16, s > 0 ? deck.jumpMultiplier.load() * 2 : deck.jumpMultiplier.load() / 2);
-                    L = dn + "SAUT x"; V = juce::String (deck.jumpMultiplier.load()); N = std::log2 ((float) deck.jumpMultiplier.load()) / 4.0f;
+                    L = dn + pushdj::L ("SAUT x", "JUMP x"); V = juce::String (deck.jumpMultiplier.load()); N = std::log2 ((float) deck.jumpMultiplier.load()) / 4.0f;
                 }
                 else
                 {
@@ -1333,7 +1336,7 @@ namespace pushdj
                     default:
                     {
                         auto& f = master ? dj.mFilter : deck.filter;
-                        bip (f, -1.0f, 1.0f, 0.008f, n + "FILTRE");
+                        bip (f, -1.0f, 1.0f, 0.008f, n + pushdj::L ("FILTRE", "FILTER"));
                         const bool on = master ? dj.mFilterOn.load() : deck.filterOn.load();
                         const float fv = f.load();
                         V = ! on ? juce::String ("OFF") : std::abs (fv) < 0.01f ? juce::String ("--")
@@ -1353,7 +1356,7 @@ namespace pushdj
                     case 0: jogKnob(); break;   // disque (même réglage que le JOG de la page MIXER)
                     case 1:
                         if (delta) deck.jogSearch (delta * (shift ? 1 : 4));
-                        L = dn + "RECHERCHE"; V = fmtTime (deck.positionSeconds()) + " >>";
+                        L = dn + pushdj::L ("RECHERCHE", "SEARCH"); V = fmtTime (deck.positionSeconds()) + " >>";
                         N = len > 0 ? (float) (deck.positionSeconds() / len) : 0.0f;
                         break;
                     case 2:
@@ -1370,7 +1373,7 @@ namespace pushdj
                     {
                         // SAUT : par temps sur la grille (x multiplicateur de saut)
                         if (int s = stepped (10)) deck.beatJump (s * (shift ? 4.0 : 1.0) * deck.jumpMultiplier.load());
-                        L = dn + "SAUT"; V = juce::String (deck.jumpMultiplier.load() * (shift ? 4 : 1)) + " temps"; N = 0.5f; B = true;
+                        L = dn + pushdj::L ("SAUT", "JUMP"); V = juce::String (deck.jumpMultiplier.load() * (shift ? 4 : 1)) + pushdj::L (" temps", " beats"); N = 0.5f; B = true;
                         break;
                     }
                 }
@@ -1384,7 +1387,7 @@ namespace pushdj
                 {
                     case 0:
                         if (int s = stepped (shift ? 2 : 6)) lib.moveCursor (s);
-                        L = "DEFILER"; V = juce::String (lib.cursor.load() + 1) + "/" + juce::String (lib.size());
+                        L = pushdj::L ("DEFILER", "SCROLL"); V = juce::String (lib.cursor.load() + 1) + "/" + juce::String (lib.size());
                         N = lib.size() > 1 ? lib.cursor.load() / (float) (lib.size() - 1) : 0.0f;
                         break;
                     case 1:
@@ -1400,7 +1403,7 @@ namespace pushdj
                     {
                         static const int cols[] = { Library::colTitle, Library::colArtist, Library::colBpm, Library::colKey, Library::colEnergy,
                                                     Library::colRating, Library::colAdded, Library::colPlays, Library::colMatch };
-                        static const char* nm[] = { "TITRE", "ARTISTE", "BPM", "TONALITE", "ENERGIE", "NOTE", "AJOUT", "LECTURES", "AFFINITE" };
+                        const char* nm[] = { Lc ("TITRE", "TITLE"), Lc ("ARTISTE", "ARTIST"), "BPM", Lc ("TONALITE", "KEY"), Lc ("ENERGIE", "ENERGY"), Lc ("NOTE", "RATING"), Lc ("AJOUT", "ADDED"), Lc ("LECTURES", "PLAYS"), Lc ("AFFINITE", "MATCH") };
                         // 18 crans : chaque colonne en croissant puis en décroissant (BPM ↑, BPM ↓, TONALITE ↑…)
                         int ci = 0;
                         for (int k = 0; k < 9; ++k) if (cols[k] == lib.getSortColumn()) ci = k;
@@ -1412,25 +1415,25 @@ namespace pushdj
                             lib.sortBy (cols[ci], pos % 2 == 0);
                         }
                         const bool fwd = pos % 2 == 0;
-                        L = "TRI"; V = juce::String (nm[ci]) + (fwd ? " ^" : " v"); N = pos / 17.0f;
-                        if (lib.getSortColumn() < 0) V = "ORDRE PLAYLIST";
+                        L = pushdj::L ("TRI", "SORT"); V = juce::String (nm[ci]) + (fwd ? " ^" : " v"); N = pos / 17.0f;
+                        if (lib.getSortColumn() < 0) V = pushdj::L ("ORDRE PLAYLIST", "PLAYLIST ORDER");
                         break;
                     }
                     case 3:
                         if (int s = stepped (14); s != 0 && cur.file.existsAsFile()) lib.setRating (cur.file, cur.rating + s);
-                        L = "NOTE"; V = juce::String::repeatedString ("*", cur.rating) + juce::String::repeatedString (".", 5 - cur.rating); N = cur.rating / 5.0f;
+                        L = pushdj::L ("NOTE", "RATING"); V = juce::String::repeatedString ("*", cur.rating) + juce::String::repeatedString (".", 5 - cur.rating); N = cur.rating / 5.0f;
                         break;
                     case 4:
                         if (int s = stepped (14); s != 0 && cur.file.existsAsFile()) lib.setColour (cur.file, juce::jlimit (0, 8, cur.colour + s));
-                        L = "COULEUR"; V = tagColourName (cur.colour); N = cur.colour / 8.0f;
+                        L = pushdj::L ("COULEUR", "COLOR"); V = tagColourName (cur.colour); N = cur.colour / 8.0f;
                         break;
                     case 5:
                         if (int s = stepped (14)) lib.setColourFilter (juce::jlimit (0, 8, lib.colourFilter() + s));
-                        L = "FILTRE COUL."; V = lib.colourFilter() == 0 ? juce::String ("TOUTES") : tagColourName (lib.colourFilter()); N = lib.colourFilter() / 8.0f;
+                        L = pushdj::L ("FILTRE COUL.", "COLOR FILTER"); V = lib.colourFilter() == 0 ? pushdj::L ("TOUTES", "ALL") : tagColourName (lib.colourFilter()); N = lib.colourFilter() / 8.0f;
                         break;
                     case 6:
                         if (delta) lib.bpmRange = juce::jlimit (1.0f, 20.0f, lib.bpmRange + fine (delta) * 0.1f);
-                        L = "PLAGE BPM"; V = "+/-" + juce::String (lib.bpmRange, 1) + " %"; N = lib.bpmRange / 20.0f;
+                        L = pushdj::L ("PLAGE BPM", "BPM RANGE"); V = "+/-" + juce::String (lib.bpmRange, 1) + " %"; N = lib.bpmRange / 20.0f;
                         if (delta && lib.bpmFilter()) lib.setBpmFilter (true);
                         break;
                     case 7:
@@ -1438,9 +1441,9 @@ namespace pushdj
                         // ECOUTE : avance / recule dans l'aperçu au casque (par 1 % ; SHIFT = fin)
                         const float pr = studio.engine.previewProgress.load();
                         if (delta && pr >= 0.0f) studio.engine.previewSeek = juce::jlimit (0.0, 0.999, (double) pr + fine (delta) * (shift ? 0.002 : 0.01));
-                        L = "ECOUTE";
+                        L = pushdj::L ("ECOUTE", "PREVIEW");
                         if (pr >= 0.0f) { V = fmtTime (studio.engine.previewSeconds.load()) + "  " + juce::String (juce::roundToInt (pr * 100)) + "%"; N = pr; }
-                        else { V = lib.pendingAnalysis.load() > 0 ? juce::String (lib.pendingAnalysis.load()) + " a analyser" : juce::String ("(ECOUTER)"); N = 0.0f; }
+                        else { V = lib.pendingAnalysis.load() > 0 ? juce::String (lib.pendingAnalysis.load()) + pushdj::L (" a analyser", " to analyze") : pushdj::L ("(ECOUTER)", "(PREVIEW)"); N = 0.0f; }
                         break;
                     }
                     default: break;
@@ -1462,11 +1465,11 @@ namespace pushdj
                                 dj.autoGainOn = v;
                                 for (int d = 0; d < 2; ++d) if (auto t = dj.deck (d).getTrack()) dj.deck (d).autoGain = v ? t->autoGainDb() : 0.0f;
                             }, "AUTO-GAIN"); break;
-                    case 1: toggle (dj.limiterOn.load(), [&] (bool v) { dj.limiterOn = v; }, "LIMITEUR");
+                    case 1: toggle (dj.limiterOn.load(), [&] (bool v) { dj.limiterOn = v; }, pushdj::L ("LIMITEUR", "LIMITER"));
                             if (dj.limiterOn && dj.limiterReduction.load() > 0.1f) V = "-" + juce::String (dj.limiterReduction.load(), 1) + " dB";
                             break;
-                    case 2: toggle (dj.dawFollowsMaster.load(), [&] (bool v) { dj.dawFollowsMaster = v; }, "DAW SUIT MASTER"); break;
-                    case 3: toggle (studio.autoHotCues, [&] (bool v) { studio.autoHotCues = v; }, "HOT CUES AUTO"); break;
+                    case 2: toggle (dj.dawFollowsMaster.load(), [&] (bool v) { dj.dawFollowsMaster = v; }, pushdj::L ("DAW SUIT MASTER", "DAW FOLLOWS MST")); break;
+                    case 3: toggle (studio.autoHotCues, [&] (bool v) { studio.autoHotCues = v; }, pushdj::L ("HOT CUES AUTO", "AUTO HOT CUES")); break;
                     case 4: toggle (dj.deckA.keyLock.load(), [&] (bool v) { dj.deckA.keyLock = v; }, "A MASTER TEMPO"); break;
                     case 5: toggle (dj.deckB.keyLock.load(), [&] (bool v) { dj.deckB.keyLock = v; }, "B MASTER TEMPO"); break;
                     case 6:
@@ -1475,7 +1478,7 @@ namespace pushdj
                             // SEUIL PADS : force de frappe minimale (vélocité 1-127) pour qu'un pad déclenche ; SHIFT = METRONOME
                             if (int s = stepped (3)) studio.padThreshold = juce::jlimit (1, 127, studio.padThreshold.load() + s);
                             const int th = studio.padThreshold.load(), lv = lastPadVelocity.load();
-                            L = "SEUIL PADS"; V = juce::String (th) + (lv > 0 ? "  (frappe " + juce::String (lv) + ")" : juce::String());
+                            L = pushdj::L ("SEUIL PADS", "PAD THRESHOLD"); V = juce::String (th) + (lv > 0 ? pushdj::L ("  (frappe ", "  (hit ") + juce::String (lv) + ")" : juce::String());
                             N = th / 127.0f;
                         }
                         break;
@@ -1483,7 +1486,7 @@ namespace pushdj
                     {
                         if (int s = stepped (12)) studio.engine.cueOutPair = juce::jlimit (-2, 3, studio.engine.cueOutPair.load() + s);
                         const int cp = studio.engine.cueOutPair.load();
-                        L = "SORTIE CASQUE"; V = AudioEngine::cueOutName (cp);
+                        L = pushdj::L ("SORTIE CASQUE", "PHONES OUT"); V = AudioEngine::cueOutName (cp);
                         N = (cp + 2) / 5.0f;
                         break;
                     }
@@ -1717,15 +1720,15 @@ namespace pushdj
         const double bpm = project.bpm.load();
 
         // pages
-        paintHeader (g, { djUpperLabel (0, pageNames[0]), djUpperLabel (1, pageNames[1]), djUpperLabel (2, pageNames[2]), djUpperLabel (3, pageNames[3]),
-                          djUpperLabel (4, djPage == 9 ? pageNames[9] : outputsPage() ? "SORTIES" : pageNames[4]), djUpperLabel (5, djPage == 8 ? pageNames[8] : pageNames[5]),
-                          djUpperLabel (6, pageNames[6]), djUpperLabel (7, pageNames[7]) }, 0, djPage == 8 ? 5 : djPage == 9 ? 4 : djPage >= 10 ? -1 : djPage);
+        paintHeader (g, { djUpperLabel (0, djPageLabel (0)), djUpperLabel (1, djPageLabel (1)), djUpperLabel (2, djPageLabel (2)), djUpperLabel (3, djPageLabel (3)),
+                          djUpperLabel (4, djPage == 9 ? juce::String (djPageLabel (9)) : outputsPage() ? L ("SORTIES", "OUTPUTS") : juce::String (djPageLabel (4))), djUpperLabel (5, djPage == 8 ? djPageLabel (8) : djPageLabel (5)),
+                          djUpperLabel (6, djPageLabel (6)), djUpperLabel (7, djPageLabel (7)) }, 0, djPage == 8 ? 5 : djPage == 9 ? 4 : djPage >= 10 ? -1 : djPage);
         if (djPage >= 10)
         {
             // page ouverte par un bouton (DEVICE = EQ, CLIP = JOG) : son nom bien visible
             g.setColour (juce::Colours::white); g.fillRoundedRectangle (836.0f, 1.0f, 120.0f, 18.0f, 3.0f);
             g.setColour (juce::Colours::black); g.setFont (font (13.0f, true));
-            g.drawFittedText (outputsPage() ? "SORTIES" : pageNames[djPage], 836, 1, 120, 18, juce::Justification::centred, 1);
+            g.drawFittedText (outputsPage() ? L ("SORTIES", "OUTPUTS") : juce::String (djPageLabel (djPage)), 836, 1, 120, 18, juce::Justification::centred, 1);
         }
 
         // encodeurs
@@ -1763,12 +1766,12 @@ namespace pushdj
             const bool hpOut = studio.hasHeadphoneOutput();
             g.setFont (font (11.0f, true));
             g.setColour (juce::Colour (0xff40e070));
-            g.drawText ("ENCEINTES (SALLE) : " + (dev != nullptr ? dev->getName() : juce::String ("aucune carte")) + "  sorties 1/2", 6, 55, 470, 13, juce::Justification::centredLeft);
+            g.drawText (L ("ENCEINTES (SALLE) : ", "SPEAKERS (MAIN): ") + (dev != nullptr ? dev->getName() : L ("aucune carte", "no audio device")) + L ("  sorties 1/2", "  outputs 1/2"), 6, 55, 470, 13, juce::Justification::centredLeft);
             g.setColour (hpOut ? juce::Colours::yellow : juce::Colour (0xffff6060));
-            g.drawText (hpOut ? "CASQUE : " + AudioEngine::cueOutName (studio.engine.cueOutPair.load())
-                                  + (studio.engine.cueDelayMs.load() >= 1.0f ? "  retard " + juce::String (juce::roundToInt (studio.engine.cueDelayMs.load())) + " ms" : juce::String())
-                                  + (dj.headphoneMix.load() > 0.02f ? "   (+" + juce::String (juce::roundToInt (dj.headphoneMix.load() * 100)) + "% du master)" : juce::String())
-                              : juce::String ("CASQUE : aucune sortie separee -> Reglages > DJ"),
+            g.drawText (hpOut ? L ("CASQUE : ", "PHONES: ") + AudioEngine::cueOutName (studio.engine.cueOutPair.load())
+                                  + (studio.engine.cueDelayMs.load() >= 1.0f ? L ("  retard ", "  delay ") + juce::String (juce::roundToInt (studio.engine.cueDelayMs.load())) + " ms" : juce::String())
+                                  + (dj.headphoneMix.load() > 0.02f ? "   (+" + juce::String (juce::roundToInt (dj.headphoneMix.load() * 100)) + L ("% du master)", "% of master)") : juce::String())
+                              : L ("CASQUE : aucune sortie separee -> Reglages > DJ", "PHONES: no separate output -> Settings > DJ"),
                         480, 55, 476, 13, juce::Justification::centredLeft);
 
             struct Row { juce::String name; bool salle, casque; float level; juce::String why; juce::Colour c; };
@@ -1777,10 +1780,10 @@ namespace pushdj
             {
                 auto& k = dj.deck (d);
                 const bool onAir = studio.deckOnAir (d);
-                juce::String why = k.cueOnly.load() ? "CASQUE SEUL : hors salle (bouton CASQUE = retour)"
-                                 : ! k.hasTrack() ? "vide" : ! k.playing.load() ? "a l'arret"
-                                 : k.fader.load() <= 0.05f ? "volume a 0"
-                                 : ! onAir ? "crossfader de l'autre cote" : "volume " + juce::String (juce::roundToInt (k.fader.load() * 100)) + " %";
+                juce::String why = k.cueOnly.load() ? L ("CASQUE SEUL : hors salle (bouton CASQUE = retour)", "PHONES ONLY: off main (PHONES button = back)")
+                                 : ! k.hasTrack() ? L ("vide", "empty") : ! k.playing.load() ? L ("a l'arret", "stopped")
+                                 : k.fader.load() <= 0.05f ? L ("volume a 0", "volume at 0")
+                                 : ! onAir ? L ("crossfader de l'autre cote", "crossfader on the other side") : "volume " + juce::String (juce::roundToInt (k.fader.load() * 100)) + " %";
                 rows.push_back ({ d == 0 ? "DECK A" : "DECK B", onAir, k.pfl.load(), k.meter.load(), why, deckColour (d) });
             }
             {
@@ -1788,16 +1791,16 @@ namespace pushdj
                 for (auto& c : project.channels) pc += c->preCue.load() ? 1 : 0;
                 auto& m = *project.inserts[0];
                 const bool salle = dj.dawOnMaster.load() && m.volume > 0.01f && ! m.mute;
-                juce::String why = ! dj.dawOnMaster.load() ? "coupe des enceintes" : m.volume <= 0.01f ? "volume a 0" : "session, patterns";
-                if (pc > 0) why << "  |  " << pc << " canal(aux) au casque seulement";
+                juce::String why = ! dj.dawOnMaster.load() ? L ("coupe des enceintes", "off the speakers") : m.volume <= 0.01f ? L ("volume a 0", "volume at 0") : juce::String ("session, patterns");
+                if (pc > 0) why << "  |  " << pc << L (" canal(aux) au casque seulement", " track(s) in phones only");
                 rows.push_back ({ "DAW / SESSION", salle, dj.dawPfl.load() || pc > 0, std::max (m.peakL, m.peakR), why, juce::Colour (0xffe8a33d) });
             }
-            rows.push_back ({ "OP-1 / ENTREE", dj.aux.enabled.load() && dj.aux.fader.load() > 0.02f, dj.aux.enabled.load() && dj.aux.pfl.load(),
-                              dj.aux.meter.load(), dj.aux.enabled.load() ? "entree active" : "entree coupee", juce::Colours::orange });
+            rows.push_back ({ L ("OP-1 / ENTREE", "OP-1 / INPUT"), dj.aux.enabled.load() && dj.aux.fader.load() > 0.02f, dj.aux.enabled.load() && dj.aux.pfl.load(),
+                              dj.aux.meter.load(), dj.aux.enabled.load() ? L ("entree active", "input on") : L ("entree coupee", "input muted"), juce::Colours::orange });
             {
                 const bool act = studio.previewActive();
-                rows.push_back ({ "ECOUTE", act && ! hpOut, act && hpOut, 0.0f,
-                                  act ? studio.previewing.getFileNameWithoutExtension() : juce::String ("bouton ECOUTER (bibliotheque)"), juce::Colours::yellow });
+                rows.push_back ({ L ("ECOUTE", "PREVIEW"), act && ! hpOut, act && hpOut, 0.0f,
+                                  act ? studio.previewing.getFileNameWithoutExtension() : L ("bouton ECOUTER (bibliotheque)", "PREVIEW button (library)"), juce::Colours::yellow });
             }
             int y = 70;
             for (auto& r : rows)
@@ -1810,8 +1813,8 @@ namespace pushdj
                     else { g.setColour (juce::Colour (0xff3a3f45)); g.drawRoundedRectangle ((float) x, (float) y, (float) w, 10.0f, 2.0f, 1.0f); g.setColour (juce::Colour (0xff5a6068)); }
                     g.setFont (font (9.5f, true)); g.drawText (txt, x, y, w, 10, juce::Justification::centred);
                 };
-                pill (122, 96, r.salle, r.salle ? "SALLE" : "pas en salle", juce::Colour (0xff40e070));
-                pill (224, 90, r.casque, r.casque ? "CASQUE" : "pas au casque", juce::Colours::yellow);
+                pill (122, 96, r.salle, r.salle ? L ("SALLE", "MAIN") : L ("pas en salle", "not on main"), juce::Colour (0xff40e070));
+                pill (224, 90, r.casque, r.casque ? L ("CASQUE", "PHONES") : L ("pas au casque", "not in phones"), juce::Colours::yellow);
                 g.setColour (juce::Colour (0xff2a2e33)); g.fillRect (322, y + 3, 80, 4);
                 g.setColour (r.level > 0.9f ? juce::Colours::red : juce::Colour (0xff40e070));
                 g.fillRect (322, y + 3, (int) (juce::jlimit (0.0f, 1.0f, r.level) * 80), 4);
@@ -1828,7 +1831,7 @@ namespace pushdj
                 { "MASTER", juce::Colour (0xffe8a33d), { &dj.mEqLow, &dj.mEqMid, &dj.mEqHi, &dj.mFilter }, { &dj.mKillLow, &dj.mKillMid, &dj.mKillHi }, &dj.mFilterOn, djPage == 11 },
                 { "DECK A", colA, { &dj.deckA.eqLow, &dj.deckA.eqMid, &dj.deckA.eqHi, &dj.deckA.filter }, { &dj.deckA.killLow, &dj.deckA.killMid, &dj.deckA.killHi }, &dj.deckA.filterOn, djPage == 10 },
                 { "DECK B", colB, { &dj.deckB.eqLow, &dj.deckB.eqMid, &dj.deckB.eqHi, &dj.deckB.filter }, { &dj.deckB.killLow, &dj.deckB.killMid, &dj.deckB.killHi }, &dj.deckB.filterOn, djPage == 10 } };
-            static const char* cols[] = { "LOW", "MID", "HIGH", "FILTRE" };
+            const char* cols[] = { "LOW", "MID", "HIGH", Lc ("FILTRE", "FILTER") };
             g.setFont (font (10.0f, true)); g.setColour (juce::Colour (0xff8a9099));
             for (int c = 0; c < 4; ++c) g.drawText (cols[c], 130 + c * 206, 53, 196, 10, juce::Justification::centred);
             for (int r = 0; r < 3; ++r)
@@ -1869,12 +1872,12 @@ namespace pushdj
             // liste de la bibliothèque
             g.setColour (juce::Colour (0xff8a9099)); g.setFont (font (10.5f));
             juce::String hdr = lib.getSource().name;
-            if (lib.harmonicFilter()) hdr << "   [tonalites compatibles]";
-            if (lib.keyShiftFilter() > 0) hdr << "   [harmoniques H + transposables a +/-" << (lib.keyShiftFilter() / 2) << (lib.keyShiftFilter() > 2 ? " tons]" : " ton]   = meme ton  H harmonique  +n/-n demi-tons");
+            if (lib.harmonicFilter()) hdr << L ("   [tonalites compatibles]", "   [compatible keys]");
+            if (lib.keyShiftFilter() > 0) hdr << L ("   [harmoniques H + transposables a +/-", "   [harmonic H + key-shiftable by +/-") << (lib.keyShiftFilter() / 2) << (lib.keyShiftFilter() > 2 ? L (" tons]", " tones]") : L (" ton]   = meme ton  H harmonique  +n/-n demi-tons", " tone]   = same key  H harmonic  +n/-n semitones"));
             if (lib.bpmFilter()) hdr << "   [BPM +/-" << juce::String (lib.bpmRange, 0) << "%]";
             if (lib.getSearch().isNotEmpty()) hdr << "   [" << lib.getSearch() << "]";
             const auto an = lib.analysingName();
-            if (an.isNotEmpty()) hdr << "   analyse : " << an;
+            if (an.isNotEmpty()) hdr << L ("   analyse : ", "   analyzing: ") << an;
             // à droite : BPM et tonalité qu'on entend en ce moment sur chaque deck (MASTER en clair), pour comparer à la liste
             int rx = 956;
             {
@@ -1978,12 +1981,12 @@ namespace pushdj
                     g.setColour (juce::Colours::black); g.setFont (font (10.0f, true));
                     g.drawText ("#" + juce::String (qi + 1), 918, r.getY() + 1, 34, 12, juce::Justification::centred);
                 }
-                else if (e.playedThisRun()) { g.setColour (juce::Colour (0xff6a7078)); g.drawText ("joue", 916, r.getY(), 36, 14, juce::Justification::centredRight); }
+                else if (e.playedThisRun()) { g.setColour (juce::Colour (0xff6a7078)); g.drawText (L ("joue", "played"), 916, r.getY(), 36, 14, juce::Justification::centredRight); }
             }
             if (entries.empty())
             {
                 g.setColour (juce::Colours::grey); g.setFont (font (14.0f));
-                g.drawText ("Aucun morceau - importez un dossier dans l'onglet Preparation", 0, 80, 960, 20, juce::Justification::centred);
+                g.drawText (L ("Aucun morceau - importez un dossier dans l'onglet Preparation", "No tracks - import a folder in the Prep tab"), 0, 80, 960, 20, juce::Justification::centred);
             }
         }
         else
@@ -2005,7 +2008,7 @@ namespace pushdj
                 if (t == nullptr)
                 {
                     g.setColour (juce::Colours::grey); g.setFont (font (13.0f));
-                    g.drawText (studio.deckStatus[d].isNotEmpty() ? studio.deckStatus[d] : juce::String ("Vide : BROWSE puis < ou > pour charger"),
+                    g.drawText (studio.deckStatus[d].isNotEmpty() ? studio.deckStatus[d] : L ("Vide : BROWSE puis < ou > pour charger", "Empty: BROWSE then < or > to load"),
                                 x0 + 20, 58, w - 20, 60, juce::Justification::centred);
                     continue;
                 }
@@ -2014,7 +2017,7 @@ namespace pushdj
                     // nouveau morceau : on annonce les enchaînements prévus en préparation
                     plannedSeen[d] = t.get();
                     if (const auto nx = studio.plannedNextText (t->file, 3); nx.isNotEmpty())
-                        flash (juce::String ("ENSUITE ") + (d == 0 ? "A" : "B") + " : " + nx);
+                        flash (L ("ENSUITE ", "NEXT ") + (d == 0 ? "A" : "B") + " : " + nx);
                 }
                 // ligne 1 : titre + BPM
                 g.setColour (juce::Colours::white); g.setFont (font (13.0f, true));
@@ -2053,7 +2056,7 @@ namespace pushdj
                     // deck LIVE : avance sur l'enregistrement
                     const double margin = deck.liveMarginSeconds();
                     g.setColour (deck.starved.load() ? juce::Colour (0xffe05050) : margin < 8.0 ? juce::Colour (0xffe8c040) : juce::Colour (0xff40e070));
-                    g.drawText (deck.starved.load() ? juce::String ("ATTENTE") : "+" + juce::String (margin, 1) + " s", x, 73, 90, 14, juce::Justification::centredLeft);
+                    g.drawText (deck.starved.load() ? L ("ATTENTE", "WAITING") : "+" + juce::String (margin, 1) + " s", x, 73, 90, 14, juce::Justification::centredLeft);
                 }
                 else
                     g.drawText (fmtTime (pos) + "  -" + fmtTime (t->lengthSeconds() - pos), x, 73, 90, 14, juce::Justification::centredLeft);
@@ -2081,9 +2084,9 @@ namespace pushdj
                 badge ("MT", deck.keyLock, juce::Colour (0xff5c9dff));
                 badge ("SLIP", deck.slip, juce::Colours::orange);
                 badge ("LOOP " + fmtBeats (deck.loopBeats()).upToFirstOccurrenceOf (" ", false, false), deck.loopActive, juce::Colour (0xff40e070));
-                if (loopAdjust[(size_t) d] != 0) badge (loopAdjust[(size_t) d] == 1 ? "REGLAGE IN" : "REGLAGE OUT", true, juce::Colours::white);
-                badge (deck.cueOnly.load() ? "CASQUE SEUL" : "CASQUE", deck.pfl, juce::Colours::yellow);
-                badge ("EN SALLE", studio.deckOnAir (d), juce::Colour (0xffff4040));
+                if (loopAdjust[(size_t) d] != 0) badge (loopAdjust[(size_t) d] == 1 ? L ("REGLAGE IN", "ADJUST IN") : L ("REGLAGE OUT", "ADJUST OUT"), true, juce::Colours::white);
+                badge (deck.cueOnly.load() ? L ("CASQUE SEUL", "PHONES ONLY") : L ("CASQUE", "PHONES"), deck.pfl, juce::Colours::yellow);
+                badge (L ("EN SALLE", "ON AIR"), studio.deckOnAir (d), juce::Colour (0xffff4040));
                 badge ("FX", dj.fxOn.load() && (dj.fxTarget.load() == d || dj.fxTarget.load() >= 2), juce::Colours::red);
                 const double pct = (deck.tempoFactor (bpm) - 1.0) * 100.0;
                 g.setColour (juce::Colour (0xffc8ccd0)); g.setFont (font (11.0f));
@@ -2221,15 +2224,15 @@ namespace pushdj
         // boutons du bas
         {
             const bool prevOn = studio.engine.previewProgress.load() >= 0.0f;
-            const juce::String nextLbl = shift ? juce::String ("VIDER LISTE")
-                                       : "+ A SUIVRE" + (studio.upNext.isEmpty() ? juce::String() : " (" + juce::String (studio.upNext.size()) + ")");
-            const juce::String prepLbl = juce::String ("PREPARER ") + ((shift ? 1 - studio.freeDeck() : studio.freeDeck()) == 0 ? "A" : "B");
+            const juce::String nextLbl = shift ? L ("VIDER LISTE", "CLEAR LIST")
+                                       : L ("+ A SUIVRE", "+ UP NEXT") + (studio.upNext.isEmpty() ? juce::String() : " (" + juce::String (studio.upNext.size()) + ")");
+            const juce::String prepLbl = L ("PREPARER ", "PREPARE ") + ((shift ? 1 - studio.freeDeck() : studio.freeDeck()) == 0 ? "A" : "B");
             auto cueLbl = [&] (int d) { auto& k = dj.deck (d); const juce::String n = d == 0 ? "A" : "B";
-                                        return shift ? "CHARGER " + n : ! k.pfl.load() ? n + " CASQUE" : k.cueOnly.load() ? n + " CASQUE SEUL" : n + " CASQUE+SALLE"; };
-            juce::StringArray lower { cueLbl (0), prevOn ? "STOP ECOUTE" : "ECOUTER", lib.keyShiftFilter() == 2 ? "H + 1 TON" : lib.keyShiftFilter() == 4 ? "H + 2 TONS" : "COMPATIBLES", "BPM +/-", nextLbl, prepLbl,
+                                        return shift ? L ("CHARGER ", "LOAD ") + n : ! k.pfl.load() ? n + L (" CASQUE", " PHONES") : k.cueOnly.load() ? n + L (" CASQUE SEUL", " PHONES ONLY") : n + L (" CASQUE+SALLE", " PHONES+MAIN"); };
+            juce::StringArray lower { cueLbl (0), prevOn ? L ("STOP ECOUTE", "STOP PREVIEW") : L ("ECOUTER", "PREVIEW"), lib.keyShiftFilter() == 2 ? L ("H + 1 TON", "H + 1 TONE") : lib.keyShiftFilter() == 4 ? L ("H + 2 TONS", "H + 2 TONES") : L ("COMPATIBLES", "COMPATIBLE"), "BPM +/-", nextLbl, prepLbl,
                                       shift ? "DOUBLE B>A" : "DOUBLE A>B", cueLbl (1) };
             if (djPage == 0)
-                lower = { lower[0], "RESET FILTRE A", lower[2], lower[3], lower[7], "RESET FILTRE B", lower[6], lower[4] };
+                lower = { lower[0], L ("RESET FILTRE A", "RESET FILTER A"), lower[2], lower[3], lower[7], L ("RESET FILTRE B", "RESET FILTER B"), lower[6], lower[4] };
             auto filtersOn = [&] (int d) { auto& k = dj.deck (d); return std::abs (k.mixFilter.load()) > 0.01f || std::abs (k.filter.load()) > 0.01f || ! k.filterOn.load()
                                                                   || std::abs (k.eqLow.load()) > 0.05f || std::abs (k.eqMid.load()) > 0.05f || std::abs (k.eqHi.load()) > 0.05f
                                                                   || k.killLow.load() || k.killMid.load() || k.killHi.load(); };
@@ -2243,27 +2246,27 @@ namespace pushdj
                     juce::String nm;
                     loopSt[(size_t) l] = studio.samplerLoopState (l, &nm);
                     nm = nm.replace ("KSHMR ", "").toUpperCase();
-                    lower.set (l, shift ? juce::String ("STOP TOUT") : loopSt[(size_t) l] == 0 ? juce::String (l + 1) + "  -" : juce::String (l + 1) + " " + nm);
+                    lower.set (l, shift ? L ("STOP TOUT", "STOP ALL") : loopSt[(size_t) l] == 0 ? juce::String (l + 1) + "  -" : juce::String (l + 1) + " " + nm);
                 }
             if (djPage == 3)
-                lower = { cueLbl (0), dj.fxOn ? "FX ON" : "FX OFF", "FX > A", "FX > B", "FX > A+B", "FX > MASTER", "FX TENU", cueLbl (1) };
+                lower = { cueLbl (0), dj.fxOn ? "FX ON" : "FX OFF", "FX > A", "FX > B", "FX > A+B", "FX > MASTER", L ("FX TENU", "FX HOLD"), cueLbl (1) };
             if (djPage == 10)
             {
                 auto kl = [&] (const std::atomic<bool>& k, const juce::String& n) { return n + (k.load() ? " OFF" : " ON"); };
                 lower = { kl (dj.deckA.killLow, "A LOW"), kl (dj.deckA.killMid, "A MID"), kl (dj.deckA.killHi, "A HIGH"),
-                          juce::String ("A FILTRE") + (dj.deckA.filterOn ? " ON" : " OFF"),
+                          L ("A FILTRE", "A FILTER") + (dj.deckA.filterOn ? " ON" : " OFF"),
                           kl (dj.deckB.killLow, "B LOW"), kl (dj.deckB.killMid, "B MID"), kl (dj.deckB.killHi, "B HIGH"),
-                          juce::String ("B FILTRE") + (dj.deckB.filterOn ? " ON" : " OFF") };
+                          L ("B FILTRE", "B FILTER") + (dj.deckB.filterOn ? " ON" : " OFF") };
             }
             if (djPage == 11)
                 lower = { juce::String ("LOW") + (dj.mKillLow ? " OFF" : " ON"), juce::String ("MID") + (dj.mKillMid ? " OFF" : " ON"),
-                          juce::String ("HIGH") + (dj.mKillHi ? " OFF" : " ON"), juce::String ("FILTRE") + (dj.mFilterOn ? " ON" : " OFF"),
-                          "EQ A A ZERO", "EQ B A ZERO", "MASTER A ZERO", "EQ DECKS" };
+                          juce::String ("HIGH") + (dj.mKillHi ? " OFF" : " ON"), L ("FILTRE", "FILTER") + (dj.mFilterOn ? " ON" : " OFF"),
+                          L ("EQ A A ZERO", "EQ A RESET"), L ("EQ B A ZERO", "EQ B RESET"), L ("MASTER A ZERO", "MASTER RESET"), "EQ DECKS" };
             if (djPage == 12)
                 lower = { cueLbl (0), "A CUE", dj.deckA.playing ? "A PAUSE" : "A PLAY", dj.deckA.vinylMode ? "A VINYL ON" : "A VINYL OFF",
                           cueLbl (1), "B CUE", dj.deckB.playing ? "B PAUSE" : "B PLAY", dj.deckB.vinylMode ? "B VINYL ON" : "B VINYL OFF" };
             if (outputsPage())
-                lower = { cueLbl (0), "DAW CASQUE", "DAW SALLE", "OP-1 CASQUE", "OP-1 ON", "CASQUE OFF", dj.headphoneMix.load() > 0.5f ? "CASQUE=MST" : "CASQUE=CUE", cueLbl (1) };
+                lower = { cueLbl (0), L ("DAW CASQUE", "DAW PHONES"), L ("DAW SALLE", "DAW MAIN"), L ("OP-1 CASQUE", "OP-1 PHONES"), "OP-1 ON", L ("CASQUE OFF", "PHONES OFF"), dj.headphoneMix.load() > 0.5f ? L ("CASQUE=MST", "PHONES=MST") : L ("CASQUE=CUE", "PHONES=CUE"), cueLbl (1) };
             for (int i = 0; i < 8; ++i)
             {
                 auto r = juce::Rectangle<int> (i * 120 + 4, 142, 112, 17);
@@ -2299,7 +2302,7 @@ namespace pushdj
         {
             g.setColour (juce::Colours::yellow); g.fillRoundedRectangle (150.0f, 128.0f, 176.0f, 12.0f, 2.0f);
             g.setColour (juce::Colours::black); g.setFont (font (10.0f, true));
-            g.drawFittedText ("ECOUTE " + fmtTime (studio.engine.previewSeconds.load()) + "  " + studio.previewing.getFileNameWithoutExtension(),
+            g.drawFittedText (L ("ECOUTE ", "PREVIEW ") + fmtTime (studio.engine.previewSeconds.load()) + "  " + studio.previewing.getFileNameWithoutExtension(),
                               154, 128, 170, 12, juce::Justification::centredLeft, 1, 0.8f);
         }
         // SUIVANT : premier de la liste A SUIVRE (sinon le morceau sous le curseur), avec sa compatibilité avec le master
@@ -2312,7 +2315,7 @@ namespace pushdj
                 int x = 150;
                 g.setFont (font (10.0f, true));
                 g.setColour (queued ? juce::Colours::white : juce::Colour (0xff6a7078));
-                g.drawText (queued ? "SUIVANT" : ">", x, 128, queued ? 46 : 10, 12, juce::Justification::centredLeft);
+                g.drawText (queued ? L ("SUIVANT", "NEXT") : juce::String (">"), x, 128, queued ? 46 : 10, 12, juce::Justification::centredLeft);
                 x += queued ? 48 : 12;
                 const int mk = studio.setKey();
                 if (e.key >= 0)

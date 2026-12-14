@@ -13,8 +13,8 @@ namespace pushdj
         for (juce::Component* c : { (juce::Component*) &pageBox, (juce::Component*) &assignBox, (juce::Component*) &resetOne,
                                     (juce::Component*) &resetAll, (juce::Component*) &followPush })
             c->setVisible (! on);
-        liveToggle.setButtonText (on ? "Retour DJ" : "Passer en LIVE");
-        stemsBtn.setButtonText (on && studio.push != nullptr && studio.push->isLiveStems() ? "STEMS (actif)" : "Page STEMS");
+        liveToggle.setButtonText (on ? L ("Retour DJ", "Back to DJ") : L ("Passer en LIVE", "Switch to LIVE"));
+        stemsBtn.setButtonText (on && studio.push != nullptr && studio.push->isLiveStems() ? L ("STEMS (actif)", "STEMS (on)") : L ("Page STEMS", "STEMS page"));
         if (on && (selected < 1000 || selected >= 1064)) selected = 1000 + 7 * 8;   // pad DRUMS de la 1re section
         refreshInspector();
         repaint();
@@ -27,7 +27,7 @@ namespace pushdj
         juce::String t = v.label;
         if (v.value.isNotEmpty()) t << "  " << v.value;
         if (t.isEmpty()) if (auto* b = Push2Map::buttonInfo (selected)) t = b->name;
-        if (t.isEmpty() && selected >= 1000 && selected < 1064) t = "Pad vide";
+        if (t.isEmpty() && selected >= 1000 && selected < 1064) t = L ("Pad vide", "Empty pad");
         title.setText (t, juce::dontSendNotification);
         info.setText (studio.push->liveControlHelp (selected), juce::dontSendNotification);
     }
@@ -41,20 +41,20 @@ namespace pushdj
 
         // en-tête
         g.setColour (Theme::text); g.setFont (Theme::font (15.0f, true));
-        juce::String head = push.isLiveStems() ? "PUSH 2  -  page STEMS" : push.isLiveVox() ? "PUSH 2  -  mode LIVE, page VOIX" : "PUSH 2  -  mode LIVE";
+        juce::String head = push.isLiveStems() ? L ("PUSH 2  -  page STEMS", "PUSH 2  -  STEMS page") : push.isLiveVox() ? L ("PUSH 2  -  mode LIVE, page VOIX", "PUSH 2  -  LIVE mode, VOCALS page") : L ("PUSH 2  -  mode LIVE", "PUSH 2  -  LIVE mode");
         if (push.isLiveStems())
         {
             const int d = push.liveStemsDeck();
             auto t = studio.dj.deck (d).getTrack();
-            head << "  -  deck " << (d == 0 ? "A" : "B") << "  -  " << (t != nullptr ? t->title : juce::String ("deck vide"))
+            head << "  -  deck " << (d == 0 ? "A" : "B") << "  -  " << (t != nullptr ? t->title : L ("deck vide", "empty deck"))
                  << "  (" << (ls != nullptr ? ls->deckStemsState (d) : juce::String()) << ")";
         }
         else if (kit != nullptr) head << "  -  " << kit->title << "  (" << (ls->heardKey() >= 0 ? Keys::name (ls->heardKey()) : juce::String ("?")) << ")";
-        else head << "  -  aucun kit (onglet Preparation : Charger en LIVE, ou NEW sur le Push)";
+        else head << L ("  -  aucun kit (onglet Preparation : Charger en LIVE, ou NEW sur le Push)", "  -  no kit (Prep tab: Load in LIVE, or NEW on the Push)");
         g.drawText (head, pushArea.withHeight (22).withTrimmedLeft (254), juce::Justification::centredLeft, true);
         g.setColour (Theme::textDim); g.setFont (Theme::font (12.0f));
         if (! push.isLiveStems())
-            g.drawText ("Clic = comme sur le Push.  Molette sur un encodeur = tourner.", pushArea.withHeight (22), juce::Justification::centredRight);
+            g.drawText (L ("Clic = comme sur le Push.  Molette sur un encodeur = tourner.", "Click = same as on the Push.  Mouse wheel on an encoder = turn it."), pushArea.withHeight (22), juce::Justification::centredRight);
 
         // corps du Push
         g.setColour (juce::Colour (0xff141518)); g.fillRoundedRectangle (canvas, 14 * scale);
@@ -138,28 +138,44 @@ namespace pushdj
         // panneau de droite : la commande choisie + légende
         g.setColour (Theme::bgDarker); g.fillRoundedRectangle (sideArea.toFloat(), 6);
         g.setColour (Theme::textDim); g.setFont (Theme::font (11.0f, true));
-        g.drawText ("MODE LIVE  -  commande choisie", sideArea.reduced (8).withHeight (18), juce::Justification::centredLeft);
+        g.drawText (L ("MODE LIVE  -  commande choisie", "LIVE MODE  -  selected control"), sideArea.reduced (8).withHeight (18), juce::Justification::centredLeft);
         auto legend = sideArea.reduced (8).removeFromBottom (150);
         g.setFont (Theme::font (11.5f));
         if (push.isLiveStems())
-            g.drawFittedText ("Page STEMS : le morceau du deck joue du debut a la fin, comme en DJ.\n"
-                              "Rangees 1-4 : DRUMS, BASSE, VOIX, SYNTHES x blocs du morceau ; la colonne claire suit la lecture, la page avance seule ; "
-                              "clic = aller a ce bloc (cale sur la mesure).\n"
-                              "Rangee 5 : stems ON / OFF puis SOLO.  6 : hot cues.  7 : boucle et sauts.  8 : CUE PLAY SYNC CASQUE...\n"
-                              "Scenes 1-4 : couper tant que tenu ; 5 tous ON ; 6 / 7 deck A / B.  SESSION = retour DJ.",
+            g.drawFittedText (L ("Page STEMS : le morceau du deck joue du debut a la fin, comme en DJ.\n"
+                                 "Rangees 1-4 : DRUMS, BASSE, VOIX, SYNTHES x blocs du morceau ; la colonne claire suit la lecture, la page avance seule ; "
+                                 "clic = aller a ce bloc (cale sur la mesure).\n"
+                                 "Rangee 5 : stems ON / OFF puis SOLO.  6 : hot cues.  7 : boucle et sauts.  8 : CUE PLAY SYNC CASQUE...\n"
+                                 "Scenes 1-4 : couper tant que tenu ; 5 tous ON ; 6 / 7 deck A / B.  SESSION = retour DJ.",
+                                 "STEMS page: the deck's track plays from start to end, as in DJ mode.\n"
+                                 "Rows 1-4: DRUMS, BASS, VOCALS, SYNTHS x blocks of the track; the bright column follows playback, the page scrolls by itself; "
+                                 "click = jump to that block (quantized to the bar).\n"
+                                 "Row 5: stems ON / OFF then SOLO.  6: hot cues.  7: loop and jumps.  8: CUE PLAY SYNC PHONES...\n"
+                                 "Scenes 1-4: mute while held; 5 all ON; 6 / 7 deck A / B.  SESSION = back to DJ."),
                               legend, juce::Justification::bottomLeft, 10);
         else if (push.isLiveVox())
-            g.drawFittedText ("Page VOIX : rangees 1-4 = phrases, 5-8 = mots de la voix (blanc = joue ; pulse = attend la grille).\n"
-                              "Scenes 1-3 : grille, TENU / ENTIER, stop des chops ; 4-8 comme la page LIVE.\n"
-                              "SESSION = retour DJ.  En gris : commandes qui gardent leur fonction DJ.",
+            g.drawFittedText (L ("Page VOIX : rangees 1-4 = phrases, 5-8 = mots de la voix (blanc = joue ; pulse = attend la grille).\n"
+                                 "Scenes 1-3 : grille, TENU / ENTIER, stop des chops ; 4-8 comme la page LIVE.\n"
+                                 "SESSION = retour DJ.  En gris : commandes qui gardent leur fonction DJ.",
+                                 "VOCALS page: rows 1-4 = phrases, 5-8 = words of the vocal (white = playing; pulsing = waiting for the grid).\n"
+                                 "Scenes 1-3: grid, HOLD / FULL, stop chops; 4-8 as on the LIVE page.\n"
+                                 "SESSION = back to DJ.  Greyed out: controls that keep their DJ function."),
                               legend, juce::Justification::bottomLeft, 10);
         else
-            g.drawFittedText ("Rangees 1-4 : DRUMS, BASSE, VOIX, SYNTHES x sections (couleur vive = joue ; pulse = part a la mesure ; "
-                              "clignote = s'arrete a la mesure).\n"
-                              "Rangees 5-8 : " + (kit != nullptr ? juce::String ("selon LAYOUT (clavier, mots, chop au clavier, accords).") : juce::String ("chargez un kit.")) + "\n"
-                              "Scenes : stop par stem, tout stop, casque, Beat FX, suivi de tonalite.\n"
-                              "Boutons du bas : lancer une section entiere.  SESSION = page VOIX, puis STEMS.\n"
-                              "En gris : commandes qui gardent leur fonction DJ.",
+            g.drawFittedText (L ("Rangees 1-4 : DRUMS, BASSE, VOIX, SYNTHES x sections (couleur vive = joue ; pulse = part a la mesure ; "
+                                 "clignote = s'arrete a la mesure).\n"
+                                 "Rangees 5-8 : ",
+                                 "Rows 1-4: DRUMS, BASS, VOCALS, SYNTHS x sections (bright colour = playing; pulsing = starts at the next bar; "
+                                 "blinking = stops at the next bar).\n"
+                                 "Rows 5-8: ")
+                              + (kit != nullptr ? L ("selon LAYOUT (clavier, mots, chop au clavier, accords).", "depends on LAYOUT (keyboard, words, keyboard chop, chords).")
+                                                : L ("chargez un kit.", "load a kit.")) + "\n"
+                              + L ("Scenes : stop par stem, tout stop, casque, Beat FX, suivi de tonalite.\n"
+                                   "Boutons du bas : lancer une section entiere.  SESSION = page VOIX, puis STEMS.\n"
+                                   "En gris : commandes qui gardent leur fonction DJ.",
+                                   "Scenes: stop per stem, stop all, phones, Beat FX, key follow.\n"
+                                   "Lower buttons: launch a whole section.  SESSION = VOCALS page, then STEMS.\n"
+                                   "Greyed out: controls that keep their DJ function."),
                               legend, juce::Justification::bottomLeft, 10);
         if (studio.push != nullptr) liveRefreshSide();
     }

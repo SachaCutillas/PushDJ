@@ -149,7 +149,7 @@ namespace pushdj
         struct Strip
         {
             juce::Slider trim, hi, mid, low, filter, fader;
-            juce::TextButton cue { "CASQUE" };
+            juce::TextButton cue { L ("CASQUE", "CUE") };
         } strip[2];
         juce::Slider xfader, hpLevel, hpMix, fxLevel;
         juce::ComboBox fxType, fxTarget, dawSide, cfxType;
@@ -203,10 +203,10 @@ namespace pushdj
         juce::ListBox sources { "sources", &sourcesModel };
         juce::TableListBox table { "tracks", this };
         juce::TextEditor search;
-        juce::TextButton loadA { "Charger A" }, loadB { "Charger B" }, previewBtn { "Ecouter" },
-                         importBtn { "Importer" }, keyFilter { "Compatibles" }, shiftFilter { "Accord" }, bpmFilter { "BPM +/-" },
+        juce::TextButton loadA { L ("Charger A", "Load A") }, loadB { L ("Charger B", "Load B") }, previewBtn { L ("Ecouter", "Listen") },
+                         importBtn { L ("Importer", "Import") }, keyFilter { L ("Compatibles", "Matching") }, shiftFilter { L ("Accord", "Key Shift") }, bpmFilter { "BPM +/-" },
                          streamBtn { "STREAM" },
-                         addToFolderBtn { "+ Dossier" }, removeFromFolderBtn { "Retirer du dossier" };   // onglet Préparation
+                         addToFolderBtn { L ("+ Dossier", "+ Playlist") }, removeFromFolderBtn { L ("Retirer du dossier", "Remove from playlist") };   // onglet Préparation
         std::unique_ptr<juce::DocumentWindow> streamWindow;     // morceau à la demande / capture live (vue DJ)
         juce::ComboBox colourFilter;
         juce::Label info;
@@ -263,7 +263,7 @@ namespace pushdj
         DJMixerPanel mixer;
         LibraryPanel library;
         DJSamplerPanel sampler;
-        juce::TextButton libTab { "BIBLIOTHEQUE" }, samplerTab { "SAMPLER & BOUCLES" };
+        juce::TextButton libTab { L ("BIBLIOTHEQUE", "LIBRARY") }, samplerTab { L ("SAMPLER & BOUCLES", "SAMPLER & LOOPS") };
         juce::Rectangle<int> phaseArea;
         // clic n'importe où sur un deck (forme d'onde, deck, tranche du mixer) : il devient le deck de la touch strip du Push
         struct DeckToucher : juce::MouseListener

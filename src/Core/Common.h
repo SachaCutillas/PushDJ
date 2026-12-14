@@ -8,6 +8,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include "Lang.h"
 
 #include <array>
 #include <atomic>

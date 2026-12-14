@@ -42,7 +42,7 @@ namespace pushdj
         std::atomic<bool> voxGate { true };                  // TENU (sinon ENTIER : le chop va au bout)
         std::atomic<int> voxSelected { -1 };                 // dernier chop joué : celui du CHOP AU CLAVIER
         static double voxQuantBeats (int q) { static const double b[] = { 0.0, 0.25, 0.5, 1.0 }; return b[juce::jlimit (0, 3, q)]; }
-        static juce::String voxQuantName (int q) { static const char* n[] = { "LIBRE", "1/16", "1/8", "1 TEMPS" }; return n[juce::jlimit (0, 3, q)]; }
+        static juce::String voxQuantName (int q) { static const char* n[] = { "LIBRE", "1/16", "1/8", "1 TEMPS" }, * e[] = { "FREE", "1/16", "1/8", "1 BEAT" }; return (english() ? e : n)[juce::jlimit (0, 3, q)]; }
         bool voxPlay (int slot, bool now);                   // false = case vide
         bool voxPlayPitched (int padId, int semitones, bool now);   // chop choisi, transposé (clavier) ; padId : 1000 + pad
         void voxRelease (int id);                            // id = case ou 1000 + pad

@@ -66,7 +66,7 @@ namespace pushdj
             if (still) return;
             in->stop(); in.reset(); out.reset();
             pushLog ("MIDI : Push deconnecte (port disparu)");
-            studio.status ("Push 2 deconnecte");
+            studio.status (L ("Push 2 deconnecte", "Push 2 disconnected"));
         }
 
         auto pick = [] (const juce::Array<juce::MidiDeviceInfo>& list) -> juce::MidiDeviceInfo
@@ -98,7 +98,7 @@ namespace pushdj
         connectedMs = lastReplyMs = juce::Time::getMillisecondCounter();
         out->sendMessageNow (juce::MidiMessage::midiStart());
         padLed.fill (-1); ccLed.fill (-1);
-        studio.status ("Push 2 connecte" + juce::String (display.isConnected() ? " (ecran actif)" : ""));
+        studio.status (L ("Push 2 connecte", "Push 2 connected") + (display.isConnected() ? L (" (ecran actif)", " (display on)") : juce::String()));
         flash ("PushDJ");
         if (studio.appView.load() == 2) setDJMode (true, true);   // l'onglet DJ est déjà affiché
     }
@@ -167,14 +167,14 @@ namespace pushdj
         {
             midiInSeen = s;
             lastReplyMs = now;
-            if (silentReported) { silentReported = false; studio.status ("Push 2 : le MIDI repond de nouveau"); pushLog ("MIDI : le Push repond de nouveau"); }
+            if (silentReported) { silentReported = false; studio.status (L ("Push 2 : le MIDI repond de nouveau", "Push 2: MIDI is responding again")); pushLog ("MIDI : le Push repond de nouveau"); }
         }
         // Push muet (USB et écran OK, mais plus aucun message MIDI) : signalé UNE fois, sans toucher aux ports.
         // Seulement si on a déjà reçu son signal de vie (sinon un Push qu'on ne touche pas serait pris pour muet).
         if (sensingSeen.load() && ! silentReported && now - lastReplyMs > 5000)
         {
             silentReported = true;
-            const juce::String msg ("PUSH 2 BLOQUE (MIDI) : debranchez puis rebranchez son cable USB");
+            const juce::String msg (L ("PUSH 2 BLOQUE (MIDI) : debranchez puis rebranchez son cable USB", "PUSH 2 STUCK (MIDI): unplug and replug its USB cable"));
             pushLog ("MIDI : silence depuis " + juce::String ((now - lastReplyMs) / 1000.0, 1) + " s (plus de signal de vie) - alerte affichee ; ecran "
                      + (display.isConnected() ? "connecte" : "deconnecte") + ", LED envoyees : " + juce::String (brightnessSends) + " changements de luminosite");
             studio.status (msg);
@@ -553,10 +553,10 @@ namespace pushdj
             if (shift)
             {
                 studio.toggleLaunchMode (chIndex);
-                flash (ch->name + (ch->launchMode.load() == 1 ? " : MAINTIEN" : " : BASCULE"));
+                flash (ch->name + (ch->launchMode.load() == 1 ? L (" : MAINTIEN", ": GATE") : L (" : BASCULE", ": TOGGLE")));
                 return;
             }
-            if (deleteHeld)      { studio.deleteSessionSlot (chIndex, scene); flash ("Clip supprime"); }
+            if (deleteHeld)      { studio.deleteSessionSlot (chIndex, scene); flash (L ("Clip supprime", "Clip deleted")); }
             else if (duplicateHeld) studio.duplicateSessionSlot (chIndex, scene);
             else if (selectHeld)
             {
@@ -602,7 +602,7 @@ namespace pushdj
                 {
                     studio.history.snapshot();
                     if (auto* p = project.currentPattern()) { const juce::ScopedLock sl (project.lock); p->notes.erase (ch.id); }
-                    flash ("Notes effacees : " + ch.name);
+                    flash (L ("Notes effacees : ", "Notes cleared: ") + ch.name);
                     studio.changed (true);
                 }
                 else if (muteHeld) { ch.mute = ! ch.mute; studio.changed(); }
@@ -613,7 +613,7 @@ namespace pushdj
             const int bar = (r - 4) * 4 + (c - 4);
             if (auto* p = project.currentPattern())
             {
-                if (shift) { studio.setPatternLength (p->id, (bar + 1) * TICKS_PER_BAR); flash ("Longueur : " + juce::String (bar + 1) + " mesure(s)"); }
+                if (shift) { studio.setPatternLength (p->id, (bar + 1) * TICKS_PER_BAR); flash (L ("Longueur : ", "Length: ") + juce::String (bar + 1) + L (" mesure(s)", " bar(s)")); }
                 else stepPage = bar / 2;
             }
             return;
@@ -683,14 +683,14 @@ namespace pushdj
                     {
                         studio.history.snapshot();
                         { const juce::ScopedLock sl (project.lock); p->notes.erase (ch->id); }
-                        flash ("Pattern efface pour " + ch->name);
+                        flash (L ("Pattern efface pour ", "Pattern cleared for ") + ch->name);
                         studio.changed (true);
                     }
                 }
                 return;
             case Duplicate:
                 duplicateHeld = down;
-                if (down && shift) { studio.clonePattern (project.currentPatternId); flash ("Pattern clone"); }
+                if (down && shift) { studio.clonePattern (project.currentPatternId); flash (L ("Pattern clone", "Pattern cloned")); }
                 return;
             case Mute:
                 muteHeld = down;
@@ -702,7 +702,7 @@ namespace pushdj
                 return;
             case StopClip:
                 stopHeld = down;
-                if (down && shift) { eng.stopAllClips(); flash ("Stop tous les clips"); }
+                if (down && shift) { eng.stopAllClips(); flash (L ("Stop tous les clips", "Stop all clips")); }
                 return;
             default: break;
         }
@@ -720,7 +720,7 @@ namespace pushdj
         switch (cc)
         {
             case Play:
-                if (shift) { eng.stop(); eng.stop(); flash ("Retour au debut"); }
+                if (shift) { eng.stop(); eng.stop(); flash (L ("Retour au debut", "Back to start")); }
                 else eng.togglePlay();
                 break;
             case Record:
@@ -728,11 +728,11 @@ namespace pushdj
                 if (! eng.recording) studio.history.snapshot();
                 eng.recording = ! eng.recording;
                 if (eng.recording && ! eng.isPlaying() && padMode != PadMode::Session) eng.play();
-                flash (eng.recording ? "Enregistrement" : "Enregistrement arrete");
+                flash (eng.recording ? L ("Enregistrement", "Recording") : L ("Enregistrement arrete", "Recording stopped"));
                 break;
             case Automate:
                 eng.playMode = eng.playMode.load() == PlayMode::Pattern ? PlayMode::Song : PlayMode::Pattern;
-                flash (eng.playMode.load() == PlayMode::Song ? "Mode SONG (playlist)" : "Mode PATTERN");
+                flash (eng.playMode.load() == PlayMode::Song ? L ("Mode SONG (playlist)", "SONG mode (playlist)") : L ("Mode PATTERN", "PATTERN mode"));
                 studio.changed();
                 break;
             case FixedLength:
@@ -744,8 +744,8 @@ namespace pushdj
                     else studio.fixedLengthBars = 0;
                 }
                 else studio.fixedLengthBars = bars[fixedIdx];
-                flash (studio.fixedLengthBars.load() > 0 ? "Longueur fixe : " + juce::String (studio.fixedLengthBars.load()) + " mesure(s)"
-                                                         : juce::String ("Longueur libre"));
+                flash (studio.fixedLengthBars.load() > 0 ? L ("Longueur fixe : ", "Fixed length: ") + juce::String (studio.fixedLengthBars.load()) + L (" mesure(s)", " bar(s)")
+                                                         : L ("Longueur libre", "Free length"));
                 break;
             }
             case New:
@@ -758,16 +758,16 @@ namespace pushdj
                     const juce::ScopedLock sl (project.lock);
                     project.setSessionSlot (ch->id, scene, id);
                 }
-                flash ("Nouveau pattern");
+                flash (L ("Nouveau pattern", "New pattern"));
                 studio.changed (true);
                 break;
             }
-            case DoubleLoop: studio.doublePattern (project.currentPatternId); flash ("Boucle doublee"); break;
+            case DoubleLoop: studio.doublePattern (project.currentPatternId); flash (L ("Boucle doublee", "Loop doubled")); break;
             case Quantize:
-                if (shift) { eng.recordQuantize = ! eng.recordQuantize; flash (eng.recordQuantize ? "Quantification a l'enregistrement : ON" : "Quantification a l'enregistrement : OFF"); }
+                if (shift) { eng.recordQuantize = ! eng.recordQuantize; flash (eng.recordQuantize ? L ("Quantification a l'enregistrement : ON", "Record quantize: ON") : L ("Quantification a l'enregistrement : OFF", "Record quantize: OFF")); }
                 else if (auto* ch = project.selected()) studio.quantizePattern (project.currentPatternId, ch->id, TICKS_PER_STEP);
                 break;
-            case Undo: if (shift) studio.redo(); else studio.undo(); flash (shift ? "Retablir" : "Annuler"); break;
+            case Undo: if (shift) studio.redo(); else studio.undo(); flash (shift ? L ("Retablir", "Redo") : L ("Annuler", "Undo")); break;
             case Convert:
                 studio.sceneToPlaylist (sceneOffset);
                 flash ("Scene " + juce::String (sceneOffset + 1) + " -> Playlist");
@@ -798,7 +798,7 @@ namespace pushdj
             case Master:
                 masterFocus = ! masterFocus; deviceIndex = 0; paramBank = 0;
                 screen = Screen::Device;
-                flash (masterFocus ? "Master" : "Canal");
+                flash (masterFocus ? juce::String ("Master") : L ("Canal", "Track"));
                 break;
             case Scale: screen = screen == Screen::Scale ? Screen::Device : Screen::Scale; break;
             case Layout:
@@ -808,11 +808,11 @@ namespace pushdj
                     if (auto* sp = project.selected() != nullptr ? dynamic_cast<SamplerProcessor*> (project.selected()->processor.get()) : nullptr)
                     {
                         sp->setOneShot (! sp->isOneShot());
-                        flash (sp->isOneShot() ? "Pads : ONE SHOT (le son va jusqu'au bout)" : "Pads : MAINTIEN (le son s'arrete au relachement)");
+                        flash (sp->isOneShot() ? L ("Pads : ONE SHOT (le son va jusqu'au bout)", "Pads: ONE SHOT (sound plays to the end)") : L ("Pads : MAINTIEN (le son s'arrete au relachement)", "Pads: GATE (sound stops on release)"));
                     }
                     break;
                 }
-                layoutAlt = ! layoutAlt; flash (layoutAlt ? "Disposition B" : "Disposition A"); break;
+                layoutAlt = ! layoutAlt; flash (layoutAlt ? L ("Disposition B", "Layout B") : L ("Disposition A", "Layout A")); break;
             case Note: padMode = PadMode::Note; setTouchStripMode (false); if (screen == Screen::DJ) screen = Screen::Device; break;
             case Session:
                 if (padMode == PadMode::DJ) { setDJMode (false); break; }
@@ -914,11 +914,11 @@ namespace pushdj
         }
         if (screen == Screen::Scale)
         {
-            if (i < 4) { scaleRoot = 8 + i; autoScale = false; flash (juce::String ("Tonique ") + rootNames[scaleRoot]); }
+            if (i < 4) { scaleRoot = 8 + i; autoScale = false; flash (L ("Tonique ", "Root ") + rootNames[scaleRoot]); }
             else if (i == 4)
             {
                 autoScale = ! autoScale; autoKeyApplied = -2;
-                flash (autoScale ? "Gamme AUTO : suit la tonalite du deck master" : "Gamme manuelle");
+                flash (autoScale ? L ("Gamme AUTO : suit la tonalite du deck master", "AUTO scale: follows the master deck's key") : L ("Gamme manuelle", "Manual scale"));
             }
             else if (i == 5) inKey = ! inKey;
             else if (i == 7) screen = Screen::Device;
@@ -937,7 +937,7 @@ namespace pushdj
         {
             studio.history.snapshot();
             if (auto* p = project.currentPattern()) { const juce::ScopedLock sl (project.lock); p->notes.erase (ch.id); }
-            flash ("Notes effacees : " + ch.name);
+            flash (L ("Notes effacees : ", "Notes cleared: ") + ch.name);
             studio.changed (true);
         }
         else if (duplicateHeld) studio.cloneChannel (idx);
@@ -945,8 +945,8 @@ namespace pushdj
         {
             // SHIFT + bouton du bas (Session) : CASQUE = pré-écoute du canal au casque seulement
             ch.preCue = ! ch.preCue.load();
-            flash (ch.preCue.load() ? "CASQUE : " + ch.name + " au casque seulement (SHIFT + bouton = facade)"
-                                    : "FACADE : " + ch.name + " part aux enceintes");
+            flash (ch.preCue.load() ? L ("CASQUE : ", "CUE: ") + ch.name + L (" au casque seulement (SHIFT + bouton = facade)", " in headphones only (SHIFT + button = main)")
+                                    : L ("FACADE : ", "MAIN: ") + ch.name + L (" part aux enceintes", " goes to the speakers"));
             studio.changed();
         }
         else
@@ -964,7 +964,7 @@ namespace pushdj
             case Screen::Device: paramBank = (paramBank / 8) * 8 + i; break;
             case Screen::Mix: mixPage = std::min (i, 2); break;
             case Screen::Browse: browseCategory = std::min (i, 5); browseCursor = 0; refreshBrowse(); break;
-            case Screen::Scale: scaleRoot = i; autoScale = false; flash (juce::String ("Tonique ") + rootNames[i]); break;
+            case Screen::Scale: scaleRoot = i; autoScale = false; flash (L ("Tonique ", "Root ") + rootNames[i]); break;
             case Screen::Clip:
             {
                 auto* p = project.currentPattern();
@@ -1145,7 +1145,7 @@ namespace pushdj
                     {
                         const juce::ScopedLock sl (project.lock);
                         for (auto& n : p->notesFor (ch->id)) n.key = juce::jlimit (0, 127, n.key + s);
-                        flash ("Transposition " + juce::String (s > 0 ? "+" : "") + juce::String (s));
+                        flash (L ("Transposition ", "Transpose ") + juce::String (s > 0 ? "+" : "") + juce::String (s));
                     }
                 if (index == 2 && ch != nullptr)
                 {
@@ -1258,13 +1258,13 @@ namespace pushdj
         switch (browseCategory)
         {
             case 0:
-                if (button == 0 && ! browseNewChannel) { studio.replaceInstrument (project.selectedChannel, item); flash ("Instrument : " + item.name); }
+                if (button == 0 && ! browseNewChannel) { studio.replaceInstrument (project.selectedChannel, item); flash (L ("Instrument : ", "Instrument: ") + item.name); }
                 else if (button == 0 || button == 1)
                 {
                     if (item.kind == LoadableItem::PluginInstrument) studio.addPluginChannel (item.desc);
                     else if (item.id == "pushdj.sampler") studio.addSamplerChannel (nullptr, "Sampler");
                     else studio.addSynthChannel();
-                    flash ("Nouveau canal : " + item.name);
+                    flash (L ("Nouveau canal : ", "New track: ") + item.name);
                     screen = screenBeforeBrowse;
                 }
                 break;
@@ -1273,16 +1273,16 @@ namespace pushdj
                 {
                     const int insert = masterFocus ? 0 : (project.selected() ? project.selected()->insert : 0);
                     const int slot = studio.firstFreeFxSlot (insert);
-                    if (slot >= 0) { studio.setInsertFx (insert, slot, item); flash ("Effet : " + item.name); screen = Screen::Device; }
-                    else flash ("Plus de slot libre");
+                    if (slot >= 0) { studio.setInsertFx (insert, slot, item); flash (L ("Effet : ", "Effect: ") + item.name); screen = Screen::Device; }
+                    else flash (L ("Plus de slot libre", "No free slot left"));
                 }
                 break;
             case 2:
                 if (item.id == "dir") { if (button == 0 || button == 1) { browseDir = item.file; browseCursor = 0; refreshBrowse(); } break; }
                 if (item.kind == LoadableItem::Midi) { if (button <= 1) studio.importMidi (item.file, project.selectedChannel); break; }
                 if (button == 2) { studio.previewFile (item.file); break; }
-                if (button == 0) { studio.setChannelSample (project.selectedChannel, studio.loadSample (item.file)); flash ("Sample charge"); }
-                if (button == 1) { studio.addSamplerChannel (studio.loadSample (item.file)); flash ("Nouveau canal sampler"); }
+                if (button == 0) { studio.setChannelSample (project.selectedChannel, studio.loadSample (item.file)); flash (L ("Sample charge", "Sample loaded")); }
+                if (button == 1) { studio.addSamplerChannel (studio.loadSample (item.file)); flash (L ("Nouveau canal sampler", "New sampler track")); }
                 if (button == 3)
                 {
                     // vers la SESSION : boucle calée sur le tempo / la tonalité du set, ou one-shot avec un rythme de départ
@@ -1291,7 +1291,7 @@ namespace pushdj
                     {
                         const int idx = project.selectedChannel;
                         if (idx < trackOffset || idx >= trackOffset + 8) trackOffset = std::max (0, idx - 7);
-                        flash ("Ajoute a la session : " + ch->name);
+                        flash (L ("Ajoute a la session : ", "Added to session: ") + ch->name);
                     }
                 }
                 break;
@@ -1305,7 +1305,7 @@ namespace pushdj
                 if (button == 2) studio.previewFile (item.file);
                 if (button == 4 || button == 0) studio.loadDeck (0, item.file);
                 if (button == 5 || button == 1) studio.loadDeck (1, item.file);
-                if (button == 3) { studio.addSoundToSession (item.file, -1, -1); flash ("Ajoute a la session"); }
+                if (button == 3) { studio.addSoundToSession (item.file, -1, -1); flash (L ("Ajoute a la session", "Added to session")); }
                 break;
             case 5:
                 if (button == 0) { studio.loadProject (item.file); screen = Screen::Mix; }
@@ -1582,7 +1582,7 @@ namespace pushdj
             g.setColour (juce::Colour (0xff8a9099));
             const int k = studio.setKey();
             const juce::String keyTxt = k >= 0 ? "   SET " + Keys::camelot (k) + " " + Keys::name (k) : juce::String();
-            g.drawText (juce::String (project.bpm.load(), 1) + " BPM" + keyTxt + "   GAMME " + rootNames[scaleRoot] + " "
+            g.drawText (juce::String (project.bpm.load(), 1) + " BPM" + keyTxt + L ("   GAMME ", "   SCALE ") + rootNames[scaleRoot] + " "
                         + scales()[(size_t) scaleIndex].name + (autoScale ? " (auto)" : "") + "   "
                         + (sess ? juce::String (beat) + "/4" : juce::String (bar) + "." + juce::String (beat))
                         + "   " + (sess ? "SESSION" : eng.playMode.load() == PlayMode::Song ? "SONG" : "PAT")
@@ -1634,7 +1634,7 @@ namespace pushdj
                 else
                 {
                     g.setColour (juce::Colours::grey); g.setFont (font (18.0f));
-                    g.drawText ("Aucun device - appuyez sur ADD DEVICE", juce::Rectangle<int> (0, 60, 960, 40), juce::Justification::centred);
+                    g.drawText (L ("Aucun device - appuyez sur ADD DEVICE", "No device - press ADD DEVICE"), juce::Rectangle<int> (0, 60, 960, 40), juce::Justification::centred);
                 }
                 break;
             }
@@ -1692,7 +1692,7 @@ namespace pushdj
             }
             case Screen::Clip:
             {
-                paintHeader (g, { "-1 MESURE", "+1 MESURE", "DOUBLER", "QUANTIF.", "EFFACER", "CLONER", "NOUVEAU", "COULEUR" }, 0, -1);
+                paintHeader (g, { L ("-1 MESURE", "-1 BAR"), L ("+1 MESURE", "+1 BAR"), L ("DOUBLER", "DOUBLE"), L ("QUANTIF.", "QUANTIZE"), L ("EFFACER", "CLEAR"), L ("CLONER", "CLONE"), L ("NOUVEAU", "NEW"), L ("COULEUR", "COLOR") }, 0, -1);
                 juce::StringArray lower;
                 for (int i = 0; i < 8; ++i) lower.add (channelAt (i) ? channelAt (i)->name : juce::String());
                 paintHeader (g, lower, 140, project.selectedChannel - trackOffset);
@@ -1701,7 +1701,7 @@ namespace pushdj
                 g.setColour (p->colour); g.setFont (font (15.0f, true));
                 g.drawText (p->name + "  -  " + sel->name, juce::Rectangle<int> (6, 22, 500, 16), juce::Justification::centredLeft);
                 g.setFont (font (12.0f)); g.setColour (juce::Colour (0xff9aa1a9));
-                g.drawText ("Longueur " + juce::String (p->lengthTicks / (double) TICKS_PER_BAR, 2) + " mes.  |  enc1 longueur  enc2 transpo  enc3 velocite  enc4 pattern  enc5 swing",
+                g.drawText (L ("Longueur ", "Length ") + juce::String (p->lengthTicks / (double) TICKS_PER_BAR, 2) + L (" mes.  |  enc1 longueur  enc2 transpo  enc3 velocite  enc4 pattern  enc5 swing", " bars  |  enc1 length  enc2 transpose  enc3 velocity  enc4 pattern  enc5 swing"),
                             juce::Rectangle<int> (330, 22, 626, 16), juce::Justification::centredRight);
                 auto area = juce::Rectangle<float> (6, 42, 948, 94);
                 g.setColour (juce::Colour (0xff15181b)); g.fillRect (area);
@@ -1737,16 +1737,16 @@ namespace pushdj
             }
             case Screen::Browse:
             {
-                paintHeader (g, { "INSTRUMENTS", "EFFETS", "SAMPLES", "DRUMS", "MORCEAUX DJ", "PROJETS", "", "" }, 0, browseCategory);
+                paintHeader (g, { "INSTRUMENTS", L ("EFFETS", "EFFECTS"), "SAMPLES", "DRUMS", L ("MORCEAUX DJ", "DJ TRACKS"), L ("PROJETS", "PROJECTS"), "", "" }, 0, browseCategory);
                 juce::StringArray lower;
                 switch (browseCategory)
                 {
-                    case 0: lower = { browseNewChannel ? "CREER" : "REMPLACER", "NOUV. CANAL", "", "", "", "", "", "FERMER" }; break;
-                    case 1: lower = { "AJOUTER", "", "", "", "", "", "", "FERMER" }; break;
-                    case 2: lower = { "CHARGER", "NOUV. CANAL", "ECOUTER", "-> SESSION", "", "", "DOSSIER ^", "FERMER" }; break;
-                    case 3: lower = { "CHARGER", "NOUV. CANAL", "ECOUTER", "", "", "", "", "FERMER" }; break;
-                    case 4: lower = { "DECK A", "DECK B", "ECOUTER", "-> SESSION", "DECK A", "DECK B", "", "FERMER" }; break;
-                    case 5: lower = { "OUVRIR", "", "", "", "", "", "", "FERMER" }; break;
+                    case 0: lower = { browseNewChannel ? L ("CREER", "CREATE") : L ("REMPLACER", "REPLACE"), L ("NOUV. CANAL", "NEW TRACK"), "", "", "", "", "", L ("FERMER", "CLOSE") }; break;
+                    case 1: lower = { L ("AJOUTER", "ADD"), "", "", "", "", "", "", L ("FERMER", "CLOSE") }; break;
+                    case 2: lower = { L ("CHARGER", "LOAD"), L ("NOUV. CANAL", "NEW TRACK"), L ("ECOUTER", "PREVIEW"), "-> SESSION", "", "", L ("DOSSIER ^", "FOLDER ^"), L ("FERMER", "CLOSE") }; break;
+                    case 3: lower = { L ("CHARGER", "LOAD"), L ("NOUV. CANAL", "NEW TRACK"), L ("ECOUTER", "PREVIEW"), "", "", "", "", L ("FERMER", "CLOSE") }; break;
+                    case 4: lower = { "DECK A", "DECK B", L ("ECOUTER", "PREVIEW"), "-> SESSION", "DECK A", "DECK B", "", L ("FERMER", "CLOSE") }; break;
+                    case 5: lower = { L ("OUVRIR", "OPEN"), "", "", "", "", "", "", L ("FERMER", "CLOSE") }; break;
                     default: break;
                 }
                 paintHeader (g, lower, 140, -1);
@@ -1770,7 +1770,7 @@ namespace pushdj
                 if (browseItems.empty())
                 {
                     g.setColour (juce::Colours::grey); g.setFont (font (16.0f));
-                    g.drawText (browseCategory == 0 || browseCategory == 1 ? "Scannez vos plugins dans PushDJ (Options > Plugins)" : "Vide",
+                    g.drawText (browseCategory == 0 || browseCategory == 1 ? L ("Scannez vos plugins dans PushDJ (Options > Plugins)", "Scan your plugins in PushDJ (Options > Plugins)") : L ("Vide", "Empty"),
                                 juce::Rectangle<int> (0, 60, 960, 30), juce::Justification::centred);
                 }
                 break;
@@ -1778,7 +1778,7 @@ namespace pushdj
             case Screen::Scale:
             {
                 paintHeader (g, { "C", "C#", "D", "D#", "E", "F", "F#", "G" }, 0, scaleRoot < 8 ? scaleRoot : -1);
-                paintHeader (g, { "G#", "A", "A#", "B", autoScale ? "AUTO ON" : "AUTO OFF", inKey ? "IN KEY" : "CHROMA", "", "FERMER" }, 140, scaleRoot >= 8 ? scaleRoot - 8 : -1);
+                paintHeader (g, { "G#", "A", "A#", "B", autoScale ? "AUTO ON" : "AUTO OFF", inKey ? "IN KEY" : "CHROMA", "", L ("FERMER", "CLOSE") }, 140, scaleRoot >= 8 ? scaleRoot - 8 : -1);
                 g.setColour (juce::Colours::white); g.setFont (font (22.0f, true));
                 g.drawText (juce::String (rootNames[scaleRoot]) + " " + scales()[(size_t) scaleIndex].name, juce::Rectangle<int> (0, 40, 960, 30), juce::Justification::centred);
                 g.setFont (font (13.0f)); g.setColour (juce::Colour (0xff9aa1a9));
@@ -1787,18 +1787,18 @@ namespace pushdj
                 g.drawFittedText (list, juce::Rectangle<int> (10, 76, 940, 40), juce::Justification::centred, 2);
                 {
                     const int k = studio.setKey(), d = studio.setKeyDeck();
-                    g.drawText ((autoScale ? (k >= 0 ? "AUTO : suit le deck " + juce::String (d == 0 ? "A" : "B") + " (" + Keys::camelot (k) + " " + Keys::name (k) + ")"
-                                                     : juce::String ("AUTO : en attente d'un morceau sur un deck"))
-                                           : juce::String ("Manuel"))
-                                + "   Encodeur 1 : tonique   Encodeur 2 : gamme   Octave : " + juce::String (octave),
+                    g.drawText ((autoScale ? (k >= 0 ? L ("AUTO : suit le deck ", "AUTO: follows deck ") + juce::String (d == 0 ? "A" : "B") + " (" + Keys::camelot (k) + " " + Keys::name (k) + ")"
+                                                     : L ("AUTO : en attente d'un morceau sur un deck", "AUTO: waiting for a track on a deck"))
+                                           : L ("Manuel", "Manual"))
+                                + L ("   Encodeur 1 : tonique   Encodeur 2 : gamme   Octave : ", "   Encoder 1: root   Encoder 2: scale   Octave: ") + juce::String (octave),
                                 juce::Rectangle<int> (0, 118, 960, 16), juce::Justification::centred);
                 }
                 break;
             }
             case Screen::Setup:
             {
-                paintHeader (g, { "LED", "ECRAN", "VELOCITE", "QUANTIF.", "METRONOME", "DJ TEMPO", "SORTIE CUE", "DAW XFADER" }, 0, -1);
-                static const char* qn[] = { "Aucune", "1/4", "1 mesure", "2 mesures" };
+                paintHeader (g, { "LED", L ("ECRAN", "DISPLAY"), L ("VELOCITE", "VELOCITY"), L ("QUANTIF.", "QUANTIZE"), "METRONOME", "DJ TEMPO", L ("SORTIE CUE", "CUE OUT"), "DAW XFADER" }, 0, -1);
+                const juce::String qn[] = { L ("Aucune", "None"), "1/4", L ("1 mesure", "1 bar"), L ("2 mesures", "2 bars") };
                 int qi = 0; { static const int q[] = { 0, PPQ, TICKS_PER_BAR, TICKS_PER_BAR * 2 }; for (int k = 0; k < 4; ++k) if (q[k] == eng.launchQuantizeTicks.load()) qi = k; }
                 const juce::String vals[] = {
                     juce::String (ledBrightness), juce::String (displayBrightness), juce::String (velocityCurve, 2),
@@ -1812,7 +1812,7 @@ namespace pushdj
                     g.drawFittedText (vals[i], juce::Rectangle<int> (i * 120, 60, 120, 40), juce::Justification::centred, 2);
                 }
                 g.setColour (juce::Colour (0xff7b828a)); g.setFont (font (12.0f));
-                g.drawText (juce::String ("Push 2 ") + (display.isConnected() ? "ecran USB OK" : "ecran USB non detecte"), juce::Rectangle<int> (0, 118, 960, 16), juce::Justification::centred);
+                g.drawText (juce::String ("Push 2 ") + (display.isConnected() ? L ("ecran USB OK", "USB display OK") : L ("ecran USB non detecte", "USB display not detected")), juce::Rectangle<int> (0, 118, 960, 16), juce::Justification::centred);
                 break;
             }
             case Screen::DJ: djRender (g); break;
@@ -1839,7 +1839,7 @@ namespace pushdj
             {
                 applySetKey (k);
                 if (autoKeyApplied != -2 || padMode == PadMode::Note)
-                    flash ("Gamme : " + juce::String (rootNames[scaleRoot]) + " " + scales()[(size_t) scaleIndex].name + " (" + Keys::camelot (k) + ")");
+                    flash (L ("Gamme : ", "Scale: ") + juce::String (rootNames[scaleRoot]) + " " + scales()[(size_t) scaleIndex].name + " (" + Keys::camelot (k) + ")");
                 autoKeyApplied = k;
             }
         }

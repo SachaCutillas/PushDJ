@@ -19,10 +19,10 @@ namespace pushdj
         Studio& studio;
         LibraryEntry entry;
         juce::TextEditor comment;
-        juce::TextButton loadA { "Charger A" }, loadB { "Charger B" }, preview { "Ecouter" }, reanalyse { "Reanalyser" },
-                         reveal { "Finder" }, toPlaylist { "+ Dossier" };
+        juce::TextButton loadA { L ("Charger A", "Load A") }, loadB { L ("Charger B", "Load B") }, preview { L ("Ecouter", "Listen") }, reanalyse { L ("Reanalyser", "Reanalyse") },
+                         reveal { "Finder" }, toPlaylist { L ("+ Dossier", "+ Playlist") };
         // BPM DE JEU : tempo auquel le morceau se chargera sur un deck (hauteur inchangée)
-        juce::TextButton playDown { "- 1" }, playBpmBtn { "BPM DE JEU" }, playUp { "+ 1" }, playOrigin { "ORIGINE" };
+        juce::TextButton playDown { "- 1" }, playBpmBtn { L ("BPM DE JEU", "PLAY BPM") }, playUp { "+ 1" }, playOrigin { L ("ORIGINE", "ORIGINAL") };
         void changePlayBpm (double target);
         void askPlayBpm();
         juce::Rectangle<int> ratingR, colourR, infoR, compatR;
@@ -67,13 +67,13 @@ namespace pushdj
         Deck& deck;
         WaveformZoom zoom;
         WaveformOverview overview;
-        juce::TextButton play { "PLAY" }, back { "<< 4 T" }, fwd { "4 T >>" },
-                         gridEarly { "Grille <" }, gridLate { "Grille >" }, downbeat { "TEMPS 1 ICI" },
-                         barEnd { "FIN MESURE ICI" }, refine { "AFFINER ICI" },
-                         toA { "-> Deck A" }, toB { "-> Deck B" }, close { "Fermer" };
+        juce::TextButton play { "PLAY" }, back { L ("<< 4 T", "<< 4 BT") }, fwd { L ("4 T >>", "4 BT >>") },
+                         gridEarly { L ("Grille <", "Grid <") }, gridLate { L ("Grille >", "Grid >") }, downbeat { L ("TEMPS 1 ICI", "BEAT 1 HERE") },
+                         barEnd { L ("FIN MESURE ICI", "BAR END HERE") }, refine { L ("AFFINER ICI", "REFINE HERE") },
+                         toA { "-> Deck A" }, toB { "-> Deck B" }, close { L ("Fermer", "Close") };
         HoldButton cue { "CUE" }, memory { "MEMORY" };
         std::array<std::unique_ptr<HoldButton>, 8> pads;
-        juce::TextButton addNext { "+ Enchainer la selection" };
+        juce::TextButton addNext { L ("+ Enchainer la selection", "+ Play selection after") };
         juce::Rectangle<int> infoR, nextR;
         // enchaînements prévus après le morceau du lecteur : étiquettes cliquables
         struct Chip { juce::File file; juce::Rectangle<int> r, x; };
