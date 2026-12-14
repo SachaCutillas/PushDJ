@@ -74,4 +74,12 @@ C++20 avec [JUCE 8](https://juce.com).
 
 PushDJ est un projet personnel en version 0.1. Il ne fonctionne que sur macOS. L'interface est en français. Le logiciel s'appelait auparavant **TornaDAW** : au premier lancement, PushDJ reprend ses données (collection, kits LIVE, réglages, projets `.tdaw`).
 
+## Licence
+
+Copyright (C) 2026 les auteurs de PushDJ.
+
+PushDJ est un logiciel libre distribué sous la [GNU Affero General Public License v3.0](LICENSE) (AGPLv3) : vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, à condition de publier vos modifications sous la même licence, y compris quand le logiciel est utilisé à travers un réseau.
+
+PushDJ s'appuie sur [JUCE](https://juce.com), utilisé ici sous sa licence AGPLv3.
+
 PushDJ n'est ni affilié à Ableton, ni à Pioneer DJ, ni à Teenage Engineering. Push est une marque d'Ableton AG.
