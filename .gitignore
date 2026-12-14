@@ -1,0 +1,8 @@
+build/
+build-*/
+external/
+.DS_Store
+*.xcodeproj/
+
+# sorties des autotests (ex. TORNA_SESSION_TEST=1 écrit dans ./1/)
+/1/
