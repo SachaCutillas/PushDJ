@@ -1,6 +1,6 @@
 #include "DDJ400Controller.h"
 
-namespace torna
+namespace pushdj
 {
     DDJ400Controller::DDJ400Controller (Studio& s) : studio (s)
     {

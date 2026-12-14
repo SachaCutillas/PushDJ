@@ -10,7 +10,7 @@
 
 // Fichier compilé sans ARC (comme JUCE) : les objets créés par alloc sont libérés à la main.
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -224,7 +224,7 @@ namespace torna
                     name = bundle.isNotEmpty() ? bundle : juce::File (path).getFileName();
                 }
                 if (key.isEmpty() || name.isEmpty()) continue;
-                if (name.startsWithIgnoreCase ("TornaDAW")) continue;                        // jamais soi-même (larsen)
+                if (name.startsWithIgnoreCase ("PushDJ")) continue;                        // jamais soi-même (larsen)
                 if (isOut == 0 && (path.startsWith ("/System/") || path.startsWith ("/usr/") || path.startsWith ("/Library/"))) continue;   // services système muets
 
                 auto it = std::find_if (out.begin(), out.end(), [&] (const LiveSource& s) { return s.key == key; });
@@ -265,7 +265,7 @@ namespace torna
                 for (auto id : src.processObjects) [ids addObject: [NSNumber numberWithUnsignedInt: id]];
 
                 CATapDescription* desc = [[CATapDescription alloc] initStereoMixdownOfProcesses: ids];
-                [desc setName: @"TornaDAW Live"];
+                [desc setName: @"PushDJ Capture"];
                 [desc setPrivate: YES];
                 [desc setMuteBehavior: CATapMutedWhenTapped];   // l'app est coupée sur les enceintes pendant la capture
                 NSString* tapUID = [[desc UUID] UUIDString];
@@ -274,7 +274,7 @@ namespace torna
                 if (err != noErr || m.tapID == kAudioObjectUnknown)
                 {
                     m.tapID = kAudioObjectUnknown;
-                    error = "Capture refusee par macOS (" + juce::String ((int) err) + ") : autorisez TornaDAW dans "
+                    error = "Capture refusee par macOS (" + juce::String ((int) err) + ") : autorisez PushDJ dans "
                             "Reglages Systeme > Confidentialite et securite > Enregistrement de l'ecran et de l'audio";
                     return nullptr;
                 }
@@ -296,7 +296,7 @@ namespace torna
                 const auto outUID = cfStringProp (outDev, kAudioDevicePropertyDeviceUID);
                 NSString* aggUID = [[NSUUID UUID] UUIDString];
                 NSMutableDictionary* d = [NSMutableDictionary dictionary];
-                d[@kAudioAggregateDeviceNameKey] = @"TornaDAW Live";
+                d[@kAudioAggregateDeviceNameKey] = @"PushDJ Capture";
                 d[@kAudioAggregateDeviceUIDKey] = aggUID;
                 d[@kAudioAggregateDeviceIsPrivateKey] = @YES;
                 d[@kAudioAggregateDeviceIsStackedKey] = @NO;

@@ -1,7 +1,7 @@
 #include "Push2EditorView.h"
 #include "../Controllers/Push2Controller.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {

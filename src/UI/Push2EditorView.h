@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Onglet Push 2 : le Push 2 vu du dessus, en 2D. Chaque commande affiche ce qu'elle fait en mode DJ

@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     class ChannelRackView : public StudioView,
                             public juce::FileDragAndDropTarget,

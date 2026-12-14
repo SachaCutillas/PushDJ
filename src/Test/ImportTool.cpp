@@ -1,12 +1,12 @@
 // Import d'un dossier de morceaux sans interface (développement / première installation) :
-// TORNA_IMPORT=<dossier> : ajoute à la collection, reprend les données Rekordbox trouvées, analyse tout, enregistre.
+// PUSHDJ_IMPORT=<dossier> : ajoute à la collection, reprend les données Rekordbox trouvées, analyse tout, enregistre.
 #include "../Core/Studio.h"
 
-namespace torna
+namespace pushdj
 {
     int runImportTool (Studio& studio)
     {
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_IMPORT", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_IMPORT", {});
         if (dir.isEmpty()) return -1;
         auto& lib = *studio.library;
         const double t0 = juce::Time::getMillisecondCounterHiRes();

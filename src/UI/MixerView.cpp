@@ -1,6 +1,6 @@
 #include "MixerView.h"
 
-namespace torna
+namespace pushdj
 {
     MixerView::MixerView (Studio& s) : StudioView (s) {}
 
@@ -226,7 +226,7 @@ namespace torna
         juce::PopupMenu m, builtin, plugins;
         for (int k = 0; k < (int) items.size(); ++k)
             (items[(size_t) k].kind == LoadableItem::BuiltinEffect ? builtin : plugins).addItem (100 + k, items[(size_t) k].name);
-        m.addSubMenu ("Effets TornaDAW", builtin);
+        m.addSubMenu ("Effets PushDJ", builtin);
         m.addSubMenu ("Plugins (VST3 / AU)", plugins, plugins.getNumItems() > 0);
         if (has)
         {

@@ -1,7 +1,7 @@
 #pragma once
 #include "LiveKit.h"
 
-namespace torna
+namespace pushdj
 {
     class Studio;
 

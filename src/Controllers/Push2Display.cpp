@@ -1,10 +1,10 @@
 #include "Push2Display.h"
 
-#if TORNA_HAS_LIBUSB
+#if PUSHDJ_HAS_LIBUSB
  #include <libusb.h>
 #endif
 
-namespace torna
+namespace pushdj
 {
     static constexpr juce::uint16 ABLETON_VENDOR_ID = 0x2982;
     static constexpr juce::uint16 PUSH2_PRODUCT_ID = 0x1967;
@@ -14,7 +14,7 @@ namespace torna
     {
         pending.assign ((size_t) (lineBytes * height), 0);
         sending.assign ((size_t) (lineBytes * height), 0);
-       #if TORNA_HAS_LIBUSB
+       #if PUSHDJ_HAS_LIBUSB
         libusb_context* c = nullptr;
         if (! isTestProcessForPush() && libusb_init (&c) == 0) { ctx = c; startThread (juce::Thread::Priority::normal); }
        #endif
@@ -26,7 +26,7 @@ namespace torna
         juce::Thread::sleep (60);
         stopThread (3000);
         close();
-       #if TORNA_HAS_LIBUSB
+       #if PUSHDJ_HAS_LIBUSB
         if (ctx != nullptr) libusb_exit ((libusb_context*) ctx);
        #endif
     }
@@ -61,7 +61,7 @@ namespace torna
 
     bool Push2Display::open()
     {
-       #if TORNA_HAS_LIBUSB
+       #if PUSHDJ_HAS_LIBUSB
         auto* h = libusb_open_device_with_vid_pid ((libusb_context*) ctx, ABLETON_VENDOR_ID, PUSH2_PRODUCT_ID);
         if (h == nullptr) { if (lastOpenError != 1) pushLog ("ecran : Push introuvable en USB"); lastOpenError = 1; return false; }
         if (const int r = libusb_claim_interface (h, 0); r < 0)
@@ -83,7 +83,7 @@ namespace torna
 
     void Push2Display::close()
     {
-       #if TORNA_HAS_LIBUSB
+       #if PUSHDJ_HAS_LIBUSB
         if (handle != nullptr)
         {
             libusb_release_interface ((libusb_device_handle*) handle, 0);
@@ -96,7 +96,7 @@ namespace torna
 
     void Push2Display::run()
     {
-       #if TORNA_HAS_LIBUSB
+       #if PUSHDJ_HAS_LIBUSB
         unsigned char header[16] = { 0xFF, 0xCC, 0xAA, 0x88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         while (! threadShouldExit())
         {

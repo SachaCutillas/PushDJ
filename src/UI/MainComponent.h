@@ -11,7 +11,7 @@
 #include "Push2EditorView.h"
 #include "SettingsWindow.h"
 
-namespace torna
+namespace pushdj
 {
     class MainComponent : public juce::Component,
                           public juce::DragAndDropContainer,

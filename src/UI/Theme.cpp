@@ -1,8 +1,8 @@
 #include "Theme.h"
 
-namespace torna
+namespace pushdj
 {
-    TornaLookAndFeel::TornaLookAndFeel()
+    PushDJLookAndFeel::PushDJLookAndFeel()
     {
         using namespace Theme;
         setColour (juce::ResizableWindow::backgroundColourId, bg);
@@ -65,7 +65,7 @@ namespace torna
         setColourScheme (scheme);
     }
 
-    void TornaLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour& base, bool over, bool down)
+    void PushDJLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour& base, bool over, bool down)
     {
         auto r = b.getLocalBounds().toFloat().reduced (0.5f);
         auto c = b.getToggleState() ? b.findColour (juce::TextButton::buttonOnColourId) : base;
@@ -77,7 +77,7 @@ namespace torna
         g.drawRoundedRectangle (r, 3.0f, 1.0f);
     }
 
-    void TornaLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider& s)
+    void PushDJLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider& s)
     {
         auto r = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (2);
         const float rad = std::min (r.getWidth(), r.getHeight()) * 0.5f;
@@ -97,7 +97,7 @@ namespace torna
         g.fillPath (needle, juce::AffineTransform::rotation (ang).translated (c));
     }
 
-    void TornaLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float, float,
+    void PushDJLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float, float,
                                              juce::Slider::SliderStyle style, juce::Slider& s)
     {
         auto r = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h);
@@ -116,7 +116,7 @@ namespace torna
         else g.drawVerticalLine ((int) thumb.getCentreX(), thumb.getY() + 2, thumb.getBottom() - 2);
     }
 
-    void TornaLookAndFeel::drawTabButton (juce::TabBarButton& b, juce::Graphics& g, bool over, bool)
+    void PushDJLookAndFeel::drawTabButton (juce::TabBarButton& b, juce::Graphics& g, bool over, bool)
     {
         auto r = b.getLocalBounds().toFloat().reduced (1, 2);
         const bool front = b.isFrontTab();
@@ -128,7 +128,7 @@ namespace torna
         g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred);
     }
 
-    void TornaLookAndFeel::drawScrollbar (juce::Graphics& g, juce::ScrollBar&, int x, int y, int w, int h, bool vertical,
+    void PushDJLookAndFeel::drawScrollbar (juce::Graphics& g, juce::ScrollBar&, int x, int y, int w, int h, bool vertical,
                                           int thumbStart, int thumbSize, bool over, bool down)
     {
         g.setColour (Theme::bgDarker);

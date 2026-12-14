@@ -1,7 +1,7 @@
 #pragma once
 #include "../DJ/DJEngine.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Voie LIVE du mixer DJ : 4 decks de stems (drums, basse, voix, synthés) en SYNC sur l'horloge maître.

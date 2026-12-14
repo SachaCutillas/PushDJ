@@ -6,15 +6,15 @@
 #include "UI/PrepView.h"
 #include "Engine/MacAudioDevices.h"
 
-namespace torna { int runGridTest(); int runLiveSelfTest(); int runDJSelfTest(); int runSessionSelfTest (Studio&); int runImportTool (Studio&); int runLiveKitTest(); int runLiveKitBatch(); }
+namespace pushdj { int runGridTest(); int runLiveSelfTest(); int runDJSelfTest(); int runSessionSelfTest (Studio&); int runImportTool (Studio&); int runLiveKitTest(); int runLiveKitBatch(); }
 
-namespace torna
+namespace pushdj
 {
     class MainWindow : public juce::DocumentWindow
     {
     public:
         explicit MainWindow (Studio& s)
-            : DocumentWindow ("TornaDAW", Theme::bg, juce::DocumentWindow::allButtons)
+            : DocumentWindow ("PushDJ", Theme::bg, juce::DocumentWindow::allButtons)
         {
             setUsingNativeTitleBar (true);
             content = new MainComponent (s);
@@ -32,25 +32,25 @@ namespace torna
     };
 }
 
-class TornaApp : public juce::JUCEApplication
+class PushDJApp : public juce::JUCEApplication
 {
 public:
-    const juce::String getApplicationName() override { return "TornaDAW"; }
+    const juce::String getApplicationName() override { return "PushDJ"; }
     const juce::String getApplicationVersion() override { return "0.1.0"; }
-    bool moreThanOneInstanceAllowed() override { return torna::isPluginScanChild() || juce::SystemStats::getEnvironmentVariable ("TORNA_GLIDE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_LEDTRAFFIC_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_PUSHGUARD_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_AUTOMASTER_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPLIVE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_PLUGINSCAN_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_DJ_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_CLICK_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_GRID_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_LIVE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_BATCH", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEPANEL_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_SESSION_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_IMPORT", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_AUDIO_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_PREP_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_SPLICE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_SAMPLER_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("TORNA_PUSHMAP_TEST", {}).isNotEmpty(); }
+    bool moreThanOneInstanceAllowed() override { return pushdj::isPluginScanChild() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GLIDE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LEDTRAFFIC_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PUSHGUARD_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_AUTOMASTER_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPLIVE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PLUGINSCAN_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_DJ_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_CLICK_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GRID_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_BATCH", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEPANEL_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SESSION_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_IMPORT", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_AUDIO_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PREP_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SPLICE_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SAMPLER_TEST", {}).isNotEmpty() || juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PUSHMAP_TEST", {}).isNotEmpty(); }
 
     void initialise (const juce::String& commandLine) override
     {
-        if (const int r = torna::runPluginScanChild(); r >= 0) { setApplicationReturnValue (r); quit(); return; }   // copie qui scanne un plugin
-        if (const int r = torna::runGridTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_PLUGINSCAN_TEST", {}).isNotEmpty())
+        if (const int r = pushdj::runPluginScanChild(); r >= 0) { setApplicationReturnValue (r); quit(); return; }   // copie qui scanne un plugin
+        if (const int r = pushdj::runGridTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PLUGINSCAN_TEST", {}).isNotEmpty())
         {
             // test (développement) : scan hors processus de tous les VST3, sans toucher aux réglages
             juce::AudioPluginFormatManager fm; fm.addDefaultFormats();
-            juce::KnownPluginList list; list.setCustomScanner (std::make_unique<torna::OutOfProcessPluginScanner>());
+            juce::KnownPluginList list; list.setCustomScanner (std::make_unique<pushdj::OutOfProcessPluginScanner>());
             for (auto* f : fm.getFormats())
             {
-                if (f->getName() != juce::SystemStats::getEnvironmentVariable ("TORNA_PLUGINSCAN_TEST", "VST3")) continue;
+                if (f->getName() != juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PLUGINSCAN_TEST", "VST3")) continue;
                 juce::PluginDirectoryScanner sc (list, *f, f->getDefaultLocationsToSearch(), true, juce::File(), false);
                 juce::String name; const auto t0 = juce::Time::getMillisecondCounter();
                 while (sc.scanNextFile (true, name)) std::printf ("  %s\n", name.toRawUTF8());
@@ -60,25 +60,25 @@ public:
             }
             quit(); return;
         }
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_SPLICE_TEST", {}).isNotEmpty())
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SPLICE_TEST", {}).isNotEmpty())
         {
             // test (développement) : bibliothèque Splice locale
-            const auto all = torna::SpliceLibrary::scan();
-            std::printf ("Splice : %s, %d son(s)\n", torna::SpliceLibrary::isInstalled() ? "installe" : "absent", (int) all.size());
+            const auto all = pushdj::SpliceLibrary::scan();
+            std::printf ("Splice : %s, %d son(s)\n", pushdj::SpliceLibrary::isInstalled() ? "installe" : "absent", (int) all.size());
             for (auto& x : all)
                 std::printf ("%-5s %-6s %5.0f %-4s %-28.28s %s\n", x.isLoop ? "LOOP" : "SHOT", x.category.toRawUTF8(), x.bpm,
-                             x.key >= 0 ? torna::Keys::camelot (x.key).toRawUTF8() : "-", x.pack.toRawUTF8(), x.name.toRawUTF8());
+                             x.key >= 0 ? pushdj::Keys::camelot (x.key).toRawUTF8() : "-", x.pack.toRawUTF8(), x.name.toRawUTF8());
             quit(); return;
         }
-        if (const int r = torna::runDJSelfTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        if (const int r = torna::runLiveSelfTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        if (const int r = torna::runLiveKitTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        if (const int r = torna::runLiveKitBatch(); r >= 0) { setApplicationReturnValue (r); quit(); return; }   // préparation LIVE en lot
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_AUDIO_TEST", {}).isNotEmpty())
+        if (const int r = pushdj::runDJSelfTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        if (const int r = pushdj::runLiveSelfTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        if (const int r = pushdj::runLiveKitTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        if (const int r = pushdj::runLiveKitBatch(); r >= 0) { setApplicationReturnValue (r); quit(); return; }   // préparation LIVE en lot
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_AUDIO_TEST", {}).isNotEmpty())
         {
             // test (développement) : cartes son et création de la carte agrégée DJ
-            const torna::macaudio::OutputDevice* spk = nullptr; const torna::macaudio::OutputDevice* hp = nullptr;
-            const auto devs = torna::macaudio::outputDevices();
+            const pushdj::macaudio::OutputDevice* spk = nullptr; const pushdj::macaudio::OutputDevice* hp = nullptr;
+            const auto devs = pushdj::macaudio::outputDevices();
             for (auto& d : devs)
             {
                 std::printf ("%-32s %-40s out %d in %d%s\n", d.name.toRawUTF8(), d.uid.toRawUTF8(), d.outputs, d.inputs, d.isAggregate ? " (agregat)" : "");
@@ -88,7 +88,7 @@ public:
             if (spk != nullptr && hp != nullptr)
             {
                 juce::String name; int mainOuts = 0;
-                const auto err = torna::macaudio::createDJAggregate (spk->uid, hp->uid, name, mainOuts);
+                const auto err = pushdj::macaudio::createDJAggregate (spk->uid, hp->uid, name, mainOuts);
                 std::printf ("agregat : %s (%s), sorties enceintes %d\n", err.isEmpty() ? "OK" : err.toRawUTF8(), name.toRawUTF8(), mainOuts);
                 juce::AudioDeviceManager dm;
                 dm.initialise (0, 4, nullptr, false);
@@ -97,18 +97,18 @@ public:
             quit(); return;
         }
         juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
-        studio = std::make_unique<torna::Studio>();
-        if (const int r = torna::runSessionSelfTest (*studio); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        if (const int r = torna::runImportTool (*studio); r >= 0) { setApplicationReturnValue (r); quit(); return; }
-        window = std::make_unique<torna::MainWindow> (*studio);
+        studio = std::make_unique<pushdj::Studio>();
+        if (const int r = pushdj::runSessionSelfTest (*studio); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        if (const int r = pushdj::runImportTool (*studio); r >= 0) { setApplicationReturnValue (r); quit(); return; }
+        window = std::make_unique<pushdj::MainWindow> (*studio);
         const auto f = juce::File (commandLine.unquoted().trim());
-        if (commandLine.isNotEmpty() && f.hasFileExtension ("tdaw") && f.existsAsFile()) studio->loadProject (f);
+        if (commandLine.isNotEmpty() && f.hasFileExtension ("pushdj;tdaw") && f.existsAsFile()) studio->loadProject (f);
         runSelfTest();
     }
 
-    // Mode test (développement) : TORNA_SNAPSHOT_DIR=<dossier> exporte une image de chaque vue puis quitte.
-    // TORNA_TEST_TRACK_A / _B : morceaux à charger sur les decks.
-    // Mode test (développement) : TORNA_PREP_TEST=<morceau> ouvre le lecteur de l'onglet Préparation (muet) et
+    // Mode test (développement) : PUSHDJ_SNAPSHOT_DIR=<dossier> exporte une image de chaque vue puis quitte.
+    // PUSHDJ_TEST_TRACK_A / _B : morceaux à charger sur les decks.
+    // Mode test (développement) : PUSHDJ_PREP_TEST=<morceau> ouvre le lecteur de l'onglet Préparation (muet) et
     // y envoie de vrais clics souris (PLAY, glisser sur la forme d'onde), puis affiche l'état du deck et quitte.
     template <typename T> static T* findChildOfType (juce::Component* c)
     {
@@ -150,7 +150,7 @@ public:
         juce::Timer::callAfterDelay (3000, [this, state, log]
         {
             state ("apres Ecouter (3 s)");
-            auto* player = findChildOfType<torna::PrepPlayer> (window->content);
+            auto* player = findChildOfType<pushdj::PrepPlayer> (window->content);
             if (player == nullptr || ! player->isShowing()) { log ("lecteur introuvable / cache"); quit(); return; }
             log ("lecteur " + player->getScreenBounds().toString());
             auto* play = findButton (player, "PAUSE");
@@ -163,7 +163,7 @@ public:
             juce::Timer::callAfterDelay (1000, [this, state, log, player]
             {
                 state ("apres clic PLAY (1 s)");
-                auto* zoom = findChildOfType<torna::WaveformZoom> (player);
+                auto* zoom = findChildOfType<pushdj::WaveformZoom> (player);
                 auto* hit = window->content->getComponentAt (window->content->getLocalPoint (zoom, zoom->getLocalBounds().getCentre()));
                 log ("sous la forme d'onde : " + (hit != nullptr ? juce::String (typeid (*hit).name()) : juce::String ("rien")));
                 const auto c = zoom->getLocalBounds().getCentre();
@@ -173,7 +173,7 @@ public:
                 juce::Timer::callAfterDelay (500, [this, state, log, player]
                 {
                     state ("apres glisser de 300 px vers la gauche");
-                    auto* ov = findChildOfType<torna::WaveformOverview> (player);
+                    auto* ov = findChildOfType<pushdj::WaveformOverview> (player);
                     auto& k = studio->dj.deckP;
                     mouse (*ov, { ov->getWidth() / 2, ov->getHeight() / 2 }, true);
                     mouse (*ov, { ov->getWidth() / 2, ov->getHeight() / 2 }, false);
@@ -186,14 +186,14 @@ public:
     }
 
     // Suite du test Préparation : BPM corrigé à la main (TEMPS 1 ICI, FIN MESURE ICI, AFFINER ICI) par de vrais clics.
-    // Le "vrai" BPM simulé = 2/3 de la grille actuelle (morceau ternaire compté trop vite). Collection : TORNA_LIBRARY_DIR.
-    void runPrepBpmTest (torna::PrepPlayer* player)
+    // Le "vrai" BPM simulé = 2/3 de la grille actuelle (morceau ternaire compté trop vite). Collection : PUSHDJ_LIBRARY_DIR.
+    void runPrepBpmTest (pushdj::PrepPlayer* player)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
         auto& k = studio->dj.deckP;
         auto t = k.getTrack();
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIBRARY_DIR", {}).isEmpty() || t == nullptr || t->bpm <= 0)
-        { log ("BPM manuel : saute (TORNA_LIBRARY_DIR manquant ou pas de grille)"); quit(); return; }
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIBRARY_DIR", {}).isEmpty() || t == nullptr || t->bpm <= 0)
+        { log ("BPM manuel : saute (PUSHDJ_LIBRARY_DIR manquant ou pas de grille)"); quit(); return; }
         if (k.playing.load()) k.playPause();
         auto click = [this] (juce::Component* p, const juce::String& text)
         {
@@ -235,11 +235,11 @@ public:
                                                                      && std::abs (studio->library->info (t2->file).bpm - 97.0) < 1e-9);
                     // ---- BPM DE JEU (fiche du morceau) : 97 -> 90, chargé à 90 sur un deck, hauteur inchangée ----
                     const auto f = t2->file;
-                    auto* insp = findChildOfType<torna::TrackInspector> (window->content);
+                    auto* insp = findChildOfType<pushdj::TrackInspector> (window->content);
                     if (insp != nullptr) insp->show (studio->library->info (f));
                     k.keyLock = false;
                     studio->setTrackPlayBpm (f, 91.0);
-                    const auto bpmNow = [this] (torna::Deck& d) { return d.effectiveBpm (studio->project.bpm.load()); };
+                    const auto bpmNow = [this] (pushdj::Deck& d) { return d.effectiveBpm (studio->project.bpm.load()); };
                     check ("BPM DE JEU 91 : collection (BPM d'origine 97 garde)", std::abs (studio->library->info (f).playBpm - 91.0) < 1e-9
                                                                                 && std::abs (studio->library->info (f).bpm - 97.0) < 1e-9);
                     check ("lecteur de preparation a 91 BPM, Master Tempo (hauteur inchangee)", std::abs (bpmNow (k) - 91.0) < 0.01 && k.keyLock.load());
@@ -259,7 +259,7 @@ public:
                     {
                         log ("  deck A charge : " + juce::String (bpmNow (A), 3) + " BPM (origine " + juce::String (A.getTrack() != nullptr ? A.getTrack()->bpm : 0.0, 2) + ")");
                         check ("charge sur le deck A : directement a 90 BPM, Master Tempo", A.getTrack() != nullptr && std::abs (bpmNow (A) - 90.0) < 0.01 && A.keyLock.load());
-                        auto* insp2 = findChildOfType<torna::TrackInspector> (window->content);
+                        auto* insp2 = findChildOfType<pushdj::TrackInspector> (window->content);
                         if (insp2 != nullptr) insp2->show (studio->library->info (f));
                         auto* bo = insp2 != nullptr ? findButton (insp2, "ORIGINE") : nullptr;
                         if (bo != nullptr && bo->onClick) bo->onClick();
@@ -274,17 +274,17 @@ public:
         });
     }
 
-    // suite de TORNA_SAMPLER_TEST : KSHMR Vol. 4 (FL Studio) dans l'arborescence, boucle au tempo du MASTER sans changer la hauteur
-    void runSamplerTreeTest (torna::DJSamplerPanel& sp, std::function<void (const juce::String&)> log)
+    // suite de PUSHDJ_SAMPLER_TEST : KSHMR Vol. 4 (FL Studio) dans l'arborescence, boucle au tempo du MASTER sans changer la hauteur
+    void runSamplerTreeTest (pushdj::DJSamplerPanel& sp, std::function<void (const juce::String&)> log)
     {
         int bad = 0;
         auto check = [&] (bool ok, const juce::String& what) { if (! ok) ++bad; log ("  " + what + (ok ? "  ok" : "  ECHEC")); };
-        const auto packs = torna::SpliceLibrary::bundledPacks();
+        const auto packs = pushdj::SpliceLibrary::bundledPacks();
         check (! packs.isEmpty(), "KSHMR Vol. 4 trouve : " + (packs.isEmpty() ? juce::String ("non") : packs[0].getFullPathName()));
         if (packs.isEmpty()) { log ("ARBORESCENCE : " + juce::String (bad) + " ECHEC(S)"); return; }
         const auto k = packs[0];
         int n = 0, loops = 0, withBpm = 0, withKey = 0;
-        const torna::LoopSample* bassLoop = nullptr;
+        const pushdj::LoopSample* bassLoop = nullptr;
         for (auto& x : sp.sounds())
             if (x.file.isAChildOf (k))
             {
@@ -317,7 +317,7 @@ public:
             bool found = false;
             for (auto& c : studio->project.channels)
                 if (studio->project.sessionSlot (c->id, 2) >= 0)
-                    if (auto* s = dynamic_cast<torna::SamplerProcessor*> (c->processor.get()))
+                    if (auto* s = dynamic_cast<pushdj::SamplerProcessor*> (c->processor.get()))
                     {
                         found = true;
                         check (s->isWarp() && ! s->isKeyFollow() && s->keyTranspose() == 0,
@@ -328,7 +328,7 @@ public:
             {
                 const double rate = studio->project.bpm.load() / smp->loopBpm;
                 const auto t0 = juce::Time::getMillisecondCounterHiRes();
-                auto st = torna::stretchedCopy (*smp, rate);
+                auto st = pushdj::stretchedCopy (*smp, rate);
                 const double ms = juce::Time::getMillisecondCounterHiRes() - t0;
                 const double want = smp->buffer.getNumSamples() / rate;
                 check (st != nullptr && std::abs (st->buffer.getNumSamples() - want) < 2.0 && st->buffer.getMagnitude (0, st->buffer.getNumSamples()) > 0.01f,
@@ -340,8 +340,8 @@ public:
         log (bad == 0 ? "ARBORESCENCE + BOUCLES KSHMR : TOUT OK" : "ARBORESCENCE + BOUCLES KSHMR : " + juce::String (bad) + " ECHEC(S)");
     }
 
-    // Mode test (développement) : TORNA_SAMPLER_TEST=<morceau> : deck A MASTER (muet), boucle Splice + pattern du DAW
-    // lancés depuis l'onglet SAMPLER & BOUCLES, puis vérifie qu'elles jouent au tempo du deck. TORNA_SNAPSHOT_DIR : image.
+    // Mode test (développement) : PUSHDJ_SAMPLER_TEST=<morceau> : deck A MASTER (muet), boucle Splice + pattern du DAW
+    // lancés depuis l'onglet SAMPLER & BOUCLES, puis vérifie qu'elles jouent au tempo du deck. PUSHDJ_SNAPSHOT_DIR : image.
     void runSamplerTest (const juce::String& track)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
@@ -352,7 +352,7 @@ public:
         studio->dj.dawOnMaster = false;          // muet : le DAW ne sort pas
         studio->dj.deckA.trim = -100.0f;
         window->content->showView (2);
-        auto* dj = findChildOfType<torna::DJView> (window->content);
+        auto* dj = findChildOfType<pushdj::DJView> (window->content);
         dj->showSampler (true);
         auto& sp = dj->samplerPanel();
         studio->loadDeck (0, juce::File (track), [this] { studio->deckToMaster (0); studio->dj.deckA.playPause(); });
@@ -361,7 +361,7 @@ public:
             int bad = 0;
             auto chk = [&] (const juce::String& name, int bpm, int key, bool loop)
             {
-                const auto x = torna::SpliceLibrary::fromFileName (juce::File ("/tmp/x/" + name + ".wav"));
+                const auto x = pushdj::SpliceLibrary::fromFileName (juce::File ("/tmp/x/" + name + ".wav"));
                 const bool ok = (int) x.bpm == bpm && (key < -1 || x.key == key) && x.isLoop == loop;
                 if (! ok) ++bad;
                 log ("  nom \"" + name + "\" -> " + (x.isLoop ? "LOOP " : "SHOT ") + juce::String ((int) x.bpm) + " BPM, ton " + juce::String (x.key) + (ok ? "  ok" : "  ECHEC"));
@@ -382,7 +382,7 @@ public:
             log ("sons trouves : " + juce::String ((int) sp.sounds().size()) + (sp.isScanning() ? " (lecture en cours)" : ""));
             runSamplerTreeTest (sp, log);
             // boucle Splice au tempo le plus éloigné du deck
-            const torna::LoopSample* pick = nullptr;
+            const pushdj::LoopSample* pick = nullptr;
             for (auto& x : sp.sounds()) if (x.isLoop && x.category == "drums" && (pick == nullptr || std::abs (x.bpm - 126) < std::abs (pick->bpm - 126))) pick = &x;
             if (pick != nullptr) { log ("boucle 1 <- " + pick->name + " (" + juce::String (pick->bpm) + " BPM)"); sp.setLoopSound (0, pick->file); }
             int pid = -1;
@@ -397,11 +397,11 @@ public:
                      + " BPM, crete DAW " + juce::String (studio->project.inserts[0]->peakL.load(), 3));
                 for (auto& c : studio->project.channels)
                     if (c->playingScene.load() >= 0)
-                        if (auto* s = dynamic_cast<torna::SamplerProcessor*> (c->processor.get()))
+                        if (auto* s = dynamic_cast<pushdj::SamplerProcessor*> (c->processor.get()))
                             if (auto smp = s->getSample(); smp != nullptr && smp->isLoop)
                                 log ("  canal " + c->name + " : boucle " + juce::String (smp->loopBpm, 1) + " BPM x " + juce::String (studio->project.bpm.load() / smp->loopBpm, 3)
                                      + " -> " + juce::String (studio->project.bpm.load(), 2) + " BPM, " + juce::String (smp->loopBeats) + " temps");
-                const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+                const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
                 if (dir.isNotEmpty())
                 {
                     auto img = window->content->createComponentSnapshot (window->content->getLocalBounds(), true, 1.0f);
@@ -413,7 +413,7 @@ public:
         });
     }
 
-    // suite de TORNA_GLIDE_TEST : deck touché en dernier (souris, encodeur) et TOUCH STRIP = tempo de ce deck
+    // suite de PUSHDJ_GLIDE_TEST : deck touché en dernier (souris, encodeur) et TOUCH STRIP = tempo de ce deck
     template <typename T> void collectOfType (juce::Component* c, std::vector<T*>& out)
     {
         if (auto* t = dynamic_cast<T*> (c)) out.push_back (t);
@@ -423,7 +423,7 @@ public:
     {
         auto& A = studio->dj.deckA;
         log ("deck de la strip avant : " + juce::String (studio->tempoDeck.load() == 0 ? "A" : "B"));
-        std::vector<torna::DeckPanel*> decks;
+        std::vector<pushdj::DeckPanel*> decks;
         collectOfType (window->content, decks);
         if (decks.size() >= 2)
         {
@@ -444,7 +444,7 @@ public:
                 const double b1 = A.effectiveBpm (studio->project.bpm.load());
                 log ("1/8 de strip vers le haut : A " + juce::String (b0, 2) + " -> " + juce::String (b1, 2) + " BPM" + (b1 > b0 + 0.1 && std::abs ((A.tempoSlider.load() - s0) - 0.125f) < 0.01f ? "  ok" : "  ECHEC"));
                 midi (juce::MidiMessage::noteOff (1, 12));
-                const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+                const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
                 if (dir.isNotEmpty())
                 {
                     juce::File pf (dir + "/push_strip.png"); pf.deleteFile();
@@ -462,7 +462,7 @@ public:
         });
     }
 
-    // Mode test (développement) : TORNA_SNAPLIVE_TEST=<morceau A> + TORNA_TEST_TRACK_B (+ TORNA_LIBRARY_DIR = copie) :
+    // Mode test (développement) : PUSHDJ_SNAPLIVE_TEST=<morceau A> + PUSHDJ_TEST_TRACK_B (+ PUSHDJ_LIBRARY_DIR = copie) :
     // calage SYNC dans l'app réelle (moteur audio, PLAY depuis le fil de l'interface) : A joue (MASTER), B en SYNC
     // est lancé depuis son cue à différents moments du temps de A ; le cue de B doit tomber sur le temps le plus proche.
     struct PollTimer : juce::Timer { std::function<void()> f; void timerCallback() override { f(); } };
@@ -470,12 +470,12 @@ public:
     void runSnapLiveTest (const juce::String& trackA)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIBRARY_DIR", {}).isEmpty()) { log ("TORNA_LIBRARY_DIR manquant"); quit(); return; }
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIBRARY_DIR", {}).isEmpty()) { log ("PUSHDJ_LIBRARY_DIR manquant"); quit(); return; }
         auto& dj = studio->dj; auto& A = dj.deckA; auto& B = dj.deckB;
         dj.dawOnMaster = false;
         A.trim = -100.0f; B.trim = -100.0f;
         studio->loadDeck (0, juce::File (trackA));
-        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
         juce::Timer::callAfterDelay (6000, [this, log, &A, &B]
         {
             A.tempoSlider = 0.0f; A.playPause(); studio->deckToMaster (0);
@@ -514,7 +514,7 @@ public:
                     const double a = A.beatPosition(), f = a - std::floor (a);
                     if (std::abs (f - target) > 0.012) return;
                     *press = a;
-                    if (juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPLIVE_MODE", {}) == "cue")
+                    if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPLIVE_MODE", {}) == "cue")
                     {
                         B.cueDown();                         // CUE tenu (pré-écoute depuis le cue)...
                         juce::Timer::callAfterDelay (150, [&B] { B.playPause(); B.cueUp(); });   // ... PLAY puis on lâche CUE
@@ -526,7 +526,7 @@ public:
                 const double cueOnA = A.beatPosition() - (B.beatPosition() - cueBeat);
                 // un peu après un temps (<= 1/4) : ce temps ; sinon (avant le temps) : le temps suivant, après une attente
                 const double frac = *press - std::floor (*press);
-                const double want = frac <= torna::Deck::launchLateBeats ? std::floor (*press) : std::ceil (*press);
+                const double want = frac <= pushdj::Deck::launchLateBeats ? std::floor (*press) : std::ceil (*press);
                 const bool ok = std::abs (cueOnA - want) < 0.05;
                 if (! ok) ++*fails;
                 log ("  appui phase " + juce::String (*press - std::floor (*press), 2) + " (temps A " + juce::String (*press, 2) + ") : cue de B sur le temps A "
@@ -537,12 +537,12 @@ public:
         });
     }
 
-    // Mode test (développement) : TORNA_AUTOMASTER_TEST=<morceau A> + TORNA_TEST_TRACK_B (+ TORNA_LIBRARY_DIR = copie) :
+    // Mode test (développement) : PUSHDJ_AUTOMASTER_TEST=<morceau A> + PUSHDJ_TEST_TRACK_B (+ PUSHDJ_LIBRARY_DIR = copie) :
     // enchaînement A -> B ; le master passe au deck à l'antenne et SYNC est coupé, sans changement de BPM.
     void runAutoMasterTest (const juce::String& trackA)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIBRARY_DIR", {}).isEmpty()) { log ("TORNA_LIBRARY_DIR manquant"); quit(); return; }
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIBRARY_DIR", {}).isEmpty()) { log ("PUSHDJ_LIBRARY_DIR manquant"); quit(); return; }
         auto fails = std::make_shared<int> (0);
         auto chk = [log, fails] (bool c, const juce::String& w) { log (juce::String (c ? "OK    " : "ECHEC ") + w); if (! c) ++*fails; };
         {
@@ -554,7 +554,7 @@ public:
         A.trim = -100.0f; B.trim = -100.0f;                // muet (le fader, lui, compte pour "a l'antenne")
         A.fader = 1.0f; B.fader = 1.0f; dj.crossfader = -1.0f;
         studio->loadDeck (0, juce::File (trackA));
-        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
         auto steps = std::make_shared<std::vector<std::pair<int, std::function<void()>>>>();
         auto bpmB = std::make_shared<double> (0.0), bpmA = std::make_shared<double> (0.0);
         auto daw = [this] { return studio->project.bpm.load(); };
@@ -611,7 +611,7 @@ public:
             chk (dj.masterDeck.load() == 0 && ! A.syncOn.load(), "A seul a l'antenne : A master, SYNC coupe");
             // ---- charger un morceau coupe le SYNC du deck ----
             B.setSync (true, 0.0);
-            studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+            studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
         } });
         steps->push_back ({ 3000, [=, &dj, &A, &B]
         {
@@ -623,7 +623,7 @@ public:
             A.setSync (true, 0.0);
             *bpmA = A.effectiveBpm (daw());
             log ("  A joue en SYNC a " + juce::String (*bpmA, 3) + " BPM, B MASTER a l'arret ; on charge un morceau a " + juce::String (B.getTrack()->bpm, 2) + " BPM sur B");
-            studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+            studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
         } });
         steps->push_back ({ 3000, [=, &dj, &A, &B]
         {
@@ -662,7 +662,7 @@ public:
         (*run) (0);
     }
 
-    // Mode test (développement) : TORNA_PUSHGUARD_TEST=1 : chien de garde "Push muet" (ports MIDI fermés pendant le
+    // Mode test (développement) : PUSHDJ_PUSHGUARD_TEST=1 : chien de garde "Push muet" (ports MIDI fermés pendant le
     // rafraîchissement du Push) sur une sortie MIDI virtuelle ; le vrai Push n'est jamais ouvert.
     void runPushGuardTest()
     {
@@ -676,14 +676,14 @@ public:
         });
     }
 
-    // Mode test (développement) : TORNA_LEDTRAFFIC_TEST=<morceau A avec stems> (+ TORNA_TEST_TRACK_B) : messages de LED envoyés
+    // Mode test (développement) : PUSHDJ_LEDTRAFFIC_TEST=<morceau A avec stems> (+ PUSHDJ_TEST_TRACK_B) : messages de LED envoyés
     // au Push par seconde (page DJ, vue STEMS via ADD DEVICE), puis la page MIXER (LPF, JOG bloqué aux bouts, TEMPO)
     void runLedTrafficTest (const juce::String& trackA)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
         auto fails = std::make_shared<int> (0);
         auto chk = [log, fails] (bool c, const juce::String& w) { log (juce::String (c ? "OK    " : "ECHEC ") + w); if (! c) ++*fails; };
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
         auto shot = [this, dir] (const juce::String& name)
         {
             if (dir.isEmpty()) return;
@@ -695,7 +695,7 @@ public:
         window->content->showView (2);
         studio->dj.deckA.fader = 0.0f; studio->dj.deckB.fader = 0.0f;   // muet
         studio->loadDeck (0, juce::File (trackA));
-        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
 
         // étapes espacées de 150 ms (les commandes du Push sont traitées en asynchrone)
         auto steps = std::make_shared<std::vector<std::function<void()>>>();
@@ -714,7 +714,7 @@ public:
         auto& S = *steps;
         S.push_back ([&A] { A.playPause(); });
         S.push_back ([&push, chk, traffic] { push.setDJPage (0); const int t = traffic ("page PILOTAGE (deck A joue)"); chk (t < 30, "page DJ : trafic LED raisonnable (" + juce::String (t) + " / s)"); });
-        S.push_back ([btn] { btn (torna::Push2Controller::AddDevice); });
+        S.push_back ([btn] { btn (pushdj::Push2Controller::AddDevice); });
         S.push_back ([this, chk, traffic, shot]
         {
             chk (studio->push->isLiveStems(), "ADD DEVICE : vue STEMS (" + studio->liveSet->deckStemsState (0) + ")");
@@ -722,7 +722,7 @@ public:
             const int t = traffic ("vue STEMS");
             chk (t < 30, "vue STEMS : trafic LED raisonnable (" + juce::String (t) + " / s)");
         });
-        S.push_back ([btn] { btn (torna::Push2Controller::AddDevice); });
+        S.push_back ([btn] { btn (pushdj::Push2Controller::AddDevice); });
         S.push_back ([this, chk] { chk (! studio->push->isLiveStems() && studio->push->getDJPage() == 0, "ADD DEVICE : retour aux pads DJ (page " + juce::String (studio->push->getDJPage()) + ")"); });
         // ---- PILOTAGE : LPF / JOG / TEMPO / VOLUME ----
         S.push_back ([&push, chk, shot]
@@ -741,7 +741,7 @@ public:
             dj.deckA.eqLow = -20.0f; dj.deckA.eqHi = 4.0f; dj.deckA.killMid = true; dj.deckA.filterOn = false;
             dj.deckB.eqLow = -40.0f; dj.deckB.eqMid = -6.0f; dj.deckB.killHi = true;
             shot ("push_pilotage_filtres.png");
-            btn (torna::Push2Controller::LowerRow + 1);                       // RESET FILTRE A
+            btn (pushdj::Push2Controller::LowerRow + 1);                       // RESET FILTRE A
         });
         S.push_back ([this, chk, btn]
         {
@@ -751,7 +751,7 @@ public:
                  && ! dj.deckA.killLow.load() && ! dj.deckA.killMid.load() && ! dj.deckA.killHi.load(),
                  "PILOTAGE bas 2 = RESET FILTRE A (PILOTAGE, COLOR FX, EQ LOW MID HIGH du MIXER, coupures)");
             chk (dj.deckB.mixFilter.load() < -0.3f && dj.deckB.filter.load() > 0.1f && dj.deckB.eqLow.load() < -30.0f && dj.deckB.killHi.load(), "RESET A ne touche pas B");
-            btn (torna::Push2Controller::LowerRow + 5);                       // RESET FILTRE B
+            btn (pushdj::Push2Controller::LowerRow + 5);                       // RESET FILTRE B
         });
         S.push_back ([this, chk, btn]
         {
@@ -759,19 +759,19 @@ public:
             chk (dj.deckB.mixFilter.load() == 0.0f && dj.deckB.filter.load() == 0.0f && dj.deckB.eqLow.load() == 0.0f && dj.deckB.eqMid.load() == 0.0f
                  && ! dj.deckB.killHi.load(), "PILOTAGE bas 6 = RESET FILTRE B (filtres + EQ)");
             dj.deckB.pfl = false;
-            btn (torna::Push2Controller::LowerRow + 4);                       // B CASQUE
+            btn (pushdj::Push2Controller::LowerRow + 4);                       // B CASQUE
         });
         S.push_back ([this, chk, btn]
         {
             chk (studio->dj.deckB.pfl.load(), "PILOTAGE bas 5 = B CASQUE");
-            btn (torna::Push2Controller::LowerRow + 4);                       // retour en salle
+            btn (pushdj::Push2Controller::LowerRow + 4);                       // retour en salle
         });
         auto upN = std::make_shared<int> (0);
-        S.push_back ([this, btn, upN] { *upN = studio->upNext.size(); btn (torna::Push2Controller::LowerRow + 7); });   // + A SUIVRE
+        S.push_back ([this, btn, upN] { *upN = studio->upNext.size(); btn (pushdj::Push2Controller::LowerRow + 7); });   // + A SUIVRE
         S.push_back ([this, chk, btn, upN]
         {
             chk (studio->upNext.size() != *upN && ! studio->dj.deckB.pfl.load(), "PILOTAGE bas 8 = + A SUIVRE (et plus B CASQUE)");
-            btn (torna::Push2Controller::LowerRow + 7);                       // retire
+            btn (pushdj::Push2Controller::LowerRow + 7);                       // retire
         });
         // ---- SAMPLES (ex-page TEMPO) : volume des boucles / samples, salle / casque, filtre master ; bas = 8 boucles ----
         auto vol0 = std::make_shared<float> (0.0f);
@@ -790,21 +790,21 @@ public:
             const float v = studio->project.inserts[0]->volume;
             chk (v > *vol0 + 0.05f, "SAMPLES VOL : monte (" + juce::String (*vol0, 2) + " -> " + juce::String (v, 2) + ")");
             studio->project.inserts[0]->volume = 0.8f;
-            auto* djv = findChildOfType<torna::DJView> (window->content);
+            auto* djv = findChildOfType<pushdj::DJView> (window->content);
             int pid = -1;
             for (auto& p : studio->project.patterns) { int n = 0; for (auto& [c, v2] : p->notes) n += (int) v2.size(); if (n > 0) { pid = p->id; break; } }
             if (djv != nullptr && pid >= 0) djv->samplerPanel().setLoopPattern (0, pid);
             chk (studio->samplerLoopState (0) == 1, "boucle 1 prete (pattern du DAW)");
         });
-        S.push_back ([btn, shot] { shot ("push_samples.png"); btn (torna::Push2Controller::LowerRow + 0); });     // BOUCLE 1
+        S.push_back ([btn, shot] { shot ("push_samples.png"); btn (pushdj::Push2Controller::LowerRow + 0); });     // BOUCLE 1
         S.push_back ([] {});
         S.push_back ([this, chk, &push, btn]
         {
             const int st = studio->samplerLoopState (0);
             chk (st == 2 || st == 3, "SAMPLES bas 1 = lance la boucle 1 (etat " + juce::String (st) + ")");
-            push.simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Shift, 127));
-            btn (torna::Push2Controller::LowerRow + 5);                       // SHIFT + bas = STOP TOUT
-            push.simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Shift, 0));
+            push.simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Shift, 127));
+            btn (pushdj::Push2Controller::LowerRow + 5);                       // SHIFT + bas = STOP TOUT
+            push.simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Shift, 0));
         });
         S.push_back ([] {});
         S.push_back ([this, chk, &push, shot]
@@ -835,11 +835,11 @@ public:
                                  push.simulateMidi (juce::MidiMessage::noteOn (1, 1, (juce::uint8) 0)); A.jogSearch (-100000); });
         S.push_back ([&A, chk] { chk (A.positionSeconds() >= 0.0, "RECHERCHE : jamais avant le debut (" + juce::String (A.positionSeconds(), 3) + " s)"); });
         // ---- MIX : page MIXER, 2e appui = SORTIES ----
-        S.push_back ([btn] { btn (torna::Push2Controller::Mix); });
-        S.push_back ([this, chk, shot, btn] { chk (studio->push->getDJPage() == 4 && ! studio->push->outputsPage(), "MIX : page MIXER"); shot ("push_mixer.png"); btn (torna::Push2Controller::Mix); });
+        S.push_back ([btn] { btn (pushdj::Push2Controller::Mix); });
+        S.push_back ([this, chk, shot, btn] { chk (studio->push->getDJPage() == 4 && ! studio->push->outputsPage(), "MIX : page MIXER"); shot ("push_mixer.png"); btn (pushdj::Push2Controller::Mix); });
         S.push_back ([this, chk, shot] { chk (studio->push->outputsPage(), "MIX 2e appui : SORTIES (" + studio->push->djParamName (4, 0) + ")"); shot ("push_sorties.png"); });
         // ---- BIBLIO : BPM et tonalité actuels ----
-        S.push_back ([this, btn] { studio->deckToMaster (0); btn (torna::Push2Controller::Browse); });
+        S.push_back ([this, btn] { studio->deckToMaster (0); btn (pushdj::Push2Controller::Browse); });
         S.push_back ([this, chk, shot] { chk (studio->push->getDJPage() == 6, "BROWSE : page BIBLIO"); shot ("push_biblio.png"); });
         // ---- rangée du bas des pads DJ : stems du deck (A en a, B non) ----
         auto pad = [&push] (int p) { push.simulateMidi (juce::MidiMessage::noteOn (1, 36 + p, (juce::uint8) 100)); push.simulateMidi (juce::MidiMessage::noteOff (1, 36 + p)); };
@@ -855,9 +855,9 @@ public:
         S.push_back ([this, chk, pad, &push]
         {
             chk (studio->dj.deckA.stemOn[0].load(), "pad bas 1 : DRUMS de A remis");
-            push.simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Shift, 127));
+            push.simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Shift, 127));
             pad (2);
-            push.simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Shift, 0));
+            push.simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Shift, 0));
         });
         S.push_back ([this, chk, pad]
         {
@@ -908,12 +908,12 @@ public:
         juce::Timer::callAfterDelay (5000, [run] { (*run) (0); });
     }
 
-    // Mode test (développement) : TORNA_GLIDE_TEST=<morceau A> (+ TORNA_TEST_TRACK_B) : encodeur "-> B" de la page TEMPO du Push
-    // (MIDI simulé) : le deck A doit arriver exactement au BPM du deck B ; TORNA_SNAPSHOT_DIR : vue DJ + écran du Push.
+    // Mode test (développement) : PUSHDJ_GLIDE_TEST=<morceau A> (+ PUSHDJ_TEST_TRACK_B) : encodeur "-> B" de la page TEMPO du Push
+    // (MIDI simulé) : le deck A doit arriver exactement au BPM du deck B ; PUSHDJ_SNAPSHOT_DIR : vue DJ + écran du Push.
     void runGlideTest (const juce::String& trackA)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
         auto shot = [this, dir] (const juce::String& name)
         {
             if (dir.isEmpty()) return;
@@ -927,7 +927,7 @@ public:
         studio->push->enterDJMode();
         window->content->showView (2);
         studio->loadDeck (0, juce::File (trackA));
-        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_B", {})));
+        studio->loadDeck (1, juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_B", {})));
         juce::Timer::callAfterDelay (3500, [this, log, shot]
         {
             // (la barre A -> B est sur l'écran des decks ; la page 3 du Push est devenue SAMPLES)
@@ -992,12 +992,12 @@ public:
         });
     }
 
-    // Mode test (développement) : TORNA_PUSHMAP_TEST=<morceau> : commandes du Push réattribuées (éditeur), messages MIDI
-    // simulés, vérifie l'effet ; TORNA_SNAPSHOT_DIR : images de l'éditeur et de l'écran du Push.
+    // Mode test (développement) : PUSHDJ_PUSHMAP_TEST=<morceau> : commandes du Push réattribuées (éditeur), messages MIDI
+    // simulés, vérifie l'effet ; PUSHDJ_SNAPSHOT_DIR : images de l'éditeur et de l'écran du Push.
     void runPushMapTest (const juce::String& track)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
         auto shot = [this, dir] (const juce::String& name)
         {
             if (dir.isEmpty()) return;
@@ -1055,12 +1055,12 @@ public:
         });
     }
 
-    // Mode test (développement) : TORNA_LIVEPANEL_TEST=<morceau déjà préparé en kit LIVE> : fiche de l'onglet Préparation
-    // (panneau LIVE), chargement du kit, lancement d'une section depuis le Push (page LIVE). TORNA_SNAPSHOT_DIR : images.
+    // Mode test (développement) : PUSHDJ_LIVEPANEL_TEST=<morceau déjà préparé en kit LIVE> : fiche de l'onglet Préparation
+    // (panneau LIVE), chargement du kit, lancement d'une section depuis le Push (page LIVE). PUSHDJ_SNAPSHOT_DIR : images.
     void runLivePanelTest (const juce::String& track)
     {
         auto log = [] (const juce::String& s) { std::printf ("%s\n", s.toRawUTF8()); std::fflush (stdout); };
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
         auto shot = [this, dir] (const juce::String& name)
         {
             if (dir.isEmpty()) return;
@@ -1069,7 +1069,7 @@ public:
             juce::FileOutputStream os (out); juce::PNGImageFormat().writeImageToStream (img, os);
         };
         const juce::File f (track);
-        if (! torna::LiveKit::exists (f)) { log ("ECHEC pas de kit LIVE pour ce morceau (TORNA_LIVE_DIR ?)"); setApplicationReturnValue (1); quit(); return; }
+        if (! pushdj::LiveKit::exists (f)) { log ("ECHEC pas de kit LIVE pour ce morceau (PUSHDJ_LIVE_DIR ?)"); setApplicationReturnValue (1); quit(); return; }
         studio->dj.live->fader = 0.0f;                // muet pendant le test
         window->content->showView (8);
         auto e = studio->library->info (f);
@@ -1077,7 +1077,7 @@ public:
         if (e.title.isEmpty()) e.title = f.getFileNameWithoutExtension();
         juce::Timer::callAfterDelay (700, [this, log, shot, f, e]
         {
-            if (auto* insp = findChildOfType<torna::TrackInspector> (window->content)) insp->show (e);
+            if (auto* insp = findChildOfType<pushdj::TrackInspector> (window->content)) insp->show (e);
             else log ("ECHEC fiche introuvable");
             window->content->repaint();
             shot ("livepanel0.png");
@@ -1088,13 +1088,13 @@ public:
                 log (k != nullptr ? "OK    kit charge : " + k->title + ", synthe " + studio->liveSet->synthName() : juce::String ("ECHEC kit non charge"));
                 auto cc = [this] (int n, int v) { studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, n, v)); };
                 studio->push->enterDJMode();
-                cc (torna::Push2Controller::Session, 127); cc (torna::Push2Controller::Session, 0);   // mode LIVE (page LIVE)
+                cc (pushdj::Push2Controller::Session, 127); cc (pushdj::Push2Controller::Session, 0);   // mode LIVE (page LIVE)
                 studio->liveSet->launchSection (2, true);
                 juce::Timer::callAfterDelay (1500, [this, log, shot, f]
                 {
                     log (juce::String (studio->push->isLiveMode() && studio->push->getDJPage() == 13 ? "OK" : "ECHEC") + "    Push : SESSION -> mode LIVE, page LIVE  (DJ " + juce::String ((int) studio->push->isDJMode()) + ", LIVE " + juce::String ((int) studio->push->isLiveMode()) + ", page " + juce::String (studio->push->getDJPage()) + ")");
                     // écran du Push (page LIVE)
-                    if (const auto d = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}); d.isNotEmpty())
+                    if (const auto d = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}); d.isNotEmpty())
                     {
                         auto img = studio->push->renderNow();
                         juce::File out (d + "/livepushscreen.png"); out.deleteFile();
@@ -1102,9 +1102,9 @@ public:
                     }
                     window->content->showView (8);
                     auto e2 = studio->library->info (f); e2.file = f;
-                    if (auto* insp = findChildOfType<torna::TrackInspector> (window->content)) insp->show (e2);
+                    if (auto* insp = findChildOfType<pushdj::TrackInspector> (window->content)) insp->show (e2);
                     int playing = 0;
-                    for (int s = 0; s < torna::live::numStems; ++s) playing += studio->liveSet->playingSection (s) == 2 ? 1 : 0;
+                    for (int s = 0; s < pushdj::live::numStems; ++s) playing += studio->liveSet->playingSection (s) == 2 ? 1 : 0;
                     log ("stems en jeu sur la section 3 : " + juce::String (playing));
                     juce::Timer::callAfterDelay (400, [this, log, shot, playing, f]
                     {
@@ -1115,8 +1115,8 @@ public:
                     {
                         shot ("livepush.png");
                         // page VOIX : SESSION une 2e fois, puis un pad (phrase 1 = pad en haut à gauche)
-                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Session, 127));
-                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Session, 0));
+                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Session, 127));
+                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Session, 0));
                         juce::Timer::callAfterDelay (300, [this, log, shot, playing, f]
                         {
                             log (juce::String (studio->push->isLiveVox() ? "OK" : "ECHEC") + "    Push : SESSION -> page VOIX");
@@ -1128,7 +1128,7 @@ public:
                                 const int vs = studio->liveSet->voxPlayingSlot();
                                 log (juce::String (vs == 0 ? "OK" : "ECHEC") + "    VOIX : le pad joue la phrase 1 (case " + juce::String (vs) + ")");
                                 shot ("livevox.png");
-                                if (const auto d = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}); d.isNotEmpty())
+                                if (const auto d = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}); d.isNotEmpty())
                                 {
                                     auto img = studio->push->renderNow();
                                     juce::File out (d + "/livevoxscreen.png"); out.deleteFile();
@@ -1152,9 +1152,9 @@ public:
     {
         auto note = [this] (int pad) { studio->push->simulateMidi (juce::MidiMessage::noteOn (1, 36 + pad, (juce::uint8) 100));
                                        studio->push->simulateMidi (juce::MidiMessage::noteOff (1, 36 + pad)); };
-        auto screenShot = [] (torna::Studio& st, const juce::String& name)
+        auto screenShot = [] (pushdj::Studio& st, const juce::String& name)
         {
-            if (const auto d = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}); d.isNotEmpty())
+            if (const auto d = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}); d.isNotEmpty())
             {
                 auto img = st.push->renderNow();
                 juce::File out (d + "/" + name); out.deleteFile();
@@ -1173,8 +1173,8 @@ public:
             auto chk = [log, fails] (bool c, const juce::String& w) { log (juce::String (c ? "OK    " : "ECHEC ") + w); if (! c) ++*fails; };
             chk (ds.ready && studio->dj.deckA.hasStems(), "STEMS rattaches au deck A (" + studio->liveSet->deckStemsState (0) + ", " + juce::String ((int) ds.blocks.size()) + " blocs)");
             // SESSION : VOIX -> STEMS
-            studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Session, 127));
-            studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Session, 0));
+            studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Session, 127));
+            studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Session, 0));
             juce::Timer::callAfterDelay (300, [this, log, shot, note, screenShot, fails, chk]
             {
                 auto& A = studio->dj.deckA;
@@ -1189,8 +1189,8 @@ public:
                     juce::Timer::callAfterDelay (300, [this, log, shot, note, screenShot, fails, chk, &A]
                     {
                         chk (A.stemOn[2].load() && ! A.stemOn[0].load() && ! A.stemOn[1].load() && ! A.stemOn[3].load(), "SOLO VOIX");
-                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Scene1 + 4, 127));
-                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, torna::Push2Controller::Scene1 + 4, 0));
+                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Scene1 + 4, 127));
+                        studio->push->simulateMidi (juce::MidiMessage::controllerEvent (1, pushdj::Push2Controller::Scene1 + 4, 0));
                         juce::Timer::callAfterDelay (300, [this, log, shot, note, screenShot, fails, chk, &A]
                         {
                             bool all = true; for (auto& o : A.stemOn) all &= o.load();
@@ -1240,24 +1240,24 @@ public:
 
     void runSelfTest()
     {
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEPANEL_TEST", {}); t.isNotEmpty()) { runLivePanelTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_PUSHMAP_TEST", {}); t.isNotEmpty()) { runPushMapTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_GLIDE_TEST", {}); t.isNotEmpty()) { runGlideTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_LEDTRAFFIC_TEST", {}); t.isNotEmpty()) { runLedTrafficTest (t); return; }
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_PUSHGUARD_TEST", {}).isNotEmpty()) { runPushGuardTest(); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_AUTOMASTER_TEST", {}); t.isNotEmpty()) { runAutoMasterTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPLIVE_TEST", {}); t.isNotEmpty()) { runSnapLiveTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_SAMPLER_TEST", {}); t.isNotEmpty()) { runSamplerTest (t); return; }
-        if (const auto t = juce::SystemStats::getEnvironmentVariable ("TORNA_PREP_TEST", {}); t.isNotEmpty()) { runPrepTest (t); return; }
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {});
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEPANEL_TEST", {}); t.isNotEmpty()) { runLivePanelTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PUSHMAP_TEST", {}); t.isNotEmpty()) { runPushMapTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GLIDE_TEST", {}); t.isNotEmpty()) { runGlideTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LEDTRAFFIC_TEST", {}); t.isNotEmpty()) { runLedTrafficTest (t); return; }
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PUSHGUARD_TEST", {}).isNotEmpty()) { runPushGuardTest(); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_AUTOMASTER_TEST", {}); t.isNotEmpty()) { runAutoMasterTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPLIVE_TEST", {}); t.isNotEmpty()) { runSnapLiveTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SAMPLER_TEST", {}); t.isNotEmpty()) { runSamplerTest (t); return; }
+        if (const auto t = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PREP_TEST", {}); t.isNotEmpty()) { runPrepTest (t); return; }
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {});
         if (dir.isEmpty()) return;
         for (int d = 0; d < 2; ++d)
         {
-            const auto t = juce::SystemStats::getEnvironmentVariable (d == 0 ? "TORNA_TEST_TRACK_A" : "TORNA_TEST_TRACK_B", {});
+            const auto t = juce::SystemStats::getEnvironmentVariable (d == 0 ? "PUSHDJ_TEST_TRACK_A" : "PUSHDJ_TEST_TRACK_B", {});
             if (t.isNotEmpty()) studio->loadDeck (d, juce::File (t));
             // lecteur de l'onglet Préparation (sans lecture : pas de son pendant le test)
             if (t.isNotEmpty() && d == 0)
-                studio->loadDeck (torna::DJEngine::prepDeck, juce::File (t), [this] { studio->dj.deckP.seekSeconds (61.3); });
+                studio->loadDeck (pushdj::DJEngine::prepDeck, juce::File (t), [this] { studio->dj.deckP.seekSeconds (61.3); });
         }
         auto views = std::make_shared<std::vector<int>> (std::vector<int> { 0, 4, 5, 1, 2, 8 });
         auto step = std::make_shared<std::function<void (size_t)>>();
@@ -1265,7 +1265,7 @@ public:
         {
             if (i >= views->size())
             {
-                studio->engine.playMode = torna::PlayMode::Song;
+                studio->engine.playMode = pushdj::PlayMode::Song;
                 studio->exportWav (juce::File (dir + "/export.wav"));
                 quit();
                 return;
@@ -1340,15 +1340,15 @@ public:
     void anotherInstanceStarted (const juce::String& commandLine) override
     {
         const auto f = juce::File (commandLine.unquoted().trim());
-        if (studio != nullptr && f.hasFileExtension ("tdaw") && f.existsAsFile())
+        if (studio != nullptr && f.hasFileExtension ("pushdj;tdaw") && f.existsAsFile())
             window->content->confirmDiscard ([this, f] { studio->loadProject (f); });
     }
 
 private:
-    torna::TornaLookAndFeel lnf;
-    std::unique_ptr<torna::Studio> studio;
-    std::unique_ptr<torna::MainWindow> window;
+    pushdj::PushDJLookAndFeel lnf;
+    std::unique_ptr<pushdj::Studio> studio;
+    std::unique_ptr<pushdj::MainWindow> window;
     bool quitting = false;
 };
 
-START_JUCE_APPLICATION (TornaApp)
+START_JUCE_APPLICATION (PushDJApp)

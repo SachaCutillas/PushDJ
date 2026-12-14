@@ -1,11 +1,11 @@
-// Vérification des grilles (développement) : TORNA_GRID_TEST=<rekordbox.xml> [TORNA_GRID_LIMIT=n]
-// Pour chaque morceau qui a une grille Rekordbox : décodage comme dans l'application, analyse TornaDAW,
+// Vérification des grilles (développement) : PUSHDJ_GRID_TEST=<rekordbox.xml> [PUSHDJ_GRID_LIMIT=n]
+// Pour chaque morceau qui a une grille Rekordbox : décodage comme dans l'application, analyse PushDJ,
 // et mesure de l'écart entre les attaques réelles et la grille Rekordbox (et la nôtre).
 #include "../DJ/BeatGrid.h"
 #include "../DJ/DJEngine.h"
 #include "../DJ/Library.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -29,9 +29,9 @@ namespace torna
 
     int runGridTest()
     {
-        auto xmlPath = juce::SystemStats::getEnvironmentVariable ("TORNA_GRID_TEST", {});
+        auto xmlPath = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GRID_TEST", {});
         if (xmlPath.isEmpty()) return -1;
-        const int limit = juce::SystemStats::getEnvironmentVariable ("TORNA_GRID_LIMIT", "100000").getIntValue();
+        const int limit = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GRID_LIMIT", "100000").getIntValue();
         if (xmlPath == "synth")
         {
             // kick synthétique : 128 BPM, premier temps à 0,300 s, charleys sur les contretemps
@@ -61,7 +61,7 @@ namespace torna
         }
         if (xmlPath.startsWith ("file:"))
         {
-            // un fichier : notre analyse + vérification d'un tempo donné (TORNA_GRID_BPM)
+            // un fichier : notre analyse + vérification d'un tempo donné (PUSHDJ_GRID_BPM)
             juce::AudioFormatManager fm; fm.registerBasicFormats();
             const juce::File f (xmlPath.substring (5));
             std::unique_ptr<juce::AudioFormatReader> rd (fm.createReaderFor (f));
@@ -74,7 +74,7 @@ namespace torna
             OnsetEnvelope env;
             const auto g = analyseGrid (mono.data(), n, rd->sampleRate, &env);
             std::printf ("%s : %.4f BPM first %.4f conf %.2f jitter %.1f\n", f.getFileName().toRawUTF8(), g.bpm, g.firstBeat, g.confidence, g.jitterMs);
-            for (auto b : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("TORNA_GRID_BPM", {}), ",", ""))
+            for (auto b : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GRID_BPM", {}), ",", ""))
             {
                 const double bpm = b.getDoubleValue();
                 if (bpm <= 0) continue;
@@ -89,7 +89,7 @@ namespace torna
             if (merged) xmlPath = xmlPath.fromFirstOccurrenceOf (":", false, false);
             else xmlPath = xmlPath.substring (4);
             // image de contrôle : forme d'onde zoomée (graves en orange, tout en gris) + grille, à plusieurs endroits
-            // TORNA_GRID_TEST="img:<fichier>|<bpm>|<premier temps>|<sortie.png>"
+            // PUSHDJ_GRID_TEST="img:<fichier>|<bpm>|<premier temps>|<sortie.png>"
             const auto parts = juce::StringArray::fromTokens (xmlPath, "|", "");
             if (parts.size() < 4) return 1;
             juce::AudioFormatManager fm; fm.registerBasicFormats();
@@ -206,8 +206,8 @@ namespace torna
         }
         if (xmlPath == "library")
         {
-            // analyse de fond d'une collection (TORNA_LIBRARY_DIR = copie) jusqu'au bout
-            if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIBRARY_DIR", {}).isEmpty()) { std::printf ("TORNA_LIBRARY_DIR manquant\n"); return 1; }
+            // analyse de fond d'une collection (PUSHDJ_LIBRARY_DIR = copie) jusqu'au bout
+            if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIBRARY_DIR", {}).isEmpty()) { std::printf ("PUSHDJ_LIBRARY_DIR manquant\n"); return 1; }
             juce::AudioFormatManager fm;
             fm.registerBasicFormats();
             const auto t0 = juce::Time::getMillisecondCounterHiRes();
@@ -290,7 +290,7 @@ namespace torna
                 const auto ob = detectBpm (all.data() + start, count, sr);
                 double oldD = 0;
                 if (ob.bpm > 0) oldD = std::remainder (start / sr + ob.firstBeat - tr.down, beat) * 1000.0;
-                const auto dbg = juce::SystemStats::getEnvironmentVariable ("TORNA_GRID_DEBUG", {});
+                const auto dbg = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_GRID_DEBUG", {});
                 if (dbg.isNotEmpty() && tr.file.getFileName().containsIgnoreCase (dbg))
                 {
                     // histogramme (32 cases par temps Rekordbox) de l'énergie des attaques par bande

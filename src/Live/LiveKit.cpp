@@ -1,7 +1,8 @@
 #include "LiveKit.h"
+#include "../Engine/BuiltinProcessors.h"
 #include "../DJ/StreamFetch.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     namespace live
@@ -30,8 +31,8 @@ namespace torna
     //==============================================================================
     juce::File LiveKit::rootDir()
     {
-        // TORNA_LIVE_DIR : autre dossier (tests)
-        const auto env = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVE_DIR", {});
+        // PUSHDJ_LIVE_DIR : autre dossier (tests)
+        const auto env = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVE_DIR", {});
         auto d = env.isNotEmpty() ? juce::File (env) : appDataDir().getChildFile ("Live");
         d.createDirectory();
         return d;
@@ -56,7 +57,7 @@ namespace torna
 
     bool LiveKit::save() const
     {
-        juce::XmlElement x ("TORNA_LIVE_KIT");
+        juce::XmlElement x ("PUSHDJ_LIVE_KIT");
         x.setAttribute ("version", version);
         x.setAttribute ("engine", engine);
         x.setAttribute ("source", source.getFullPathName());
@@ -110,7 +111,7 @@ namespace torna
     {
         if (! exists (src)) return nullptr;
         auto x = juce::XmlDocument::parse (dirFor (src).getChildFile ("kit.xml"));
-        if (x == nullptr || ! x->hasTagName ("TORNA_LIVE_KIT")) return nullptr;
+        if (x == nullptr || ! x->hasTagName ("PUSHDJ_LIVE_KIT")) return nullptr;
         auto k = std::make_unique<LiveKit>();
         k->source = src;
         k->version = x->getIntAttribute ("version", 1);
@@ -127,7 +128,7 @@ namespace torna
         k->gainDb = (float) x->getDoubleAttribute ("gainDb");
         k->stemGain = (float) x->getDoubleAttribute ("stemGain", 1.0);
         k->numChops = x->getIntAttribute ("chops");
-        k->synth = x->getStringAttribute ("synth");
+        k->synth = canonicalBuiltinId (x->getStringAttribute ("synth"));
         int c = 0;
         for (auto* sec : x->getChildWithTagNameIterator ("SECTION"))
         {
@@ -449,7 +450,7 @@ namespace torna
         kit->bpm = info.bpm;
         kit->sampleRate = sr;
         kit->gainDb = info.autoGainDb();
-        kit->synth = "torna.synth";
+        kit->synth = "pushdj.synth";
         if (kit->bpm <= 0) { error = "BPM inconnu (analysez d'abord le morceau)"; return nullptr; }
         const int n = stems[0].getNumSamples();
         for (auto& b : stems) if (b.getNumSamples() != n || b.getNumChannels() < 2) { error = "stems incomplets"; return nullptr; }
@@ -677,7 +678,7 @@ namespace torna
             clusters.erase (clusters.begin() + bj);
         }
         std::sort (clusters.begin(), clusters.end(), [] (const auto& x, const auto& y) { return x[0] < y[0]; });   // ordre du morceau
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_DEBUG", {}).isNotEmpty())
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_DEBUG", {}).isNotEmpty())
         {
             std::printf ("decalage des phrases : %d mesures\n", offset);
             for (int i = 0; i < nb; ++i)
@@ -801,7 +802,7 @@ namespace torna
     namespace
     {
         // audio-separator veut "ffmpeg" dans le PATH : celui de Homebrew, sinon celui livré avec l'outil (imageio-ffmpeg),
-        // exposé sous le nom "ffmpeg" dans ~/Library/Application Support/TornaDAW/bin
+        // exposé sous le nom "ffmpeg" dans ~/Library/Application Support/PushDJ/bin
         juce::String separatorPath (const juce::File& tool)
         {
             juce::StringArray dirs;
@@ -943,7 +944,7 @@ namespace torna
             const auto demucs = findDemucs();
             if (! separator.existsAsFile() && ! demucs.existsAsFile()) return installHint();
 
-            // 1. décodage par TornaDAW (comme les decks) -> WAV flottant (pas de normalisation : l'équilibre des stems est gardé)
+            // 1. décodage par PushDJ (comme les decks) -> WAV flottant (pas de normalisation : l'équilibre des stems est gardé)
             setStage ("decodage", 0.03f);
             juce::AudioBuffer<float> src;
             double srcRate = 44100.0;

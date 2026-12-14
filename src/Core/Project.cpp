@@ -1,6 +1,6 @@
 #include "Project.h"
 
-namespace torna
+namespace pushdj
 {
     void SampleData::computePeaks()
     {

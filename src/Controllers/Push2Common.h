@@ -2,7 +2,7 @@
 #include "../Core/Common.h"
 
 // Définitions partagées par Push2Controller.cpp et Push2DJ.cpp
-namespace torna
+namespace pushdj
 {
     namespace push2
     {

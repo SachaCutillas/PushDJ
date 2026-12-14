@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     class SettingsWindow : public juce::DocumentWindow
     {

@@ -2,7 +2,7 @@
 #include "Push2Common.h"
 #include "../DJ/Analysis.h"
 
-namespace torna
+namespace pushdj
 {
     using namespace push2;
 
@@ -28,7 +28,7 @@ namespace torna
     //==============================================================================
     Push2Controller::Push2Controller (Studio& s) : studio (s), project (s.project)
     {
-        pushLog ("---- TornaDAW demarre");
+        pushLog ("---- PushDJ demarre");
         for (auto& p : padNote) p = -1;
         for (auto& p : padChannel) p = -1;
         for (auto& p : djPressMode) p = -1;
@@ -46,7 +46,7 @@ namespace torna
     Push2Controller::~Push2Controller()
     {
         stopTimer();
-        pushLog ("---- TornaDAW se ferme" + juce::String (out != nullptr ? " (Push connecte, eteint proprement)" : " (Push non connecte)"));
+        pushLog ("---- PushDJ se ferme" + juce::String (out != nullptr ? " (Push connecte, eteint proprement)" : " (Push non connecte)"));
         studio.onDeckPrepared = nullptr;
         if (out != nullptr)
         {
@@ -99,7 +99,7 @@ namespace torna
         out->sendMessageNow (juce::MidiMessage::midiStart());
         padLed.fill (-1); ccLed.fill (-1);
         studio.status ("Push 2 connecte" + juce::String (display.isConnected() ? " (ecran actif)" : ""));
-        flash ("TornaDAW");
+        flash ("PushDJ");
         if (studio.appView.load() == 2) setDJMode (true, true);   // l'onglet DJ est déjà affiché
     }
 
@@ -196,7 +196,7 @@ namespace torna
     {
         int fails = 0;
         auto check = [&fails] (const char* what, bool ok) { std::printf ("  %-66s %s\n", what, ok ? "ok" : "ECHEC"); std::fflush (stdout); if (! ok) ++fails; };
-        out = juce::MidiOutput::createNewDevice ("TornaDAW test chien de garde");
+        out = juce::MidiOutput::createNewDevice ("PushDJ test chien de garde");
         if (out == nullptr) { check ("sortie MIDI virtuelle", false); return fails; }
         auto clockBehind = [this]
         {
@@ -283,7 +283,7 @@ namespace torna
 
     void Push2Controller::setTouchStripMode (bool djMode)
     {
-        // DJ : volume du deck sélectionné (LED pilotées par TornaDAW pour suivre le fader du deck choisi ;
+        // DJ : volume du deck sélectionné (LED pilotées par PushDJ pour suivre le fader du deck choisi ;
         // un point plutôt qu'une barre : 1 LED au lieu de 31, le Push alimenté par l'USB seul consomme moins)
         // ; sinon pitch bend par défaut
         sendSysex ({ 0x17, (juce::uint8) (djMode ? 0x09 : 0x68) });
@@ -635,7 +635,7 @@ namespace torna
         {
             const juce::ScopedLock sl (project.lock);
             auto& v = p->notesFor (sel->id);
-            auto it = std::find_if (v.begin(), v.end(), [&] (const torna::Note& n) { return n.start == start && n.key == selectedStepNote; });
+            auto it = std::find_if (v.begin(), v.end(), [&] (const pushdj::Note& n) { return n.start == start && n.key == selectedStepNote; });
             if (it != v.end()) v.erase (it);
             else
             {
@@ -1227,7 +1227,7 @@ namespace torna
             }
             case 3:
                 for (auto& id : builtinDrumIds())
-                    browseItems.push_back ({ LoadableItem::Sample, "Torna " + id.fromFirstOccurrenceOf (":", false, false), id, {}, {} });
+                    browseItems.push_back ({ LoadableItem::Sample, "PushDJ " + id.fromFirstOccurrenceOf (":", false, false), id, {}, {} });
                 break;
             case 4:
                 for (auto& e : studio.library->getEntries())
@@ -1237,7 +1237,7 @@ namespace torna
                 browseCursor = studio.library->cursor;
                 break;
             case 5:
-                for (auto& f : studio.projectsDir().findChildFiles (juce::File::findFiles, true, "*.tdaw"))
+                for (auto& f : studio.projectsDir().findChildFiles (juce::File::findFiles, true, "*.pushdj;*.tdaw"))
                     browseItems.push_back ({ LoadableItem::Project, f.getFileNameWithoutExtension(), {}, {}, f });
                 break;
             default: break;
@@ -1262,7 +1262,7 @@ namespace torna
                 else if (button == 0 || button == 1)
                 {
                     if (item.kind == LoadableItem::PluginInstrument) studio.addPluginChannel (item.desc);
-                    else if (item.id == "torna.sampler") studio.addSamplerChannel (nullptr, "Sampler");
+                    else if (item.id == "pushdj.sampler") studio.addSamplerChannel (nullptr, "Sampler");
                     else studio.addSynthChannel();
                     flash ("Nouveau canal : " + item.name);
                     screen = screenBeforeBrowse;
@@ -1770,7 +1770,7 @@ namespace torna
                 if (browseItems.empty())
                 {
                     g.setColour (juce::Colours::grey); g.setFont (font (16.0f));
-                    g.drawText (browseCategory == 0 || browseCategory == 1 ? "Scannez vos plugins dans TornaDAW (Options > Plugins)" : "Vide",
+                    g.drawText (browseCategory == 0 || browseCategory == 1 ? "Scannez vos plugins dans PushDJ (Options > Plugins)" : "Vide",
                                 juce::Rectangle<int> (0, 60, 960, 30), juce::Justification::centred);
                 }
                 break;

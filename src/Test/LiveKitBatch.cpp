@@ -1,19 +1,19 @@
-// Préparation LIVE en lot (sans interface) : TORNA_LIVEKIT_BATCH=<dossier>
+// Préparation LIVE en lot (sans interface) : PUSHDJ_LIVEKIT_BATCH=<dossier>
 //  Prépare le kit LIVE (stems RoFormer + analyse) de chaque morceau du dossier (sous-dossiers compris), un par un.
-//  Les kits vont dans ~/Library/TornaDAW/Live (hors projet : ils servent à tous les projets, après redémarrage).
+//  Les kits vont dans ~/Library/PushDJ/Live (hors projet : ils servent à tous les projets, après redémarrage).
 //  Reprenable : un morceau déjà prêt est sauté ; un morceau interrompu est refait. La grille (BPM, premier temps)
 //  vient de la collection (lue sans y toucher), sinon d'une analyse du morceau.
-//  TORNA_LIVEKIT_BATCH_REDO=1 : refait aussi les kits existants faits avec demucs (stems de moindre qualité).
+//  PUSHDJ_LIVEKIT_BATCH_REDO=1 : refait aussi les kits existants faits avec demucs (stems de moindre qualité).
 #include "../Live/LiveKit.h"
 
-namespace torna
+namespace pushdj
 {
     int runLiveKitBatch()
     {
-        const auto path = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_BATCH", {});
+        const auto path = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_BATCH", {});
         if (path.isEmpty()) return -1;
         const juce::File folder (path);
-        const bool redoDemucs = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_BATCH_REDO", {}).isNotEmpty();
+        const bool redoDemucs = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_BATCH_REDO", {}).isNotEmpty();
         auto log = [] (const juce::String& s)
         {
             std::printf ("[%s] %s\n", juce::Time::getCurrentTime().formatted ("%H:%M:%S").toRawUTF8(), s.toRawUTF8());

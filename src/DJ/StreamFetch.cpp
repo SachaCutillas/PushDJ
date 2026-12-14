@@ -1,6 +1,6 @@
 #include "StreamFetch.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -132,7 +132,7 @@ namespace torna
 
     juce::File StreamFetcher::downloadsDir()
     {
-        auto d = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("TornaDAW Streams");
+        auto d = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("PushDJ Streams");
         d.createDirectory();
         return d;
     }

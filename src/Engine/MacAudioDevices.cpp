@@ -5,7 +5,7 @@
  #include <CoreFoundation/CoreFoundation.h>
 #endif
 
-namespace torna::macaudio
+namespace pushdj::macaudio
 {
 #if JUCE_MAC
     namespace
@@ -119,10 +119,12 @@ namespace torna::macaudio
         const auto mainName = stringProperty (mainId, kAudioObjectPropertyName);
         const auto cueName = stringProperty (cueId, kAudioObjectPropertyName);
 
-        // ancien agrégat TornaDAW : on le remplace
+        // ancien agrégat PushDJ : on le remplace
         if (auto old = deviceForUid (aggregateUid); old != kAudioObjectUnknown) AudioHardwareDestroyAggregateDevice (old);
+        // agrégat laissé par TornaDAW (ancien nom du logiciel)
+        if (auto legacy = deviceForUid ("com.tornadaw.dj-aggregate"); legacy != kAudioObjectUnknown) AudioHardwareDestroyAggregateDevice (legacy);
 
-        aggregateName = "TornaDAW DJ";
+        aggregateName = "PushDJ Sortie";
         CFMutableDictionaryRef desc = CFDictionaryCreateMutable (nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
         auto put = [&] (CFMutableDictionaryRef d, const char* key, CFTypeRef value)
         {

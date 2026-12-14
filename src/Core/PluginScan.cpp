@@ -1,8 +1,8 @@
 #include "PluginScan.h"
 
-namespace torna
+namespace pushdj
 {
-    static constexpr const char* scanFlag = "--torna-scan-plugin";
+    static constexpr const char* scanFlag = "--pushdj-scan-plugin";
 
     bool isPluginScanChild()
     {
@@ -13,7 +13,7 @@ namespace torna
                                                         juce::OwnedArray<juce::PluginDescription>& result,
                                                         const juce::String& fileOrIdentifier)
     {
-        const auto out = juce::File::createTempFile ("tornascan.xml");
+        const auto out = juce::File::createTempFile ("pushdjscan.xml");
         out.deleteFile();
 
         juce::StringArray args;

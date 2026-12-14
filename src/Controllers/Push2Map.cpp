@@ -1,6 +1,6 @@
 #include "Push2Map.h"
 
-namespace torna
+namespace pushdj
 {
     const std::vector<Push2Map::ButtonInfo>& Push2Map::buttons()
     {

@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 
-// Icône TornaDAW : fond noir (forme d'icône macOS), tourbillon de 5 barres blanches arrondies
+// Icône PushDJ : fond noir (forme d'icône macOS), tourbillon de 5 barres blanches arrondies
 let size = 1024
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon.png"
 let cs = CGColorSpaceCreateDeviceRGB()

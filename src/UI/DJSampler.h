@@ -2,7 +2,7 @@
 #include "StudioView.h"
 #include "../DJ/SpliceLibrary.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Vue DJ, onglet SAMPLER & BOUCLES :
@@ -30,7 +30,7 @@ namespace torna
 
         static constexpr int numPads = 16, numLoops = 8;
 
-        // (aussi utilisées par le mode test TORNA_SAMPLER_TEST)
+        // (aussi utilisées par le mode test PUSHDJ_SAMPLER_TEST)
         void setPadSound (int pad, const juce::File& f);
         void setLoopSound (int loop, const juce::File& f);
         void setLoopPattern (int loop, int patternId);

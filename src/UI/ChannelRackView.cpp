@@ -1,6 +1,6 @@
 #include "ChannelRackView.h"
 
-namespace torna
+namespace pushdj
 {
     ChannelRackView::ChannelRackView (Studio& s) : StudioView (s)
     {
@@ -288,7 +288,7 @@ namespace torna
     void ChannelRackView::showAddMenu()
     {
         juce::PopupMenu m, plugins;
-        m.addItem (1, "Torna Synth");
+        m.addItem (1, "PushDJ Synth");
         m.addItem (2, "Sampler (charger un fichier...)");
         juce::PopupMenu drums;
         int k = 100;
@@ -424,7 +424,7 @@ namespace torna
         else if (p.item.kind == LoadableItem::BuiltinInstrument)
         {
             if (juce::isPositiveAndBelow (row, (int) project.channels.size())) studio.replaceInstrument (row, p.item);
-            else if (p.item.id == "torna.synth") studio.addSynthChannel();
+            else if (p.item.id == "pushdj.synth") studio.addSynthChannel();
             else studio.addSamplerChannel (nullptr, "Sampler");
         }
         studio.changed (true);

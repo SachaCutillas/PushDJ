@@ -3,7 +3,7 @@
 #include "../Controllers/Push2Controller.h"
 #include "../Controllers/DDJ400Controller.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -224,7 +224,7 @@ namespace torna
     }
 
     SettingsWindow::SettingsWindow (Studio& s, int initialTab)
-        : DocumentWindow ("Reglages - TornaDAW", Theme::bg, juce::DocumentWindow::closeButton), studio (s)
+        : DocumentWindow ("Reglages - PushDJ", Theme::bg, juce::DocumentWindow::closeButton), studio (s)
     {
         setUsingNativeTitleBar (true);
         tabs = std::make_unique<juce::TabbedComponent> (juce::TabbedButtonBar::TabsAtTop);
@@ -235,7 +235,7 @@ namespace torna
 
         auto pedal = appDataDir().getChildFile ("plugin-scan-crash.txt");
         auto* pl = new juce::PluginListComponent (studio.pluginFormats, studio.knownPlugins, pedal, studio.settings.get(), true);
-        pl->setNumberOfThreadsForScanning (4);   // chaque plugin est scanné dans sa propre copie de TornaDAW : 4 à la fois
+        pl->setNumberOfThreadsForScanning (4);   // chaque plugin est scanné dans sa propre copie de PushDJ : 4 à la fois
         tabs->addTab ("Plugins VST3 / AU", Theme::panel, pl, true);
 
         tabs->addTab ("DJ & controleurs", Theme::panel, new DJSettings (studio), true);

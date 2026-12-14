@@ -3,7 +3,7 @@
 // Format ANLZ : voir la documentation publique de Deep Symmetry (crate-digger / dysentery).
 #include "Library.h"
 
-namespace torna
+namespace pushdj
 {
     juce::String Library::RekordboxReport::summary() const
     {
@@ -377,7 +377,7 @@ namespace torna
             pioneer.add (v.getFile().getChildFile ("PIONEER"));
         pioneer.add (juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Pioneer/rekordbox/share/PIONEER"));
         pioneer.add (juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Pioneer/rekordbox/PIONEER"));
-        // copies rapatriées d'un autre ordinateur : <données TornaDAW>/Rekordbox*/ (PIONEER/ et exports .xml)
+        // copies rapatriées d'un autre ordinateur : <données PushDJ>/Rekordbox*/ (PIONEER/ et exports .xml)
         for (const auto& d : juce::RangedDirectoryIterator (appDataDir(), false, "Rekordbox*", juce::File::findDirectories))
         {
             pioneer.add (d.getFile().getChildFile ("PIONEER"));

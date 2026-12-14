@@ -2,7 +2,7 @@
 #include "StreamWindow.h"
 #include "../Live/LiveKit.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Couleurs
@@ -972,7 +972,7 @@ namespace torna
         for (int k = 0; k < (int) ColorFxType::NumTypes; ++k) cfxType.addItem (colorFxName ((ColorFxType) k), k + 1);
         cfxType.setTooltip ("SOUND COLOR FX : effet des boutons FILTER des voies");
         cfxType.onChange = [this] { studio.dj.colorFx = cfxType.getSelectedItemIndex(); };
-        recBtn.setTooltip ("Enregistre le mix (WAV 24 bits + liste des morceaux) dans Musique/TornaDAW Recordings");
+        recBtn.setTooltip ("Enregistre le mix (WAV 24 bits + liste des morceaux) dans Musique/PushDJ Recordings");
         recBtn.setColour (juce::TextButton::buttonOnColourId, Theme::red);
         recBtn.onClick = [this] { studio.toggleMixRecording(); };
         auxBtn.setTooltip ("Entree ligne (OP-1, synthe...) dans le mix. Clic droit : reglages, capture, horloge MIDI");

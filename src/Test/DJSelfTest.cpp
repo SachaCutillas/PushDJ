@@ -1,8 +1,8 @@
-// Test hors ligne du moteur DJ (développement) : TORNA_DJ_TEST=<dossier> TORNA_TEST_TRACK_A=... TORNA_TEST_TRACK_B=...
+// Test hors ligne du moteur DJ (développement) : PUSHDJ_DJ_TEST=<dossier> PUSHDJ_TEST_TRACK_A=... PUSHDJ_TEST_TRACK_B=...
 // Rend un scénario (Master Tempo, Key Shift, pad FX, Beat FX, Color FX, sync) dans dj_test.wav et affiche les mesures.
 #include "../DJ/DJEngine.h"
 
-namespace torna
+namespace pushdj
 {
     // Test anti-clics : une sinusoïde pure (437 Hz, pour que les sauts tombent hors phase) et toutes les
     // manipulations d'un set. Sur une sinusoïde propre, l'écart entre deux échantillons voisins ne dépasse
@@ -97,16 +97,16 @@ namespace torna
         return fails == 0 ? 0 : 1;
     }
 
-    // Test du calage SYNC au lancement (TORNA_CLICK_TEST=snap) : A joue (MASTER, 120 BPM), B (126 BPM, SYNC)
+    // Test du calage SYNC au lancement (PUSHDJ_CLICK_TEST=snap) : A joue (MASTER, 120 BPM), B (126 BPM, SYNC)
     // est lancé depuis son cue à différents moments du temps de A. On mesure, dans l'AUDIO de B, sur quel
     // temps de A tombe le premier temps de B (le cue) : il doit tomber sur le temps de A le plus proche de l'appui.
-    // TORNA_CLICK_TEST=backspin (+ TORNA_TEST_TRACK_A, TORNA_BACKSPIN_WAV facultatif) : profil de vitesse,
+    // PUSHDJ_CLICK_TEST=backspin (+ PUSHDJ_TEST_TRACK_A, PUSHDJ_BACKSPIN_WAV facultatif) : profil de vitesse,
     // durée, clics et retour sur la grille du backspin façon platine
     static int runBackspinTest()
     {
         const double sr = 44100.0; const int bs = 512;
         juce::AudioFormatManager fm; fm.registerBasicFormats();
-        auto t = loadTrack (juce::File (juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_A", {})), fm);
+        auto t = loadTrack (juce::File (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_A", {})), fm);
         if (t == nullptr || t->bpm <= 0) { std::printf ("piste A introuvable\n"); return 1; }
         std::printf ("Piste : %s  %.2f BPM\n", t->title.toRawUTF8(), t->bpm);
         int fails = 0;
@@ -173,7 +173,7 @@ namespace torna
             for (int i = 0; i < (int) (1.2 * sr / bs); ++i) block();
         }
         // clics : sauts d'échantillon anormaux pendant tout le rendu (comparés au morceau lui-même)
-        const auto wav = juce::SystemStats::getEnvironmentVariable ("TORNA_BACKSPIN_WAV", {});
+        const auto wav = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_BACKSPIN_WAV", {});
         if (wav.isNotEmpty())
         {
             juce::File f (wav); f.deleteFile();
@@ -287,13 +287,13 @@ namespace torna
 
     int runDJSelfTest()
     {
-        if (const auto cdir = juce::SystemStats::getEnvironmentVariable ("TORNA_CLICK_TEST", {}); cdir == "snap")
+        if (const auto cdir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_CLICK_TEST", {}); cdir == "snap")
             return runSnapTest();
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_CLICK_TEST", {}) == "backspin")
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_CLICK_TEST", {}) == "backspin")
             return runBackspinTest();
-        if (const auto cdir = juce::SystemStats::getEnvironmentVariable ("TORNA_CLICK_TEST", {}); cdir.isNotEmpty())
+        if (const auto cdir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_CLICK_TEST", {}); cdir.isNotEmpty())
             return runClickTest (cdir);
-        const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_DJ_TEST", {});
+        const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_DJ_TEST", {});
         if (dir.isEmpty()) return -1;
         juce::AudioFormatManager fm; fm.registerBasicFormats();
         DJEngine dj;
@@ -302,7 +302,7 @@ namespace torna
 
         for (int d = 0; d < 2; ++d)
         {
-            const auto path = juce::SystemStats::getEnvironmentVariable (d == 0 ? "TORNA_TEST_TRACK_A" : "TORNA_TEST_TRACK_B", {});
+            const auto path = juce::SystemStats::getEnvironmentVariable (d == 0 ? "PUSHDJ_TEST_TRACK_A" : "PUSHDJ_TEST_TRACK_B", {});
             if (path.isEmpty()) continue;
             const double t0 = juce::Time::getMillisecondCounterHiRes();
             auto t = loadTrack (juce::File (path), fm);

@@ -1,6 +1,6 @@
 #include "PrepView.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     TrackInspector::TrackInspector (Studio& s) : studio (s)
@@ -155,7 +155,7 @@ namespace torna
         {
             g.setColour (Theme::textDim); g.setFont (Theme::font (13.0f));
             g.drawFittedText ("Selectionnez un morceau.\n\nGlissez des dossiers ou des fichiers audio ici pour les importer : "
-                              "TornaDAW detecte le BPM, la grille, la tonalite (Camelot), la loudness (auto-gain) et l'energie, "
+                              "PushDJ detecte le BPM, la grille, la tonalite (Camelot), la loudness (auto-gain) et l'energie, "
                               "et pose des hot cues sur les phrases (intro, drop, break...).",
                               r, juce::Justification::topLeft, 12);
             return;

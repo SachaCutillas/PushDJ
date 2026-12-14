@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     // Lanceur de clips façon Ableton : colonnes = canaux, lignes = scènes
     class SessionView : public StudioView, public juce::DragAndDropTarget, public juce::FileDragAndDropTarget

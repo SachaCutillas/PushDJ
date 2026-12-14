@@ -1,15 +1,15 @@
-// Test du deck LIVE (développement) : TORNA_LIVE_TEST=1 [TORNA_LIVE_CAPTURE=<nom de l'application>]
+// Test du deck LIVE (développement) : PUSHDJ_LIVE_TEST=1 [PUSHDJ_LIVE_CAPTURE=<nom de l'application>]
 //  1. hors ligne : un morceau synthétique (124 BPM) est "capturé" bloc par bloc pendant qu'un deck le lit à +8 %
 //     (Master Tempo) : le deck doit attendre à la tête d'enregistrement sans s'arrêter, puis s'arrêter à la fin.
 //  2. analyse partielle (10 s) : BPM attendu ~124.
 //  3. option : vraie capture Core Audio de l'application nommée pendant 4 s.
 #include "../DJ/LiveCapture.h"
 
-namespace torna
+namespace pushdj
 {
     int runLiveSelfTest()
     {
-        if (juce::SystemStats::getEnvironmentVariable ("TORNA_LIVE_TEST", {}).isEmpty()) return -1;
+        if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVE_TEST", {}).isEmpty()) return -1;
         int failures = 0;
         auto check = [&] (bool ok, const char* what) { std::printf ("%s  %s\n", ok ? "OK  " : "ECHEC", what); if (! ok) ++failures; };
 
@@ -105,7 +105,7 @@ namespace torna
         }
 
         // ---- 3. vraie capture (facultatif) ----
-        const auto app = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVE_CAPTURE", {});
+        const auto app = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVE_CAPTURE", {});
         if (app.isNotEmpty())
         {
             std::printf ("     sources audio :\n");

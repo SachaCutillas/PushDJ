@@ -5,7 +5,7 @@
 #include "../Controllers/Push2Controller.h"
 #include "../Live/LiveSet.h"
 
-namespace torna
+namespace pushdj
 {
     void Push2EditorView::liveSetShown (bool on)
     {

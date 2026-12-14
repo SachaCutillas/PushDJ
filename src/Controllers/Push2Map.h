@@ -2,7 +2,7 @@
 #include "../Core/Common.h"
 #include <map>
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Correspondance éditable des commandes du Push 2 en mode DJ (éditeur visuel : onglet Push 2).

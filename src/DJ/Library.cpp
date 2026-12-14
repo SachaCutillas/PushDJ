@@ -1,6 +1,6 @@
 #include "Library.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     juce::Colour tagColour (int i)
@@ -31,8 +31,8 @@ namespace torna
     //==============================================================================
     Library::Library (juce::AudioFormatManager& fm) : juce::Thread ("Library analysis"), formats (fm)
     {
-        // TORNA_LIBRARY_DIR : collection ailleurs (tests sur une copie)
-        const auto dirOverride = juce::SystemStats::getEnvironmentVariable ("TORNA_LIBRARY_DIR", {});
+        // PUSHDJ_LIBRARY_DIR : collection ailleurs (tests sur une copie)
+        const auto dirOverride = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIBRARY_DIR", {});
         dbFile = (dirOverride.isNotEmpty() ? juce::File (dirOverride) : appDataDir()).getChildFile ("collection.xml");
         load();
         if (! dbFile.existsAsFile()) migrateOldFiles();
@@ -152,7 +152,7 @@ namespace torna
 
     void Library::save()
     {
-        juce::XmlElement root ("TORNA_LIBRARY");
+        juce::XmlElement root ("PUSHDJ_LIBRARY");
         root.setAttribute ("version", 1);
         {
             const juce::ScopedLock sl (lock);
@@ -895,7 +895,7 @@ namespace torna
         changedAsync();
     }
 
-    static const juce::int64 appStartMs = juce::Time::currentTimeMillis();   // lancement de TornaDAW
+    static const juce::int64 appStartMs = juce::Time::currentTimeMillis();   // lancement de PushDJ
     bool LibraryEntry::playedThisRun() const { return lastPlayed >= appStartMs; }
 
     void Library::markPlayed (const juce::File& f)

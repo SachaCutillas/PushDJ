@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Common.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Analyse de grille rythmique (BPM + position des temps + temps 1 de la mesure)

@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Common.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Tonalités : 0..11 = majeur (C..B), 12..23 = mineur (Cm..Bm), -1 = inconnue

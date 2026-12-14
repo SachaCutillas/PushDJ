@@ -2,7 +2,7 @@
 #include "../Core/Project.h"
 #include "../DJ/DJEngine.h"
 
-namespace torna
+namespace pushdj
 {
     // Événement de note enregistré (thread audio -> thread UI)
     struct RecordedEvent

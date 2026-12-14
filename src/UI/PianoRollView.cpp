@@ -1,6 +1,6 @@
 #include "PianoRollView.h"
 
-namespace torna
+namespace pushdj
 {
     PianoRollView::PianoRollView (Studio& s) : StudioView (s)
     {

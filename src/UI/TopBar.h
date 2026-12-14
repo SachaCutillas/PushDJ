@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     // Barre de transport façon FL Studio
     class TopBar : public StudioView

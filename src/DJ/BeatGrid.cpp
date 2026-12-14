@@ -1,7 +1,7 @@
 #include "BeatGrid.h"
 #include <complex>
 
-namespace torna
+namespace pushdj
 {
     namespace
     {

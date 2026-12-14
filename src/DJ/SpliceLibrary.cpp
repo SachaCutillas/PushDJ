@@ -2,7 +2,7 @@
 #include <sqlite3.h>
 #include <map>
 
-namespace torna
+namespace pushdj
 {
     namespace SpliceLibrary
     {
@@ -169,7 +169,7 @@ namespace torna
         // Lecture d'une copie de la base (l'application Splice peut l'écrire en même temps)
         static void readDatabase (const juce::File& db, std::map<juce::String, LoopSample>& out)
         {
-            auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("TornaDAW-splice");
+            auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("PushDJ-splice");
             tmp.createDirectory();
             const auto copy = tmp.getChildFile ("sounds.db");
             copy.deleteFile(); tmp.getChildFile ("sounds.db-wal").deleteFile(); tmp.getChildFile ("sounds.db-shm").deleteFile();

@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Fenêtre STREAM (vue DJ) : jouer un morceau qu'on n'a pas préparé.

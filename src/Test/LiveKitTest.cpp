@@ -1,4 +1,4 @@
-// Test du mode LIVE (développement) : TORNA_LIVEKIT_TEST=<morceau> [TORNA_LIVE_DIR=<dossier des kits>]
+// Test du mode LIVE (développement) : PUSHDJ_LIVEKIT_TEST=<morceau> [PUSHDJ_LIVE_DIR=<dossier des kits>]
 //  1. pré-traitement complet : décodage, séparation (RoFormer, sinon demucs), analyse (sections, tonalité, gamme, accords,
 //     phrases et mots de la voix), kit.xml
 //  2. moteur hors ligne : la section lancée part pile sur la mesure de l'horloge, calée sur l'audio du stem ;
@@ -7,11 +7,11 @@
 #include "../Live/LiveKit.h"
 #include "../Live/LiveEngine.h"
 
-namespace torna
+namespace pushdj
 {
     int runLiveKitTest()
     {
-        const auto path = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_TEST", {});
+        const auto path = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_TEST", {});
         if (path.isEmpty()) return -1;
         int failures = 0;
         auto check = [&] (bool ok, const juce::String& what) { std::printf ("%s  %s\n", ok ? "OK  " : "ECHEC", what.toRawUTF8()); if (! ok) ++failures; };
@@ -30,7 +30,7 @@ namespace torna
             info.title = t->title; info.artist = t->artist; info.analysed = true;
             std::printf ("morceau : %s  %.2f BPM  premier temps %.3f s  tonalite %s\n", t->title.toRawUTF8(), t->bpm, t->firstBeat, Keys::name (t->key).toRawUTF8());
         }
-        const bool reuse = juce::SystemStats::getEnvironmentVariable ("TORNA_LIVEKIT_REUSE", {}).isNotEmpty() && LiveKit::exists (f);
+        const bool reuse = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_LIVEKIT_REUSE", {}).isNotEmpty() && LiveKit::exists (f);
         const auto t0 = juce::Time::getMillisecondCounterHiRes();
         const auto err = LiveKitBuilder::makeKit (fm, f, info, reuse,
                                                   [] (const juce::String& st, float p) { std::printf ("  [%3d %%] %s\n", juce::roundToInt (p * 100), st.toRawUTF8()); },
@@ -97,7 +97,7 @@ namespace torna
             for (auto& v : kit->vox) okLen &= v.len > 0.05 && (v.kind == 0 ? v.len <= 8.5 * beat : v.len <= beat + 1.0e-6);
             check (okLen, "VOIX : longueurs (phrase <= 2 mesures, mot <= 1 temps)");
             // écoute : tous les chops à la suite (phrases puis mots), 0,3 s de silence entre deux
-            if (const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}); dir.isNotEmpty())
+            if (const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}); dir.isNotEmpty())
             {
                 juce::AudioBuffer<float> voc; double vr = 44100.0;
                 if (auto t = loadStemTrack (*kit, 2, fm)) { voc = t->audio; vr = t->sampleRate; }
@@ -488,7 +488,7 @@ namespace torna
             check (! dk.hasStems(), "nouveau morceau sur le deck : stems detaches");
         }
 
-        if (const auto dir = juce::SystemStats::getEnvironmentVariable ("TORNA_SNAPSHOT_DIR", {}); dir.isNotEmpty())
+        if (const auto dir = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SNAPSHOT_DIR", {}); dir.isNotEmpty())
         {
             juce::AudioBuffer<float> b (1, (int) outL.size());
             for (size_t i = 0; i < outL.size(); ++i) b.setSample (0, (int) i, outL[i]);

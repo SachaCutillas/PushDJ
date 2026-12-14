@@ -6,7 +6,7 @@
 
 namespace signalsmith { namespace stretch { template<typename, class> struct SignalsmithStretch; } }
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Morceau chargé + analyse (BPM, grille, tonalité, loudness, phrases, forme d'onde 3 bandes)

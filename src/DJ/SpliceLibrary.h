@@ -1,7 +1,7 @@
 #pragma once
 #include "Analysis.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Son de la bibliothèque d'échantillons (Splice ou dossier du Mac) : boucle ou one-shot

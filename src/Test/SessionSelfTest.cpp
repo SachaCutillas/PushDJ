@@ -1,14 +1,14 @@
 // Test hors ligne de la session par-dessus un set DJ (développement) :
-// TORNA_SESSION_TEST=<dossier> TORNA_TEST_TRACK_A=<morceau>
+// PUSHDJ_SESSION_TEST=<dossier> PUSHDJ_TEST_TRACK_A=<morceau>
 // Vérifie : analyse d'une boucle, lancement calé sur la mesure du deck MASTER, boucle étirée qui reste
 // sur les temps du morceau, arrêt en BASCULE (à la mesure) et en MAINTIEN (immédiat), notes coupées par STOP.
 #include "../Core/Studio.h"
 
-namespace torna
+namespace pushdj
 {
     int runSessionSelfTest (Studio& studio)
     {
-        const auto dirName = juce::SystemStats::getEnvironmentVariable ("TORNA_SESSION_TEST", {});
+        const auto dirName = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_SESSION_TEST", {});
         if (dirName.isEmpty()) return -1;
         const juce::File dir (dirName);
         dir.createDirectory();
@@ -48,7 +48,7 @@ namespace torna
         }
 
         // ---- deck A = morceau de référence, MASTER ----
-        const auto path = juce::SystemStats::getEnvironmentVariable ("TORNA_TEST_TRACK_A", {});
+        const auto path = juce::SystemStats::getEnvironmentVariable ("PUSHDJ_TEST_TRACK_A", {});
         auto t = loadTrack (juce::File (path), studio.formats);
         if (t == nullptr) { std::printf ("morceau introuvable\n"); return 1; }
         dj.deckA.setTrack (t);

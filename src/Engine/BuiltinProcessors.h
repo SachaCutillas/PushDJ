@@ -3,7 +3,7 @@
 
 namespace signalsmith { namespace stretch { template<typename, class> struct SignalsmithStretch; } }
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Base commune des instruments / effets intégrés (paramètres automatiquement
@@ -172,6 +172,8 @@ namespace torna
 
     //==============================================================================
     struct BuiltinInfo { juce::String id, name; bool instrument; };
+    // Identifiants d'avant le renommage (TornaDAW) : "torna.synth" -> "pushdj.synth" (projets et kits LIVE anciens)
+    inline juce::String canonicalBuiltinId (const juce::String& id) { return id.startsWith ("torna.") ? "pushdj." + id.substring (6) : id; }
     const std::vector<BuiltinInfo>& builtinList();
     std::unique_ptr<juce::AudioProcessor> createBuiltin (const juce::String& id);
 

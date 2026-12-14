@@ -1,11 +1,11 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace torna
+namespace pushdj
 {
-    // Scan des plugins hors processus : chaque fichier VST3 / AU est ouvert par une copie de TornaDAW
+    // Scan des plugins hors processus : chaque fichier VST3 / AU est ouvert par une copie de PushDJ
     // lancée en arrière-plan. Si le plugin plante pendant le scan, seule cette copie meurt :
-    // le plugin est mis sur liste noire et TornaDAW continue.
+    // le plugin est mis sur liste noire et PushDJ continue.
     class OutOfProcessPluginScanner : public juce::KnownPluginList::CustomScanner
     {
     public:

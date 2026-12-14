@@ -2,7 +2,7 @@
 #include "../Engine/BuiltinProcessors.h"
 #include <map>
 
-namespace torna
+namespace pushdj
 {
     static juce::Colour categoryColour (const juce::String& c)
     {

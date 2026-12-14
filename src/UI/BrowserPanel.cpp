@@ -1,6 +1,6 @@
 #include "BrowserPanel.h"
 
-namespace torna
+namespace pushdj
 {
     BrowserPanel::BrowserPanel (Studio& s) : studio (s)
     {
@@ -160,7 +160,7 @@ namespace torna
 
     void BrowserPanel::fileDoubleClicked (const juce::File& f)
     {
-        if (f.hasFileExtension ("tdaw")) { studio.loadProject (f); return; }
+        if (f.hasFileExtension ("pushdj;tdaw")) { studio.loadProject (f); return; }
         if (f.hasFileExtension ("mid;midi"))
         {
             const int ch = std::max (0, studio.project.selectedChannel);
@@ -179,7 +179,7 @@ namespace torna
         switch (it.kind)
         {
             case LoadableItem::BuiltinInstrument:
-                if (it.id == "torna.synth") studio.addSynthChannel();
+                if (it.id == "pushdj.synth") studio.addSynthChannel();
                 else studio.addSamplerChannel (nullptr, "Sampler");
                 break;
             case LoadableItem::PluginInstrument: studio.addPluginChannel (it.desc); break;

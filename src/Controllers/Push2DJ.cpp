@@ -21,7 +21,7 @@
 #include "Push2Common.h"
 #include "../Live/LiveSet.h"
 
-namespace torna
+namespace pushdj
 {
     using namespace push2;
 
@@ -51,8 +51,8 @@ namespace torna
         }
 
         // paires de modes (rangée 3) : appui = mode principal, nouvel appui ou SHIFT = mode secondaire
-        const int modePrimary[]   = { (int) torna::PadMode::HotCue, (int) torna::PadMode::PadFx1, (int) torna::PadMode::BeatJump, (int) torna::PadMode::Sampler };
-        const int modeSecondary[] = { (int) torna::PadMode::Keyboard, (int) torna::PadMode::PadFx2, (int) torna::PadMode::BeatLoop, (int) torna::PadMode::KeyShift };
+        const int modePrimary[]   = { (int) pushdj::PadMode::HotCue, (int) pushdj::PadMode::PadFx1, (int) pushdj::PadMode::BeatJump, (int) pushdj::PadMode::Sampler };
+        const int modeSecondary[] = { (int) pushdj::PadMode::Keyboard, (int) pushdj::PadMode::PadFx2, (int) pushdj::PadMode::BeatLoop, (int) pushdj::PadMode::KeyShift };
         const juce::uint32 modeColours[] = { 0xff28e214, 0xff3aa0ff, 0xff9a6cff, 0xffe05090 };
 
         juce::String fmtTime (double s)
@@ -231,7 +231,7 @@ namespace torna
                 const int cur = deck.padMode.load();
                 const int m = (shift || cur == modePrimary[k]) ? modeSecondary[k] : modePrimary[k];
                 studio.setPadMode (di, m);
-                flash ("Deck " + dn + " : " + padModeName ((torna::PadMode) m));
+                flash ("Deck " + dn + " : " + padModeName ((pushdj::PadMode) m));
                 break;
             }
             case 3:
@@ -1544,10 +1544,10 @@ namespace torna
                 case 0: case 1:
                 {
                     const int mode = deck.padMode.load(), p = r * 4 + k;
-                    if (! has && mode != (int) torna::PadMode::Sampler) { col = BLACK; break; }
+                    if (! has && mode != (int) pushdj::PadMode::Sampler) { col = BLACK; break; }
                     const auto pc = studio.padColour (di, mode, p);
-                    if (pc.isTransparent()) col = mode == (int) torna::PadMode::HotCue ? VDARK : BLACK;
-                    else col = colourIndex (pc, studio.padActive (di, mode, p) ? 0 : (mode == (int) torna::PadMode::HotCue ? 0 : 1));
+                    if (pc.isTransparent()) col = mode == (int) pushdj::PadMode::HotCue ? VDARK : BLACK;
+                    else col = colourIndex (pc, studio.padActive (di, mode, p) ? 0 : (mode == (int) pushdj::PadMode::HotCue ? 0 : 1));
                     if (studio.padActive (di, mode, p)) { col = WHITE; anim = 0; }
                     break;
                 }
@@ -2181,7 +2181,7 @@ namespace torna
             auto& deck = dj.deck (d);
             const int x0 = d == 0 ? 6 : 640;
             g.setColour (deckColour (d)); g.setFont (font (11.0f, true));
-            g.drawText (padModeName ((torna::PadMode) deck.padMode.load()), x0, 128, 90, 12, juce::Justification::centredLeft);
+            g.drawText (padModeName ((pushdj::PadMode) deck.padMode.load()), x0, 128, 90, 12, juce::Justification::centredLeft);
             // phase dans la mesure (4 cases)
             if (auto t = deck.getTrack(); t != nullptr && t->bpm > 0 && deck.playing)
             {

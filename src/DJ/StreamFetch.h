@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Common.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Morceau à la demande : recherche et téléchargement via yt-dlp (YouTube, SoundCloud),
@@ -25,7 +25,7 @@ namespace torna
         static juce::File findTool (const juce::String& name);   // Homebrew, /usr/local, ~/.local/bin
         bool hasYtDlp() const { return findTool ("yt-dlp").existsAsFile(); }
         bool hasFfmpeg() const { return findTool ("ffmpeg").existsAsFile(); }
-        static juce::File downloadsDir();                        // ~/Music/TornaDAW Streams
+        static juce::File downloadsDir();                        // ~/Music/PushDJ Streams
 
         // Les rappels arrivent sur le thread de messages (jamais après la destruction de l'objet)
         void search (Site site, const juce::String& query, std::function<void (std::vector<StreamHit>, juce::String error)> done);

@@ -8,7 +8,7 @@
 #include "../DJ/StreamFetch.h"
 #include "../Controllers/Push2Map.h"
 
-namespace torna
+namespace pushdj
 {
     class Push2Controller;
     class DDJ400Controller;

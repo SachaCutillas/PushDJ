@@ -16,7 +16,7 @@
 #include <vector>
 #include <functional>
 
-namespace torna
+namespace pushdj
 {
     // Résolution temporelle du séquenceur (ticks par noire), comme FL Studio (96 PPQ en interne).
     constexpr int PPQ = 96;
@@ -54,7 +54,7 @@ namespace torna
     inline juce::File appDataDir()
     {
         auto d = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                    .getChildFile ("TornaDAW");
+                    .getChildFile ("PushDJ");
         d.createDirectory();
         return d;
     }

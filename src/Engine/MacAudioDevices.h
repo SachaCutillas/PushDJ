@@ -3,7 +3,7 @@
 
 // Cartes son macOS (CoreAudio) : liste des sorties et création d'une carte "agrégée" DJ
 // (ex. enceintes sur la Scarlett + casque sur la prise du Mac) pour pré-écouter sans carte 4 sorties.
-namespace torna::macaudio
+namespace pushdj::macaudio
 {
     struct OutputDevice
     {
@@ -20,10 +20,10 @@ namespace torna::macaudio
     // (AirPods...) le fait passer en mode "appel" : son mono-bande à 16-24 kHz, très dégradé.
     bool isBluetoothName (const juce::String& name);
 
-    // Crée (ou recrée) l'appareil agrégé "TornaDAW DJ" : sorties de `mainUid` d'abord (horloge maître),
+    // Crée (ou recrée) l'appareil agrégé "PushDJ Sortie" : sorties de `mainUid` d'abord (horloge maître),
     // puis celles de `cueUid` (correction de dérive). Renvoie un message d'erreur, vide si tout va bien.
     juce::String createDJAggregate (const juce::String& mainUid, const juce::String& cueUid,
                                     juce::String& aggregateName, int& mainOutputs);
 
-    constexpr const char* aggregateUid = "com.tornadaw.dj-aggregate";
+    constexpr const char* aggregateUid = "com.pushdj.dj-aggregate";
 }

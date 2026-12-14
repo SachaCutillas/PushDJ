@@ -5,7 +5,7 @@
 #include "../Live/LiveSet.h"
 #include "PluginScan.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Fenêtre d'éditeur de plugin (comme les fenêtres flottantes de FL Studio)
@@ -133,14 +133,14 @@ namespace torna
         pluginFormats.addDefaultFormats();
 
         juce::PropertiesFile::Options opts;
-        opts.applicationName = "TornaDAW";
-        opts.folderName = "TornaDAW";
+        opts.applicationName = "PushDJ";
+        opts.folderName = "PushDJ";
         opts.filenameSuffix = ".settings";
         opts.osxLibrarySubFolder = "Application Support";
         settings = std::make_unique<juce::PropertiesFile> (opts);
 
         if (auto xml = settings->getXmlValue ("pluginList")) knownPlugins.recreateFromXml (*xml);
-        knownPlugins.setCustomScanner (std::make_unique<OutOfProcessPluginScanner>());   // un plugin qui plante au scan ne ferme plus TornaDAW
+        knownPlugins.setCustomScanner (std::make_unique<OutOfProcessPluginScanner>());   // un plugin qui plante au scan ne ferme plus PushDJ
 
         library = std::make_unique<Library> (formats);
         const juce::File djFolder (settings->getValue ("djFolder",
@@ -233,7 +233,7 @@ namespace torna
 
     juce::File Studio::projectsDir() const
     {
-        auto d = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("TornaDAW Projects");
+        auto d = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("PushDJ Projects");
         d.createDirectory();
         return d;
     }
@@ -274,14 +274,14 @@ namespace torna
         auto proc = std::make_unique<SamplerProcessor>();
         proc->setSample (s);
         auto& c = addChannel (name.isNotEmpty() ? name : (s != nullptr ? s->name : juce::String ("Sampler")),
-                              ChannelKind::Sampler, std::move (proc), "torna.sampler");
+                              ChannelKind::Sampler, std::move (proc), "pushdj.sampler");
         selectChannel ((int) project.channels.size() - 1);
         return &c;
     }
 
     void Studio::addSynthChannel()
     {
-        addChannel ("Torna Synth", ChannelKind::Synth, createBuiltin ("torna.synth"), "torna.synth");
+        addChannel ("PushDJ Synth", ChannelKind::Synth, createBuiltin ("pushdj.synth"), "pushdj.synth");
         selectChannel ((int) project.channels.size() - 1);
     }
 
@@ -334,7 +334,7 @@ namespace torna
                 c->builtinId = item.kind == LoadableItem::BuiltinInstrument ? item.id : juce::String();
                 c->pluginDesc.reset();
                 if (item.kind == LoadableItem::PluginInstrument) c->pluginDesc = std::make_unique<juce::PluginDescription> (item.desc);
-                c->kind = item.id == "torna.sampler" ? ChannelKind::Sampler
+                c->kind = item.id == "pushdj.sampler" ? ChannelKind::Sampler
                         : item.kind == LoadableItem::PluginInstrument ? ChannelKind::Plugin : ChannelKind::Synth;
                 c->name = item.name;
                 c->pendingOffs.clear();
@@ -434,7 +434,7 @@ namespace torna
                 old = std::move (c.processor);
                 c.processor = std::move (proc);
                 c.kind = ChannelKind::Sampler;
-                c.builtinId = "torna.sampler";
+                c.builtinId = "pushdj.sampler";
                 c.pluginDesc.reset();
                 c.name = s->name;
                 engine.prepareChannelBuffers (c);
@@ -968,7 +968,7 @@ namespace torna
 
         history.snapshot();
         int length = TICKS_PER_BAR;
-        std::vector<torna::Note> notes;
+        std::vector<pushdj::Note> notes;
         juce::String info;
         if (s->isLoop)
         {
@@ -1235,18 +1235,18 @@ namespace torna
             auto s = resolveSample (d);
             auto proc = std::make_unique<SamplerProcessor>();
             proc->setSample (s);
-            addChannel (s->name, ChannelKind::Sampler, std::move (proc), "torna.sampler");
+            addChannel (s->name, ChannelKind::Sampler, std::move (proc), "pushdj.sampler");
         }
-        addChannel ("Torna Synth", ChannelKind::Synth, createBuiltin ("torna.synth"), "torna.synth");
+        addChannel ("PushDJ Synth", ChannelKind::Synth, createBuiltin ("pushdj.synth"), "pushdj.synth");
         for (auto& c : project.channels) c->volume = c->kind == ChannelKind::Synth ? 0.62f : 0.72f;
 
         // Limiteur sur le master (comme le Fruity Limiter du modèle par défaut de FL Studio)
-        if (auto lim = createBuiltin ("torna.fx.limiter"))
+        if (auto lim = createBuiltin ("pushdj.fx.limiter"))
         {
             engine.prepareProcessor (*lim);
             auto slot = std::make_unique<FxSlot>();
             slot->name = lim->getName();
-            slot->builtinId = "torna.fx.limiter";
+            slot->builtinId = "pushdj.fx.limiter";
             slot->processor = std::move (lim);
             const juce::ScopedLock sl (project.lock);
             if (! project.inserts.empty()) project.inserts[0]->fx[0] = std::move (slot);
@@ -1308,7 +1308,7 @@ namespace torna
 
     bool Studio::saveProject (const juce::File& f)
     {
-        juce::XmlElement root ("TORNADAW");
+        juce::XmlElement root ("PUSHDJ");
         root.setAttribute ("version", 1);
         {
             const juce::ScopedLock sl (project.lock);
@@ -1350,7 +1350,7 @@ namespace torna
     bool Studio::loadProject (const juce::File& f)
     {
         auto root = juce::XmlDocument::parse (f);
-        if (root == nullptr || ! root->hasTagName ("TORNADAW")) { status ("Fichier projet invalide"); return false; }
+        if (root == nullptr || ! (root->hasTagName ("PUSHDJ") || root->hasTagName ("TORNADAW"))) { status ("Fichier projet invalide"); return false; }
         newProject (false);
         project.file = f;
 
@@ -1358,7 +1358,7 @@ namespace torna
         if (auto* inst = root->getChildByName ("INSTRUMENTS"))
             for (auto* e : inst->getChildIterator())
             {
-                const auto builtin = e->getStringAttribute ("builtin");
+                const auto builtin = canonicalBuiltinId (e->getStringAttribute ("builtin"));
                 const auto state = e->getStringAttribute ("state");
                 const auto kind = (ChannelKind) e->getIntAttribute ("kind");
                 juce::PluginDescription desc;
@@ -1400,7 +1400,7 @@ namespace torna
             for (auto* e : fx->getChildIterator())
             {
                 const int insert = e->getIntAttribute ("insert"), slot = e->getIntAttribute ("slot");
-                const auto builtin = e->getStringAttribute ("builtin");
+                const auto builtin = canonicalBuiltinId (e->getStringAttribute ("builtin"));
                 const auto state = e->getStringAttribute ("state");
                 const bool bypass = e->getBoolAttribute ("bypass");
                 LoadableItem item;
@@ -2366,7 +2366,7 @@ namespace torna
     // Enregistrement du mix
     juce::File Studio::recordingsDir() const
     {
-        return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("TornaDAW Recordings");
+        return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("PushDJ Recordings");
     }
 
     bool Studio::isRecordingMix() const { return engine.isMixRecording(); }
@@ -2549,7 +2549,7 @@ namespace torna
         else
         {
             // l'agrégat est recréé : on ferme d'abord la carte s'il est en cours d'utilisation
-            if (auto* cur = deviceManager.getCurrentAudioDevice(); cur != nullptr && cur->getName() == "TornaDAW DJ") deviceManager.closeAudioDevice();
+            if (auto* cur = deviceManager.getCurrentAudioDevice(); cur != nullptr && cur->getName() == "PushDJ Sortie") deviceManager.closeAudioDevice();
             const auto err = macaudio::createDJAggregate (speakersUid, headphonesUid, deviceName, mainOuts);
             if (err.isNotEmpty()) return err;
             totalOuts = mainOuts + hp->outputs;
@@ -2592,8 +2592,8 @@ namespace torna
     static bool isTestInstance()
     {
         // instances de test (lancées à côté de l'application) : ne jamais modifier les réglages de l'utilisateur
-        for (auto* v : { "TORNA_DJ_TEST", "TORNA_CLICK_TEST", "TORNA_SESSION_TEST", "TORNA_IMPORT", "TORNA_AUDIO_TEST",
-                         "TORNA_SNAPSHOT_DIR", "TORNA_LIVE_TEST", "TORNA_PREP_TEST", "TORNA_GRID_TEST", "TORNA_SAMPLER_TEST", "TORNA_SPLICE_TEST", "TORNA_PUSHMAP_TEST", "TORNA_GLIDE_TEST", "TORNA_LEDTRAFFIC_TEST", "TORNA_PUSHGUARD_TEST", "TORNA_AUTOMASTER_TEST", "TORNA_SNAPLIVE_TEST" })
+        for (auto* v : { "PUSHDJ_DJ_TEST", "PUSHDJ_CLICK_TEST", "PUSHDJ_SESSION_TEST", "PUSHDJ_IMPORT", "PUSHDJ_AUDIO_TEST",
+                         "PUSHDJ_SNAPSHOT_DIR", "PUSHDJ_LIVE_TEST", "PUSHDJ_PREP_TEST", "PUSHDJ_GRID_TEST", "PUSHDJ_SAMPLER_TEST", "PUSHDJ_SPLICE_TEST", "PUSHDJ_PUSHMAP_TEST", "PUSHDJ_GLIDE_TEST", "PUSHDJ_LEDTRAFFIC_TEST", "PUSHDJ_PUSHGUARD_TEST", "PUSHDJ_AUTOMASTER_TEST", "PUSHDJ_SNAPLIVE_TEST" })
             if (juce::SystemStats::getEnvironmentVariable (v, {}).isNotEmpty()) return true;
         return false;
     }
@@ -2605,7 +2605,7 @@ namespace torna
         if (setup.inputDeviceName.isEmpty() || dev == nullptr) return;
         bool bt = macaudio::isBluetoothName (setup.inputDeviceName);
         // carte agrégée DJ : elle reprend les entrées de ses cartes, dont le micro d'un casque Bluetooth
-        if (! bt && setup.inputDeviceName == "TornaDAW DJ")
+        if (! bt && setup.inputDeviceName == "PushDJ Sortie")
             for (auto& d : macaudio::outputDevices())
                 if (d.bluetooth && (d.uid == speakersUid || d.uid == headphonesUid)) bt = true;
         // Entrée sur une AUTRE carte que la sortie : macOS doit les combiner (deux horloges). Avec une sortie
@@ -2683,7 +2683,7 @@ namespace torna
         if (ext != nullptr && hp != nullptr)
         {
             const auto want = ext->uid + "|" + hp->uid;
-            if (routedPair == want && (curName == "TornaDAW DJ" || (ext == hp && curName == ext->name))) return;   // déjà en place
+            if (routedPair == want && (curName == "PushDJ Sortie" || (ext == hp && curName == ext->name))) return;   // déjà en place
             if (ext == hp && ext->outputs < 4) return;
             routedPair = want;
             settings->setValue ("djRoutedPair", routedPair);
@@ -2692,7 +2692,7 @@ namespace torna
             if (push) push->flashMessage ("ENCEINTES = " + ext->name + (ext->bluetooth ? " (BT)" : "") + "   CASQUE = " + hp->name);
             return;
         }
-        if (curName == "TornaDAW DJ" && (ext == nullptr || hp == nullptr))
+        if (curName == "PushDJ Sortie" && (ext == nullptr || hp == nullptr))
         {
             // casque (ou Scarlett) débranché : on bascule sur la carte qui reste, sans couper le son
             const auto* keep = ext != nullptr ? ext : hp;
@@ -2844,7 +2844,7 @@ namespace torna
                  << " | cue " << deckName (d) << " : " << fmtBar (cueBeat) << ", a " << juce::String (cueBeat - before, 2) << " temps de la position avant"
                  << " | le cue tombe sur le temps " << juce::String (inBar (cueOnA) + 1.0, 2) << " de la mesure de " << deckName (1 - d);
             if (isTestInstance()) { std::printf ("[sync.log] %s\n", line.toRawUTF8()); std::fflush (stdout); continue; }
-            const auto f = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Logs/TornaDAW/sync.log");
+            const auto f = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Logs/PushDJ/sync.log");
             f.getParentDirectory().createDirectory();
             if (f.getSize() > 512 * 1024) f.deleteFile();
             f.appendText (juce::Time::getCurrentTime().formatted ("%Y-%m-%d %H:%M:%S") + "  " + line + "\n");

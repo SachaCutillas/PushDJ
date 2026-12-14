@@ -1,7 +1,7 @@
 #pragma once
 #include "Theme.h"
 
-namespace torna
+namespace pushdj
 {
     // Base des vues : rafraîchie à 30 Hz et à chaque changement du projet
     class StudioView : public juce::Component, protected juce::ChangeListener, protected juce::Timer

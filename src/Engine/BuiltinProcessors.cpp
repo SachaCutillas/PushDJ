@@ -2,7 +2,7 @@
 #include "../DJ/Analysis.h"
 #include <signalsmith-stretch/signalsmith-stretch.h>
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     BuiltinProcessor::BuiltinProcessor (const juce::String& id, const juce::String& name, bool instrument)
@@ -69,7 +69,7 @@ namespace torna
     //==============================================================================
     // SAMPLER
     //==============================================================================
-    SamplerProcessor::SamplerProcessor() : BuiltinProcessor ("torna.sampler", "Torna Sampler", true)
+    SamplerProcessor::SamplerProcessor() : BuiltinProcessor ("pushdj.sampler", "PushDJ Sampler", true)
     {
         tune    = addFloat ("tune", "Pitch", -24.0f, 24.0f, 0.0f, 1.0f, "st");
         fine    = addFloat ("fine", "Fine", -100.0f, 100.0f, 0.0f, 1.0f, "ct");
@@ -502,7 +502,7 @@ namespace torna
     //==============================================================================
     // SYNTH
     //==============================================================================
-    SynthProcessor::SynthProcessor() : BuiltinProcessor ("torna.synth", "Torna Synth", true)
+    SynthProcessor::SynthProcessor() : BuiltinProcessor ("pushdj.synth", "PushDJ Synth", true)
     {
         wave    = addChoice ("wave", "Wave", { "Saw", "Square", "Triangle", "Sine", "SuperSaw" }, 0);
         octave  = addFloat ("octave", "Octave", -3.0f, 3.0f, 0.0f);
@@ -672,20 +672,20 @@ namespace torna
     //==============================================================================
     FxProcessor::FxProcessor (const juce::String& id, const juce::String& name) : BuiltinProcessor (id, name, false)
     {
-        if (id == "torna.fx.eq")
+        if (id == "pushdj.fx.eq")
         {
             p.push_back (addFloat ("low", "Low", -18, 18, 0, 1, "dB"));
             p.push_back (addFloat ("mid", "Mid", -18, 18, 0, 1, "dB"));
             p.push_back (addFloat ("high", "High", -18, 18, 0, 1, "dB"));
             p.push_back (addFloat ("midfreq", "Mid Freq", 200, 6000, 1000, 0.4f, "Hz"));
         }
-        else if (id == "torna.fx.filter")
+        else if (id == "pushdj.fx.filter")
         {
             choice = addChoice ("mode", "Mode", { "Low pass", "High pass", "Band pass" }, 0);
             p.push_back (addFloat ("cutoff", "Cutoff", 20, 20000, 20000, 0.25f, "Hz"));
             p.push_back (addFloat ("reso", "Resonance", 0, 0.97f, 0.2f));
         }
-        else if (id == "torna.fx.delay")
+        else if (id == "pushdj.fx.delay")
         {
             choice = addChoice ("time", "Time", { "1/16", "1/8", "1/8 D", "1/4", "1/4 D", "1/2" }, 2);
             p.push_back (addFloat ("feedback", "Feedback", 0, 0.95f, 0.4f));
@@ -693,14 +693,14 @@ namespace torna
             p.push_back (addFloat ("tone", "Tone", 500, 18000, 6000, 0.4f, "Hz"));
             p.push_back (addFloat ("pingpong", "Ping-pong", 0, 1, 0.5f));
         }
-        else if (id == "torna.fx.reverb")
+        else if (id == "pushdj.fx.reverb")
         {
             p.push_back (addFloat ("size", "Size", 0, 1, 0.6f));
             p.push_back (addFloat ("damp", "Damping", 0, 1, 0.4f));
             p.push_back (addFloat ("width", "Width", 0, 1, 1.0f));
             p.push_back (addFloat ("mix", "Mix", 0, 1, 0.25f));
         }
-        else if (id == "torna.fx.comp")
+        else if (id == "pushdj.fx.comp")
         {
             p.push_back (addFloat ("thresh", "Threshold", -60, 0, -18, 1, "dB"));
             p.push_back (addFloat ("ratio", "Ratio", 1, 20, 4, 0.5f));
@@ -708,20 +708,20 @@ namespace torna
             p.push_back (addFloat ("release", "Release", 5, 1000, 120, 0.4f, "ms"));
             p.push_back (addFloat ("makeup", "Makeup", 0, 24, 3, 1, "dB"));
         }
-        else if (id == "torna.fx.dist")
+        else if (id == "pushdj.fx.dist")
         {
             p.push_back (addFloat ("drive", "Drive", 0, 1, 0.3f));
             p.push_back (addFloat ("tone", "Tone", 500, 18000, 9000, 0.4f, "Hz"));
             p.push_back (addFloat ("mix", "Mix", 0, 1, 1.0f));
             p.push_back (addFloat ("out", "Output", -24, 6, -3, 1, "dB"));
         }
-        else if (id == "torna.fx.chorus")
+        else if (id == "pushdj.fx.chorus")
         {
             p.push_back (addFloat ("rate", "Rate", 0.05f, 5, 0.6f, 0.5f, "Hz"));
             p.push_back (addFloat ("depth", "Depth", 0, 1, 0.35f));
             p.push_back (addFloat ("mix", "Mix", 0, 1, 0.5f));
         }
-        else if (id == "torna.fx.limiter")
+        else if (id == "pushdj.fx.limiter")
         {
             p.push_back (addFloat ("thresh", "Threshold", -24, 0, -1, 1, "dB"));
             p.push_back (addFloat ("release", "Release", 1, 500, 60, 0.5f, "ms"));
@@ -755,7 +755,7 @@ namespace torna
         float* L = buffer.getWritePointer (0);
         float* R = buffer.getWritePointer (1);
 
-        if (builtinId == "torna.fx.eq")
+        if (builtinId == "pushdj.fx.eq")
         {
             const float vals[3] = { p[0]->get(), p[1]->get() + p[3]->get() * 0.0001f, p[2]->get() };
             for (int b = 0; b < 3; ++b)
@@ -771,7 +771,7 @@ namespace torna
             for (int i = 0; i < n; ++i)
                 for (int b = 0; b < 3; ++b) { L[i] = eq[b][0].processSample (L[i]); R[i] = eq[b][1].processSample (R[i]); }
         }
-        else if (builtinId == "torna.fx.filter")
+        else if (builtinId == "pushdj.fx.filter")
         {
             const float fc = juce::jlimit (20.0f, (float) rate * 0.45f, p[0]->get());
             const float gg = std::tan (juce::MathConstants<float>::pi * fc / (float) rate);
@@ -792,7 +792,7 @@ namespace torna
                 }
             }
         }
-        else if (builtinId == "torna.fx.delay")
+        else if (builtinId == "pushdj.fx.delay")
         {
             static const double beats[] = { 0.25, 0.5, 0.75, 1.0, 1.5, 2.0 };
             const int dlen = delayBuf.getNumSamples();
@@ -814,7 +814,7 @@ namespace torna
                 L[i] = inL + yl * mix; R[i] = inR + yr * mix;
             }
         }
-        else if (builtinId == "torna.fx.reverb")
+        else if (builtinId == "pushdj.fx.reverb")
         {
             juce::Reverb::Parameters rp;
             rp.roomSize = p[0]->get(); rp.damping = p[1]->get(); rp.width = p[2]->get();
@@ -822,7 +822,7 @@ namespace torna
             reverb.setParameters (rp);
             reverb.processStereo (L, R, n);
         }
-        else if (builtinId == "torna.fx.comp")
+        else if (builtinId == "pushdj.fx.comp")
         {
             comp.setThreshold (p[0]->get()); comp.setRatio (p[1]->get());
             comp.setAttack (p[2]->get()); comp.setRelease (p[3]->get());
@@ -832,7 +832,7 @@ namespace torna
             buffer.applyGain (0, 0, n, juce::Decibels::decibelsToGain (p[4]->get()));
             buffer.applyGain (1, 0, n, juce::Decibels::decibelsToGain (p[4]->get()));
         }
-        else if (builtinId == "torna.fx.dist")
+        else if (builtinId == "pushdj.fx.dist")
         {
             const float drive = 1.0f + p[0]->get() * 40.0f, mix = p[2]->get();
             const float out = juce::Decibels::decibelsToGain (p[3]->get());
@@ -846,7 +846,7 @@ namespace torna
                 R[i] = (R[i] * (1 - mix) + svf[1][0] * mix) * out;
             }
         }
-        else if (builtinId == "torna.fx.chorus")
+        else if (builtinId == "pushdj.fx.chorus")
         {
             chorus.setRate (p[0]->get()); chorus.setDepth (p[1]->get()); chorus.setMix (p[2]->get());
             chorus.setCentreDelay (8.0f); chorus.setFeedback (0.1f);
@@ -854,7 +854,7 @@ namespace torna
             auto sub = blk.getSubsetChannelBlock (0, 2);
             chorus.process (juce::dsp::ProcessContextReplacing<float> (sub));
         }
-        else if (builtinId == "torna.fx.limiter")
+        else if (builtinId == "pushdj.fx.limiter")
         {
             limiter.setThreshold (p[0]->get()); limiter.setRelease (p[1]->get());
             juce::dsp::AudioBlock<float> blk (buffer);
@@ -867,24 +867,24 @@ namespace torna
     const std::vector<BuiltinInfo>& builtinList()
     {
         static const std::vector<BuiltinInfo> list {
-            { "torna.synth",      "Torna Synth",      true },
-            { "torna.sampler",    "Torna Sampler",    true },
-            { "torna.fx.eq",      "Torna EQ",         false },
-            { "torna.fx.filter",  "Torna Filter",     false },
-            { "torna.fx.delay",   "Torna Delay",      false },
-            { "torna.fx.reverb",  "Torna Reverb",     false },
-            { "torna.fx.comp",    "Torna Compressor", false },
-            { "torna.fx.dist",    "Torna Drive",      false },
-            { "torna.fx.chorus",  "Torna Chorus",     false },
-            { "torna.fx.limiter", "Torna Limiter",    false },
+            { "pushdj.synth",      "PushDJ Synth",      true },
+            { "pushdj.sampler",    "PushDJ Sampler",    true },
+            { "pushdj.fx.eq",      "PushDJ EQ",         false },
+            { "pushdj.fx.filter",  "PushDJ Filter",     false },
+            { "pushdj.fx.delay",   "PushDJ Delay",      false },
+            { "pushdj.fx.reverb",  "PushDJ Reverb",     false },
+            { "pushdj.fx.comp",    "PushDJ Compressor", false },
+            { "pushdj.fx.dist",    "PushDJ Drive",      false },
+            { "pushdj.fx.chorus",  "PushDJ Chorus",     false },
+            { "pushdj.fx.limiter", "PushDJ Limiter",    false },
         };
         return list;
     }
 
     std::unique_ptr<juce::AudioProcessor> createBuiltin (const juce::String& id)
     {
-        if (id == "torna.synth") return std::make_unique<SynthProcessor>();
-        if (id == "torna.sampler") return std::make_unique<SamplerProcessor>();
+        if (id == "pushdj.synth") return std::make_unique<SynthProcessor>();
+        if (id == "pushdj.sampler") return std::make_unique<SamplerProcessor>();
         for (auto& b : builtinList())
             if (b.id == id && ! b.instrument) return std::make_unique<FxProcessor> (b.id, b.name);
         return nullptr;

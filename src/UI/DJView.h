@@ -2,7 +2,7 @@
 #include "DJSampler.h"
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     juce::Colour hotCueColour (int i);
     // Couches d'une colonne de forme d'onde selon le mode (0 = 3 bandes Rekordbox, 1 = RGB, 2 = bleu) :

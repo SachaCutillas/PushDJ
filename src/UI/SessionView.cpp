@@ -2,7 +2,7 @@
 #include "../Controllers/Push2Controller.h"
 #include "../DJ/Analysis.h"
 
-namespace torna
+namespace pushdj
 {
     SessionView::SessionView (Studio& s) : StudioView (s)
     {

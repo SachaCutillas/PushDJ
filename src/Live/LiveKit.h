@@ -4,12 +4,12 @@
 // MODE LIVE : un morceau découpé en 4 stems (demucs) x 8 sections, joué aux pads du Push par-dessus le set DJ.
 //
 //  Pré-traitement (LiveKitBuilder, en tâche de fond) :
-//   1. le morceau est décodé par TornaDAW (même décodage que les decks : la grille tombe juste) ;
+//   1. le morceau est décodé par PushDJ (même décodage que les decks : la grille tombe juste) ;
 //   2. demucs le sépare en drums / basse / voix / autres (synthés) ;
 //   3. analyse : sections de 8 mesures (les répétitions fusionnées), tonalité et gamme sans la batterie,
 //      accords mesure par mesure, chops de la voix ;
-//   4. tout est rangé dans ~/Library/Application Support/TornaDAW/Live/<id>/ (stems FLAC + kit.xml).
-namespace torna
+//   4. tout est rangé dans ~/Library/Application Support/PushDJ/Live/<id>/ (stems FLAC + kit.xml).
+namespace pushdj
 {
     namespace live
     {
@@ -63,7 +63,7 @@ namespace torna
         std::array<std::array<LiveClip, live::numSections>, live::numStems> clips;
         std::vector<int> chords;       // par mesure : accord (Keys : 0..11 majeur, 12..23 mineur), -1 = aucun
         int numChops = 0;              // chops de la voix (chops.flac : 32 cases égales, une par chop)
-        juce::String synth;            // instrument de surcouche : "torna.synth" ou identifiant de plugin
+        juce::String synth;            // instrument de surcouche : "pushdj.synth" ou identifiant de plugin
         juce::String engine;           // séparation : "roformer" (BS-Roformer-SW) ou "demucs"
         std::vector<LiveBlock> blocks; // le morceau en blocs (de l'analyse) ; vide pour un ancien kit
         std::vector<LiveVox> vox;      // chops de la voix : phrases (kind 0) puis mots (kind 1), chacun dans l'ordre du morceau
@@ -88,7 +88,7 @@ namespace torna
 
         bool save() const;
         static std::unique_ptr<LiveKit> load (const juce::File& source);
-        static juce::File rootDir();                        // ~/Library/Application Support/TornaDAW/Live
+        static juce::File rootDir();                        // ~/Library/Application Support/PushDJ/Live
         static juce::File dirFor (const juce::File& source);
         static bool exists (const juce::File& source);      // kit prêt (stems + analyse)
     };
@@ -103,7 +103,7 @@ namespace torna
 
         static juce::File findDemucs();                     // ~/.local/bin/demucs (uv tool install demucs)
         static juce::File findSeparator();                  // ~/.local/bin/audio-separator (modèles RoFormer, bien meilleurs)
-        static juce::File modelsDir();                      // ~/Library/Application Support/TornaDAW/Models
+        static juce::File modelsDir();                      // ~/Library/Application Support/PushDJ/Models
         static bool hasSeparator() { return findSeparator().existsAsFile(); }
         static bool hasDemucs() { return findDemucs().existsAsFile() || hasSeparator(); }   // un moteur de séparation au moins
         static juce::String installHint();

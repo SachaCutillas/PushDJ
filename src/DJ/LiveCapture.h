@@ -1,13 +1,13 @@
 #pragma once
 #include "DJEngine.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // DECK LIVE : capture le son d'une autre application (Spotify, navigateur...) dans un deck.
     //
     // macOS 14.2+ (Core Audio process taps). Pendant la capture, l'application est coupée sur les
-    // enceintes : on ne l'entend plus qu'à travers TornaDAW (deck, casque). Le morceau grandit au fil
+    // enceintes : on ne l'entend plus qu'à travers PushDJ (deck, casque). Le morceau grandit au fil
     // de l'enregistrement et la tête de lecture du deck reste derrière : on peut pré-écouter, caler
     // (SYNC dès que le BPM est détecté), poser des cues et boucler sur ce qui est déjà capturé.
     struct LiveSource
@@ -35,7 +35,7 @@ namespace torna
         void stop();
         void release();                                   // rend le son à l'application (supprime le tap)
         bool isRunning() const;                           // enregistrement en cours
-        bool isHolding() const;                           // la source est encore coupée par TornaDAW
+        bool isHolding() const;                           // la source est encore coupée par PushDJ
         juce::String sourceName() const;
         bool heldSourcePlaying() const;                   // la source coupée produit encore du son (la libérer = sono !)
         Track::Ptr getTrack() const;

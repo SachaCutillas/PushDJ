@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Studio.h"
 
-namespace torna
+namespace pushdj
 {
     // Pioneer DDJ-400 : contrôle des decks DJ + pads sampler reliés au Channel Rack
     class DDJ400Controller : private juce::MidiInputCallback, private juce::Timer

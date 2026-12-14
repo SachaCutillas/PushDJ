@@ -1,6 +1,6 @@
 #include "DeckFx.h"
 
-namespace torna
+namespace pushdj
 {
     const std::array<PadFxSlot, 8>& padFxBank (int bank)
     {

@@ -1,7 +1,7 @@
 #include "MainComponent.h"
 #include "../Controllers/Push2Controller.h"
 
-namespace torna
+namespace pushdj
 {
     namespace Menu
     {
@@ -192,7 +192,7 @@ namespace torna
         if (auto* w = findParentComponentOfClass<juce::DocumentWindow>())
         {
             auto& p = studio.project;
-            w->setName ("TornaDAW - " + (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : juce::String ("Nouveau projet")) + (p.dirty ? " *" : ""));
+            w->setName ("PushDJ - " + (p.file.existsAsFile() ? p.file.getFileNameWithoutExtension() : juce::String ("Nouveau projet")) + (p.dirty ? " *" : ""));
         }
     }
 
@@ -202,7 +202,7 @@ namespace torna
         if (! studio.project.dirty) { then(); return; }
         auto opts = juce::MessageBoxOptions()
                         .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                        .withTitle ("TornaDAW")
+                        .withTitle ("PushDJ")
                         .withMessage ("Enregistrer les modifications du projet ?")
                         .withButton ("Enregistrer")
                         .withButton ("Ne pas enregistrer")
@@ -224,12 +224,12 @@ namespace torna
             if (then) then();
             return;
         }
-        chooser = std::make_unique<juce::FileChooser> ("Enregistrer le projet", studio.projectsDir().getChildFile ("Projet.tdaw"), "*.tdaw");
+        chooser = std::make_unique<juce::FileChooser> ("Enregistrer le projet", studio.projectsDir().getChildFile ("Projet.pushdj"), "*.pushdj");
         chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [this, then] (const juce::FileChooser& fc)
         {
             auto f = fc.getResult();
             if (f == juce::File()) return;
-            if (! f.hasFileExtension ("tdaw")) f = f.withFileExtension ("tdaw");
+            if (! f.hasFileExtension ("pushdj")) f = f.withFileExtension ("pushdj");
             studio.saveProject (f);
             updateTitle();
             if (then) then();
@@ -240,7 +240,7 @@ namespace torna
     {
         confirmDiscard ([this]
         {
-            chooser = std::make_unique<juce::FileChooser> ("Ouvrir un projet", studio.projectsDir(), "*.tdaw");
+            chooser = std::make_unique<juce::FileChooser> ("Ouvrir un projet", studio.projectsDir(), "*.pushdj;*.tdaw");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
             {
                 if (fc.getResult().existsAsFile()) studio.loadProject (fc.getResult());
@@ -347,7 +347,7 @@ namespace torna
                 break;
             case 2:
             {
-                addItem (m, Menu::AddSynth, "Torna Synth");
+                addItem (m, Menu::AddSynth, "PushDJ Synth");
                 addItem (m, Menu::AddSampler, "Sampler vide");
                 addItem (m, Menu::AddSample, "Sample depuis un fichier...");
                 juce::PopupMenu drums;
@@ -504,7 +504,7 @@ namespace torna
         else
         {
             title = "Pioneer DDJ-400";
-            text = "Fermez Rekordbox, puis branchez le DDJ-400 en USB.\nTornaDAW bascule automatiquement sur sa carte son : master = sorties 1/2, casque = 3/4.\n\n"
+            text = "Fermez Rekordbox, puis branchez le DDJ-400 en USB.\nPushDJ bascule automatiquement sur sa carte son : master = sorties 1/2, casque = 3/4.\n\n"
                    "PLAY/PAUSE, CUE (comportement Pioneer), BEAT SYNC (appui long = le DAW suit ce deck)\n"
                    "Jog : dessus = scratch (mode vinyl), cote = pitch bend, Shift + jog = recherche rapide\n"
                    "TEMPO, plage de tempo (Shift + BEAT SYNC), Quantize (Shift + CUE casque)\n"

@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     // Navigateur à gauche (comme FL Studio) : fichiers, plugins, kit intégré
     class BrowserPanel : public juce::Component, private juce::FileBrowserListener, private juce::ChangeListener
@@ -17,7 +17,7 @@ namespace torna
     private:
         Studio& studio;
         juce::TimeSliceThread dirThread { "Browser" };
-        juce::WildcardFileFilter filter { "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.tdaw;*.mid;*.midi", "*", "Audio, MIDI, projets" };
+        juce::WildcardFileFilter filter { "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.pushdj;*.tdaw;*.mid;*.midi", "*", "Audio, MIDI, projets" };
         juce::DirectoryContentsList contents { &filter, dirThread };
         juce::FileTreeComponent tree { contents };
         juce::ComboBox rootBox;

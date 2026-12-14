@@ -1,7 +1,7 @@
 #include "PlaylistView.h"
 #include "../Engine/BuiltinProcessors.h"
 
-namespace torna
+namespace pushdj
 {
     PlaylistView::PlaylistView (Studio& s) : StudioView (s) {}
 

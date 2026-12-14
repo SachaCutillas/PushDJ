@@ -1,7 +1,7 @@
 #pragma once
 #include "Common.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Échantillon audio partagé (samples de drums, clips audio, fichiers importés)
@@ -69,7 +69,7 @@ namespace torna
 
         // Instrument (intégré ou plugin VST3/AU)
         std::unique_ptr<juce::AudioProcessor> processor;
-        juce::String builtinId;                        // "torna.sampler", "torna.synth"
+        juce::String builtinId;                        // "pushdj.sampler", "pushdj.synth"
         std::unique_ptr<juce::PluginDescription> pluginDesc;
 
         int insert = 0;          // insert du mixer (0 = master)

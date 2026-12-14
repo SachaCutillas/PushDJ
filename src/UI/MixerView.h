@@ -1,7 +1,7 @@
 #pragma once
 #include "StudioView.h"
 
-namespace torna
+namespace pushdj
 {
     // Mixer façon FL Studio : Master + 32 inserts, panneau d'effets de l'insert sélectionné
     class MixerView : public StudioView, public juce::DragAndDropTarget

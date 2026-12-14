@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Common.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // PAD FX (maintenus sous le doigt, comme les modes PAD FX1 / PAD FX2 du DDJ-400 dans Rekordbox)

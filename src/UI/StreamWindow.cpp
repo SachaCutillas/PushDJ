@@ -1,6 +1,6 @@
 #include "StreamWindow.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -91,7 +91,7 @@ namespace torna
                     info.setText ("yt-dlp n'est pas installe. Dans le Terminal :  brew install yt-dlp ffmpeg  puis relancez la recherche.",
                                   juce::dontSendNotification);
                 else
-                    info.setText ("Les morceaux sont enregistres dans Musique/TornaDAW Streams puis analyses comme les autres (BPM, grille, tonalite). "
+                    info.setText ("Les morceaux sont enregistres dans Musique/PushDJ Streams puis analyses comme les autres (BPM, grille, tonalite). "
                                   "Verifiez que vous avez le droit de les jouer en public.", juce::dontSendNotification);
             }
 
@@ -194,7 +194,7 @@ namespace torna
 
                 restart.setButtonText ("Spotify : reprendre le morceau au debut");
                 restart.setToggleState (true, juce::dontSendNotification);
-                restart.setTooltip ("Spotify : choisissez le morceau (lecture ou pause), TornaDAW le remet au debut, le lance et reprend titre, artiste et duree");
+                restart.setTooltip ("Spotify : choisissez le morceau (lecture ou pause), PushDJ le remet au debut, le lance et reprend titre, artiste et duree");
                 addAndMakeVisible (restart);
 
                 captureBtn.onClick = [this] { toggleCapture(); };

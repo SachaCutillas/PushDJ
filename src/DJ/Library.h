@@ -3,7 +3,7 @@
 #include "BeatGrid.h"
 #include <set>
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Fiche d'un morceau de la collection (comme la collection Rekordbox)
@@ -43,7 +43,7 @@ namespace torna
         float autoGainDb() const;
         juce::String path() const { return file.getFullPathName(); }
         bool needsAnalysis() const;   // jamais analysé, grille d'une ancienne version, ou cues Rekordbox à recaler
-        // joué depuis le lancement de TornaDAW (grisé dans les listes ; un redémarrage remet tout en clair)
+        // joué depuis le lancement de PushDJ (grisé dans les listes ; un redémarrage remet tout en clair)
         bool playedThisRun() const;
     };
 

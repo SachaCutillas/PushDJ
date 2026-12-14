@@ -2,7 +2,7 @@
 #include "../Controllers/Push2Controller.h"
 #include "../Controllers/DDJ400Controller.h"
 
-namespace torna
+namespace pushdj
 {
     TopBar::TopBar (Studio& s) : StudioView (s)
     {
@@ -123,9 +123,9 @@ namespace torna
 
         // logo
         g.setColour (Theme::accent); g.setFont (Theme::font (19.0f, true));
-        g.drawText ("TORNA", 10, 0, 64, getHeight(), juce::Justification::centredLeft);
+        g.drawText ("PUSH", 10, 0, 64, getHeight(), juce::Justification::centredLeft);
         g.setColour (Theme::text);
-        g.drawText ("DAW", 72, 0, 50, getHeight(), juce::Justification::centredLeft);
+        g.drawText ("DJ", 10 + juce::roundToInt (juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), "PUSH")) + 4, 0, 50, getHeight(), juce::Justification::centredLeft);
 
         // tempo
         g.setColour (Theme::bgDarker); g.fillRoundedRectangle (tempoR.toFloat(), 3);
@@ -208,7 +208,7 @@ namespace torna
     }
 }
 
-namespace torna
+namespace pushdj
 {
     void StatusBar::paint (juce::Graphics& g)
     {

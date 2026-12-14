@@ -2,7 +2,7 @@
 #include "../Core/Studio.h"
 #include "../Controllers/Push2Controller.h"
 
-namespace torna
+namespace pushdj
 {
     namespace
     {
@@ -275,7 +275,7 @@ namespace torna
         if (syn == nullptr) syn = findByName (synthChannelName);
         if (syn == nullptr)
         {
-            const juce::String want = current != nullptr ? current->synth : juce::String ("torna.synth");
+            const juce::String want = current != nullptr ? current->synth : juce::String ("pushdj.synth");
             juce::PluginDescription desc;
             bool isPlugin = false;
             for (auto& d : studio.knownPlugins.getTypes())
@@ -284,7 +284,7 @@ namespace torna
                 studio.addPluginChannel (desc, [this] (Channel* c) { if (c != nullptr) synthId = c->id; });
             else
             {
-                auto& c = studio.addChannel (synthChannelName, ChannelKind::Synth, createBuiltin ("torna.synth"), "torna.synth");
+                auto& c = studio.addChannel (synthChannelName, ChannelKind::Synth, createBuiltin ("pushdj.synth"), "pushdj.synth");
                 syn = &c;
             }
         }

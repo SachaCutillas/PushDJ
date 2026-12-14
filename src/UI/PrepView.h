@@ -2,7 +2,7 @@
 #include "DJView.h"
 #include "../Live/LiveKitPanel.h"
 
-namespace torna
+namespace pushdj
 {
     //==============================================================================
     // Fiche du morceau sélectionné (onglet Préparation)

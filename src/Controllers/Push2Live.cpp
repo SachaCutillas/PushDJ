@@ -21,7 +21,7 @@
 #include "Push2Common.h"
 #include "../Live/LiveSet.h"
 
-namespace torna
+namespace pushdj
 {
     using namespace push2;
 
@@ -430,7 +430,7 @@ namespace torna
                         for (int tries = 0; tries < n; ++tries)
                         {
                             next = ((next < 0 ? 0 : next) + (liveSynthAccum > 0 ? 1 : n - 1)) % n;
-                            if (items[(size_t) next].id != "torna.sampler") break;
+                            if (items[(size_t) next].id != "pushdj.sampler") break;
                         }
                         liveSynthAccum = 0;
                         if (juce::isPositiveAndBelow (next, n)) { ls->setSynth (next); flash ("SYNTHE de surcouche : " + items[(size_t) next].name); }

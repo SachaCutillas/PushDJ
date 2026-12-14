@@ -1,7 +1,7 @@
 #pragma once
 #include "../Core/Studio.h"
 
-namespace torna
+namespace pushdj
 {
     // Palette inspirée de FL Studio (gris ardoise, accents orange / vert)
     namespace Theme
@@ -29,10 +29,10 @@ namespace torna
         }
     }
 
-    class TornaLookAndFeel : public juce::LookAndFeel_V4
+    class PushDJLookAndFeel : public juce::LookAndFeel_V4
     {
     public:
-        TornaLookAndFeel();
+        PushDJLookAndFeel();
         void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
         void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider&) override;
         void drawLinearSlider (juce::Graphics&, int x, int y, int w, int h, float pos, float minPos, float maxPos,

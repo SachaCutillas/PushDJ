@@ -2,9 +2,9 @@
 #include "../Core/Studio.h"
 #include "Push2Display.h"
 
-namespace torna
+namespace pushdj
 {
-    // Contrôle complet de TornaDAW depuis l'Ableton Push 2 (sans Ableton Live)
+    // Contrôle complet de PushDJ depuis l'Ableton Push 2 (sans Ableton Live)
     class Push2Controller : private juce::MidiInputCallback, private juce::Timer
     {
     public:

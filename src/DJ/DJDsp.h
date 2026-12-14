@@ -8,7 +8,7 @@
 //  - EQ 3 bandes et filtre dont les réglages glissent au lieu de sauter,
 //  - rampes de gain.
 // Aucune allocation : tout peut tourner dans le thread audio.
-namespace torna::djdsp
+namespace pushdj::djdsp
 {
     //==============================================================================
     // Interpolation par sinc fenêtré (Kaiser, 48 points) : bande passante plate jusqu'à ~19 kHz à 44,1 kHz,
