@@ -1,5 +1,6 @@
 #include "DJ/SpliceLibrary.h"
 #include "Core/PluginScan.h"
+#include "Core/LegacyMigration.h"
 #include "UI/MainComponent.h"
 #include "Controllers/Push2Controller.h"
 #include "Live/LiveSet.h"
@@ -41,6 +42,7 @@ public:
 
     void initialise (const juce::String& commandLine) override
     {
+        pushdj::migrateFromTornaDAW();   // ancien nom du logiciel : données déplacées une fois pour toutes
         if (const int r = pushdj::runPluginScanChild(); r >= 0) { setApplicationReturnValue (r); quit(); return; }   // copie qui scanne un plugin
         if (const int r = pushdj::runGridTest(); r >= 0) { setApplicationReturnValue (r); quit(); return; }
         if (juce::SystemStats::getEnvironmentVariable ("PUSHDJ_PLUGINSCAN_TEST", {}).isNotEmpty())
