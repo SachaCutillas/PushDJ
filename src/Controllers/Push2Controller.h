@@ -31,6 +31,7 @@ namespace pushdj
         void openStemsFromApp();                                  // bouton de l'onglet Push 2 : page STEMS (entre en LIVE si besoin)
         void liveSync() { liveUpdateMapping(); }                  // recalcule les notes des rangées du bas (vue LIVE)
         void flashMessage (const juce::String& s) { flash (s); }
+        void clearFlash() { flashUntil = 0; }          // captures d'écran : sans message par-dessus
         bool forceHelp = false;            // capture d'écran de l'aide (tests)
         juce::Image renderNow() { render(); return frame; }
         void setDJPage (int p) { djPage = juce::jlimit (0, 12, p); }

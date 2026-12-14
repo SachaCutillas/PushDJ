@@ -1261,7 +1261,7 @@ public:
             if (t.isNotEmpty() && d == 0)
                 studio->loadDeck (pushdj::DJEngine::prepDeck, juce::File (t), [this] { studio->dj.deckP.seekSeconds (61.3); });
         }
-        auto views = std::make_shared<std::vector<int>> (std::vector<int> { 0, 4, 5, 1, 2, 8 });
+        auto views = std::make_shared<std::vector<int>> (std::vector<int> { 0, 4, 5, 1, 2, 8, 9 });
         auto step = std::make_shared<std::function<void (size_t)>>();
         *step = [this, dir, views, step] (size_t i)
         {
@@ -1302,6 +1302,7 @@ public:
                     {
                         if (pg == 10) { studio->dj.deckB.killLow = true; studio->dj.deckA.eqHi = -6.0f; studio->dj.mFilter = -0.3f; }
                         studio->push->setDJPage (pg);
+                        studio->push->clearFlash();
                         juce::File pf (dir + "/push_dj" + juce::String (pg) + ".png");
                         pf.deleteFile();
                         juce::FileOutputStream ps (pf);
@@ -1310,6 +1311,7 @@ public:
                 if ((*views)[i] == 2)
                 {
                     studio->push->forceHelp = true;
+                    studio->push->clearFlash();
                     juce::File pf (dir + "/push_help.png");
                     pf.deleteFile();
                     juce::FileOutputStream ps (pf);
